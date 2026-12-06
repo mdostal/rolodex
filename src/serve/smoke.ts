@@ -114,7 +114,10 @@ export async function runSmokeCheck(check: string, target: SmokeTarget): Promise
     return await RUNNERS[check as SmokeCheck](target);
   } catch (err) {
     // Errors from fetch or config loading carry no secrets (config.ts never puts the token in one).
-    return { ok: false, message: `${check}: ${err instanceof Error ? err.message : "error"}` };
+    // fetch's own message is just "fetch failed"; the cause's code (ECONNREFUSED, ...) says why.
+    const cause = err instanceof Error ? (err.cause as { code?: unknown } | undefined) : undefined;
+    const why = typeof cause?.code === "string" ? ` (${cause.code})` : "";
+    return { ok: false, message: `${check}: ${err instanceof Error ? err.message : "error"}${why}` };
   }
 }
 
