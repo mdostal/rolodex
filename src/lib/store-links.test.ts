@@ -392,5 +392,7 @@ describe("property: no visible result references an unreadable card", () => {
     // The generator must exercise both visible and hidden graphs.
     expect(nonEmpty).toBeGreaterThan(40);
     expect(hiddenSomething).toBeGreaterThan(40);
-  });
+    // 200 cases each open a real SQLite file: <1s locally, >11s on a loaded
+    // review box running the full suite (PANT-1629 review).
+  }, 60_000);
 });
