@@ -649,7 +649,16 @@ describe("navigating while a screen's own request is still in flight (PANT-2096)
 
     // Before the fix this ran the database screen's leftover Back handler
     // (navigate("welcome")), skipping a screen.
+    //
+    // waitForScreen() alone cannot prove the wizard has re-rendered here:
+    // the secrets screen has painted nothing yet, so the database <h1> is
+    // still up and the hash flips synchronously on the click, both before
+    // jsdom delivers the hashchange. The database screen's own GET, which
+    // only its render issues, is the proof that the wizard has moved on.
+    const databaseRender = holdFetch(dom, "/api/wizard/database");
     await goBack(dom, "database");
+    await waitFor(() => databaseRender.hasStarted(), "database screen to re-render after Back");
+    await databaseRender.release();
 
     await probe.release();
     expect(check.hasStarted()).toBe(false); // the abandoned screen goes no further
