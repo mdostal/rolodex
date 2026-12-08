@@ -253,6 +253,20 @@
     // call it already gets written through, which this story does not do.
     let reachedIndex = 0;
 
+    // Bumped by every render(). Each screen's render function awaits at
+    // least one request, and the user can navigate while it is in flight
+    // (Back, Escape, a hash edit). A continuation that resumes after its
+    // screen has been replaced must do nothing: its DOM is gone, and
+    // re-wiring the footer or calling navigate() from it would act on the
+    // screen the user is on now (PANT-2096). Screens capture
+    // currentRender() synchronously on entry and check it after each await.
+    let renderGeneration = 0;
+
+    function currentRender() {
+      const generation = renderGeneration;
+      return () => generation === renderGeneration;
+    }
+
     const content = document.getElementById("wizard-content");
     const backBtnEl = document.getElementById("wizard-back");
     let primaryBtn = null;
@@ -316,6 +330,14 @@
         location.replace("#/" + STEPS[reachedIndex].key);
         return; // hashchange re-fires render() with the corrected hash
       }
+      renderGeneration += 1;
+      const isCurrent = currentRender();
+      // The footer still carries the previous screen's handlers until the
+      // new screen wires its own. Make it inert first, so a click that
+      // lands in between is dropped rather than run as the old screen's
+      // action (finish's Back used to run google's "back to secrets").
+      backBtnEl.onclick = null;
+      document.querySelectorAll("#wizard-footer-right button").forEach((btn) => { btn.disabled = true; });
       renderStepper(idx);
       content.focus();
       try {
@@ -326,8 +348,9 @@
         else if (key === "secrets") await renderSecrets();
         else if (key === "finish") await renderFinish();
       } catch (err) {
-        content.innerHTML = '<p class="error-banner">' + escapeHtml(err.message || String(err)) + "</p>";
         console.error(err);
+        if (!isCurrent()) return; // a screen the user already left; not theirs to see
+        content.innerHTML = '<p class="error-banner">' + escapeHtml(err.message || String(err)) + "</p>";
       }
     }
 
@@ -384,6 +407,7 @@
 
     // ---- Screen 2: Database location ------------------------------------
     async function renderDatabase() {
+      const isCurrent = currentRender();
       content.innerHTML =
         "<h1>Where should your contacts live?</h1>" +
         '<p class="subtext">Rolodex stores everything in a local SQLite file — nothing leaves this machine unless you connect Google.</p>' +
@@ -445,6 +469,7 @@
         status.className = "status-line checking";
         status.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking write access…';
         const result = await api("/api/wizard/database/reset", { method: "POST" });
+        if (!isCurrent()) return;
         document.getElementById("db-path-input").value = "";
         paint(result);
       });
@@ -459,15 +484,18 @@
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ path: candidate }),
         });
+        if (!isCurrent()) return;
         paint(result);
       });
 
       const initial = await api("/api/wizard/database");
+      if (!isCurrent()) return;
       paint(initial);
     }
 
     // ---- Screen 3: Google connect ----------------------------------------
     async function renderGoogle() {
+      const isCurrent = currentRender();
       content.innerHTML =
         "<h1>Connect Google Contacts</h1>" +
         '<p class="subtext">Optional — this saves your app\'s OAuth client so Rolodex can sync your Google contacts later. Skip and connect anytime from Settings.</p>' +
@@ -520,6 +548,7 @@
           // nothing server-side that has to happen for a skip to be valid.
           console.warn("wizard: /api/wizard/google/skip failed, skipping locally anyway", err);
         }
+        if (!isCurrent()) return; // the user went Back while the skip was in flight
         reachedIndex = Math.max(reachedIndex, 4);
         navigate("finish");
       }
@@ -548,10 +577,12 @@
             body: JSON.stringify({ clientId, clientSecret }),
           });
         } catch (err) {
+          if (!isCurrent()) return;
           showStatus("error", escapeHtml(err.message || "Something went wrong saving your credentials."));
           wireFooter();
           return;
         }
+        if (!isCurrent()) return;
 
         clientIdEl.disabled = true;
         clientSecretEl.disabled = true;
@@ -588,10 +619,12 @@
 
         try {
           await api("/api/wizard/google/connect", { method: "POST", signal: controller.signal });
+          if (!isCurrent()) return;
           showStatus("success", "&#10003; Google account connected.");
           reachedIndex = Math.max(reachedIndex, 4);
-          setTimeout(() => navigate("finish"), 700);
+          setTimeout(() => { if (isCurrent()) navigate("finish"); }, 700);
         } catch (err) {
+          if (!isCurrent()) return; // Back aborts the request; nothing left here to update
           if (err && err.name === "AbortError") {
             // Clean, retryable state — not an error banner.
             showStatus("", "Connection canceled. You can try connecting again whenever you're ready.");
@@ -627,6 +660,15 @@
     // /api/wizard/secrets-backends) reports true does renderSecretsWithChoice()
     // run instead, adding a real Keychain/Portunus choice.
     async function renderSecrets() {
+      const isCurrent = currentRender();
+      // Back works while the probe below is in flight; Next waits for the
+      // check. Whichever variant renders re-wires this footer itself.
+      setFooter({
+        backOnClick: () => navigate("database"),
+        primaryLabel: "Next",
+        primaryEnabled: false,
+        primaryOnClick: () => {},
+      });
       let portunusAvailable = false;
       try {
         const avail = await api("/api/wizard/secrets-backends");
@@ -638,12 +680,13 @@
         console.warn("wizard: /api/wizard/secrets-backends failed, defaulting to Keychain-only", err);
         portunusAvailable = false;
       }
-      if (portunusAvailable) await renderSecretsWithChoice();
-      else await renderSecretsNoChoice();
+      if (!isCurrent()) return;
+      if (portunusAvailable) await renderSecretsWithChoice(isCurrent);
+      else await renderSecretsNoChoice(isCurrent);
     }
 
     // ---- Screen 4a: Secrets check, no Portunus detected (today's screen) --
-    async function renderSecretsNoChoice() {
+    async function renderSecretsNoChoice(isCurrent) {
       content.innerHTML =
         "<h1>Checking secure storage</h1>" +
         '<p class="subtext">Rolodex stores credentials in your OS keychain, never in a plain file. This confirms it actually works before you finish.</p>' +
@@ -707,9 +750,9 @@
         document.getElementById("troubleshooting").hidden = true;
         try {
           const result = await api("/api/wizard/secrets-check", { method: "POST" });
-          paint(result);
+          if (isCurrent()) paint(result);
         } catch (err) {
-          paint(err.body || { ok: false, backend: "unknown", error: err.message });
+          if (isCurrent()) paint(err.body || { ok: false, backend: "unknown", error: err.message });
         }
       }
 
@@ -747,7 +790,7 @@
       ],
     };
 
-    async function renderSecretsWithChoice() {
+    async function renderSecretsWithChoice(isCurrent) {
       content.innerHTML =
         "<h1>Choose your secure storage</h1>" +
         '<p class="subtext">Rolodex stores credentials in a secure backend, never in a plain file. Portunus was detected on this machine — pick which backend to use, then confirm it actually works.</p>' +
@@ -834,12 +877,14 @@
             body: JSON.stringify({ backend: selectedBackend }),
           });
         } catch (err) {
+          if (!isCurrent()) return;
           persistError = err.message || "Couldn't save your choice.";
           document.getElementById("secrets-detail").innerHTML =
             '<p class="field-error">' + escapeHtml(persistError) + "</p>";
           updatePrimary();
           return;
         }
+        if (!isCurrent()) return; // the user went Back while the choice was saving
         reachedIndex = Math.max(reachedIndex, 3);
         navigate("google");
       }
@@ -861,9 +906,9 @@
           });
           // A stale response for a backend the user has since switched away
           // from must not clobber the currently-selected backend's status.
-          if (backend === selectedBackend) paint(result);
+          if (isCurrent() && backend === selectedBackend) paint(result);
         } catch (err) {
-          if (backend === selectedBackend) paint(err.body || { ok: false, backend: "unknown", error: err.message });
+          if (isCurrent() && backend === selectedBackend) paint(err.body || { ok: false, backend: "unknown", error: err.message });
         }
       }
 
@@ -896,14 +941,20 @@
 
     // ---- Screen 5: Finish ---------------------------------------------
     async function renderFinish() {
+      const isCurrent = currentRender();
       content.innerHTML =
         "<h1>You're all set.</h1>" +
         '<p class="subtext">Here\'s what got configured. You can change any of this later from Settings.</p>' +
         '<ul class="summary-list" id="summary-list"></ul>' +
         '<div id="finish-error"></div>';
 
+      // Wired before the summary request, not after it: Back must target
+      // google from the moment this screen is shown.
+      wireFinishFooter(false);
+
       const list = document.getElementById("summary-list");
       const summary = await api("/api/wizard/summary");
+      if (!isCurrent()) return;
 
       const googleItem = summary.googleConfigured
         ? {
@@ -943,16 +994,17 @@
           // is the direct hand-off the design brief requires.
           location.href = "/";
         } catch (err) {
+          if (!isCurrent()) return;
           errorEl.innerHTML = '<p class="error-banner">' + escapeHtml(err.message || String(err)) + "</p>";
           wireFinishFooter();
         }
       }
 
-      function wireFinishFooter() {
+      function wireFinishFooter(primaryEnabled = true) {
         setFooter({
           backOnClick: () => navigate("google"),
           primaryLabel: "Open Rolodex →",
-          primaryEnabled: true,
+          primaryEnabled,
           primaryOnClick: onOpenClick,
         });
       }

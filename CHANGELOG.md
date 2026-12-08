@@ -25,6 +25,10 @@
     `allCandidates`, and an optional interaction `followUpAt`.
   - Standalone mode and the stdio MCP are unchanged.
 
+### Fixed
+
+- **Setup wizard: navigating while a screen is still loading (PANT-2096).** Each wizard screen waits on a request, and going Back (or editing the hash) before it answered let the abandoned screen act on the one you had moved to: Back on Finish went to Secrets instead of Google, Back on Secrets could go to Welcome, a late secrets check replaced the Finish screen with an error, and a late "Skip for now" or backend-choice save pulled you forward again. Screens now ignore their own late responses once you have left them, and Back is wired as soon as a screen is shown.
+
 ## [0.5.0] - 2026-08-20
 
 ### Changed
