@@ -535,3 +535,133 @@ describe("Secrets screen choice UI (pfb-04)", () => {
     expect(dom.window.document.getElementById("secrets-backend-keychain")).toBeTruthy();
   });
 });
+
+// PANT-2096: every screen's render function awaits at least one HTTP round
+// trip, and the user can navigate while one is in flight. The continuation
+// of a render that has since been navigated away from must do nothing: not
+// re-wire the footer, not paint into the new screen's DOM, not navigate.
+// These tests widen each in-flight window with delayFetch() so the ordering
+// that used to happen only by chance in a full-suite run (a slow localhost
+// round trip) happens every time.
+describe("navigating while a screen's own request is still in flight (PANT-2096)", () => {
+  const DELAY_MS = 300;
+
+  /** Lets a delayed request resolve and its continuation run. */
+  async function settle(gate: { hasResolved: () => boolean }, label: string): Promise<void> {
+    await waitFor(() => gate.hasResolved(), label);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  async function advanceToGoogle(dom: JSDOM): Promise<void> {
+    await advanceToSecrets(dom);
+    await goForward(dom, "google");
+  }
+
+  it("Back on the finish screen targets google even before the summary has loaded, and the late summary does not re-wire the google screen's footer", async () => {
+    const baseUrl = await start();
+    const dom = await loadWizard(baseUrl);
+    await advanceToGoogle(dom);
+
+    const summaryGate = delayFetch(dom, "/api/wizard/summary", DELAY_MS);
+    findButtonByLabel(dom, "Skip for now").click();
+    await waitForScreen(dom, "finish");
+    expect(summaryGate.hasResolved()).toBe(false);
+
+    // Before the fix the footer was only wired after the summary arrived, so
+    // this click ran the google screen's leftover handler: navigate("secrets").
+    await goBack(dom, "google");
+    expect(summaryGate.hasResolved()).toBe(false);
+
+    await settle(summaryGate, "the finish screen's summary request to resolve");
+    expect(hashKey(dom)).toBe("google");
+    expect(h1Text(dom)).toBe(SCREEN_H1.google);
+    expect(primaryBtn(dom).textContent).toBe("Connect & Continue");
+    expect(findButtonByLabel(dom, "Skip for now").disabled).toBe(false);
+    await goBack(dom, "secrets"); // still google's own Back, not finish's
+  });
+
+  it("a secrets check that resolves after the user has moved on to finish does not replace the finish screen with an error", async () => {
+    const baseUrl = await start();
+    const dom = await loadWizard(baseUrl);
+    await advanceToGoogle(dom);
+    findButtonByLabel(dom, "Skip for now").click();
+    await waitForScreen(dom, "finish");
+    await waitFor(() => !!dom.window.document.getElementById("summary-list")?.children.length, "finish summary to render");
+
+    const checkGate = delayFetch(dom, "/api/wizard/secrets-check", DELAY_MS);
+    dom.window.location.hash = "#/secrets";
+    await waitForScreen(dom, "secrets");
+    dom.window.location.hash = "#/finish";
+    await waitForScreen(dom, "finish");
+    expect(checkGate.hasResolved()).toBe(false);
+
+    await settle(checkGate, "the abandoned secrets check to resolve");
+    expect(hashKey(dom)).toBe("finish");
+    expect(h1Text(dom)).toBe(SCREEN_H1.finish);
+    expect(dom.window.document.querySelector(".error-banner")).toBeNull();
+    expect(primaryBtn(dom).textContent).toBe("Open Rolodex →");
+    await goBack(dom, "google"); // finish's own Back, not the secrets screen's
+  });
+
+  it("Back on the secrets screen targets database while the backend probe is still in flight", async () => {
+    const baseUrl = await start();
+    const dom = await loadWizard(baseUrl);
+    await goForward(dom, "database");
+    await waitFor(() => !primaryBtn(dom).disabled, "database screen's write-access check to resolve");
+
+    const probeGate = delayFetch(dom, "/api/wizard/secrets-backends", DELAY_MS);
+    primaryBtn(dom).click();
+    await waitFor(() => probeGate.hasStarted(), "secrets screen's backend probe to be issued");
+    expect(hashKey(dom)).toBe("secrets");
+
+    // Before the fix this ran the database screen's leftover Back handler
+    // (navigate("welcome")), skipping a screen.
+    await goBack(dom, "database");
+    expect(probeGate.hasResolved()).toBe(false);
+
+    await settle(probeGate, "the abandoned backend probe to resolve");
+    await new Promise((resolve) => setTimeout(resolve, 100)); // its secrets-check, were it (wrongly) issued
+    expect(hashKey(dom)).toBe("database");
+    expect(h1Text(dom)).toBe(SCREEN_H1.database);
+    expect(dom.window.document.getElementById("secrets-status")).toBeNull();
+  });
+
+  it("Back during 'Skip for now' stays on secrets: the skip request finishing late does not yank the user forward to finish", async () => {
+    const baseUrl = await start();
+    const dom = await loadWizard(baseUrl);
+    await advanceToGoogle(dom);
+
+    const skipGate = delayFetch(dom, "/api/wizard/google/skip", DELAY_MS);
+    findButtonByLabel(dom, "Skip for now").click();
+    await waitFor(() => skipGate.hasStarted(), "skip request to be issued");
+    await goBack(dom, "secrets");
+    expect(skipGate.hasResolved()).toBe(false);
+
+    await settle(skipGate, "the abandoned skip request to resolve");
+    expect(hashKey(dom)).toBe("secrets");
+    expect(h1Text(dom)).toBe(SCREEN_H1.secrets);
+  });
+
+  it("Back while the backend choice is being saved stays on database: the save finishing late does not navigate on to google", async () => {
+    const baseUrl = await start({ isPortunusAvailable: async () => true });
+    const dom = await loadWizard(baseUrl);
+    await goForward(dom, "database");
+    await waitFor(() => !primaryBtn(dom).disabled, "database screen's write-access check to resolve");
+    primaryBtn(dom).click();
+    await waitFor(
+      () => hashKey(dom) === "secrets" && h1Text(dom).includes("Choose your secure storage"),
+      "secrets choice screen to render",
+    );
+    await waitFor(() => !primaryBtn(dom).disabled, "secrets screen's initial (Keychain) check to resolve");
+
+    const persistGate = delayFetch(dom, "/api/wizard/secrets-backend-choice", DELAY_MS);
+    primaryBtn(dom).click();
+    await waitFor(() => persistGate.hasStarted(), "persist-choice request to be issued");
+    await goBack(dom, "database");
+    expect(persistGate.hasResolved()).toBe(false);
+
+    await settle(persistGate, "the abandoned persist-choice request to resolve");
+    expect(hashKey(dom)).toBe("database");
+    expect(h1Text(dom)).toBe(SCREEN_H1.database);
+  });
+});
