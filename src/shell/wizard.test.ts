@@ -52,7 +52,13 @@ import { getSecretsBackendChoiceSync } from "./secrets-backend-config.js";
 // concurrency was also reduced separately (ci.yml/release.yml's
 // `--maxWorkers=2`) rather than trying to fix this by raising numbers
 // alone — the two mitigations are independent, not redundant.
-vi.setConfig({ testTimeout: 60000 });
+//
+// Bumped again (60000 -> 180000), together with waitFor()'s default
+// (10s -> 30s): a full-suite review run at --maxWorkers=3 on a loaded box
+// timed out single waitFor() calls at 10s, even re-run alone, while the
+// whole file takes ~1s locally (PANT-1629 review). Nothing here is hung;
+// these budgets only bound how long a real failure takes to report.
+vi.setConfig({ testTimeout: 180000 });
 
 let dir: string;
 let server: Server | undefined;
@@ -177,12 +183,12 @@ const SCREEN_H1: Record<string, string> = {
   finish: "You're all set.",
 };
 
-// 10s, not 4s: the secrets screen now makes two sequential HTTP round trips
+// 30s (was 10s, before that 4s; see the testTimeout note above): the secrets screen now makes two sequential HTTP round trips
 // (GET /api/wizard/secrets-backends, then POST /api/wizard/secrets-check)
 // where it previously made one — on a resource-constrained CI runner
 // running the full suite, that's enough added latency to occasionally
 // exceed a tight timeout even though nothing is actually hung.
-async function waitFor(fn: () => boolean, label: string, timeoutMs = 10000): Promise<void> {
+async function waitFor(fn: () => boolean, label: string, timeoutMs = 30000): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     if (fn()) return;

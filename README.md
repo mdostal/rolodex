@@ -192,6 +192,17 @@ podman run --rm -p 4180:4180 --read-only --tmpfs /tmp \
 curl localhost:4180/v1/health
 ```
 
+Deploy smoke checks live in `.pantheon/smoke.yaml`. A host such as Pantheon
+runs them inside the container after every new deploy:
+
+```sh
+node dist/serve/smoke.js health       # GET /v1/health is 200, ok:true, our contract schema
+node dist/serve/smoke.js auth-gate    # an unsigned call is refused (401)
+node dist/serve/smoke.js signed-read  # a call signed with the mounted token reads SQLite (200)
+```
+
+Each check is read-only. It prints only status codes, never the token.
+
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ("Service mode") for the
 signature scheme, status codes and field mapping. The standalone app, MCP
 server and CLI are unchanged.

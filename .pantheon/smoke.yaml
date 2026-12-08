@@ -1,0 +1,21 @@
+# Smoke checks the Pantheon test bed runs after every NEW deploy of rolodex (tb-04, PANT-1629).
+# Format: schemas/smoke.schema.json and docs/smoke-checks.md in mdostal/pantheon-v2.
+#
+# rolodex's port (4180) is not published, so every check is a command run inside the
+# container (docker compose exec -T rolodex ...). The script is src/serve/smoke.ts. Each
+# check is read-only and prints only status codes, never the service token.
+checks:
+  # The open health route answers 200 with {ok:true} and this build's contract schema.
+  - name: health
+    command: ["node", "dist/serve/smoke.js", "health"]
+    timeout_s: 30
+  # An unsigned call is refused (401): the auth gate is on.
+  - name: auth-gate
+    command: ["node", "dist/serve/smoke.js", "auth-gate"]
+    timeout_s: 30
+  # A call signed with the mounted service token reaches SQLite (search in the empty
+  # client:pantheon-smoke scope, a single SELECT) and returns 200. Fails on a missing or
+  # wrong token file and on a broken database.
+  - name: signed-read
+    command: ["node", "dist/serve/smoke.js", "signed-read"]
+    timeout_s: 30
