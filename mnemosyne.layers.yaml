@@ -1,0 +1,196 @@
+# Rolodex memory layers: the declarative manifest for mdostal/mnemosyne#79.
+#
+# Rolodex keeps four memory layers. Each one is answered from Rolodex's own
+# SQLite store when it runs standalone (the `local` adapter). The same
+# layers can be mirrored into Mnemosyne (the `mnemosyne` adapter) without
+# changing anything a caller sees. src/memory/layers.ts validates this file
+# at load time, and src/memory/isolation.ts enforces it on every recall.
+#
+# Field reference (schema: rolodex.memory-layers/1):
+#   id                 `rolodex:<name>`, unique.
+#   owner              always `rolodex` here (the #79 owner enum).
+#   isolationBoundary  the boundary the layer lives in, and the other apps'
+#                      layers it must never be joined with or leak into.
+#   whenToUse          read/write triggers, so an agent knows when to consult
+#                      or update the layer.
+#   backend            `local` answers standalone. `candidates` are the
+#                      mnemosyne#80 backends worth benchmarking for the layer,
+#                      and `preferred` is the current hypothesis.
+#   exportable         the portable format (Markdown + YAML frontmatter, the
+#                      #80 Backend A corpus) and who may import it.
+#   mnemosyne          where the layer is mirrored: the Mnemosyne scope (one per
+#                      layer, so layers stay isolated) and the tag on every write.
+#                      `{scopeKind}`/`{scopeId}` in `scope` give one Mnemosyne
+#                      scope per Rolodex scope, for hard per-client isolation.
+#   deterministic      recall must be exact (no ranking or fuzziness). The
+#                      benchmark scores these layers on exact match.
+#   fields             the facts a record in this layer carries.
+#   consumers          who may read the layer and which fields each consumer
+#                      gets. A consumer that is not listed is refused, and fields
+#                      that are not listed are redacted before a record leaves
+#                      Rolodex.
+
+schema: rolodex.memory-layers/1
+owner: rolodex
+
+consumers:
+  operator: The person who owns the book (standalone app, CLI, MCP).
+  cardea: Cardea receptionists and sales agents (communications layer).
+  gigradar: GigRadar funnel/ideation and its DealFrame adapter.
+  mnemosyne-bench: The mnemosyne#80 A/B/C/D benchmark harness (synthetic data only).
+
+layers:
+  - id: rolodex:contact-profiles
+    owner: rolodex
+    description: >-
+      Canonical person and company facts: name, org, role, verified email and
+      phone, what they do, and where each fact came from.
+    isolationBoundary:
+      boundary: rolodex-relationships
+      scopeIsolation: per-rolodex-scope
+      neverJoinWith: [cardea:personal-calendar, personal:digital-twin]
+    whenToUse:
+      read:
+        - Before creating a contact, check whether the person already exists.
+        - Resolve an email, phone number or name to a known person.
+      write:
+        - A new person is met or filed (manually, by Cardea, or from a GigRadar stakeholder map).
+        - A verified handle, email or phone is learned.
+    backend:
+      local: sqlite
+      preferred: markdown-file
+      candidates: [markdown-file, vector, graphify]
+    exportable:
+      format: markdown-yaml-frontmatter
+      path: contact-profiles/{id}.md
+      importInto: [mnemosyne, cardea]
+    mnemosyne:
+      scope: rolodex-contact-profiles
+      tag: rolodex:contact-profiles
+    deterministic: false
+    fields: [contactId, name, org, role, email, phone, what, tags, sources]
+    consumers:
+      operator: "*"
+      cardea: [contactId, name, org, role]
+      gigradar: [contactId, name, org, role, email, sources]
+      mnemosyne-bench: "*"
+
+  - id: rolodex:relationship-history
+    owner: rolodex
+    description: >-
+      The relationship over time: interaction timeline, meeting notes, favors
+      given and received, sentiment, and the trust tier (insider |
+      active-client | warm-peer | partner | outsider | blocked-scam) that
+      drives Cardea's booking-link tiers.
+    isolationBoundary:
+      boundary: rolodex-relationships
+      scopeIsolation: per-rolodex-scope
+      neverJoinWith: [cardea:personal-calendar, personal:digital-twin, gigradar:company-positioning]
+    whenToUse:
+      read:
+        - An inbound caller, emailer or booker needs a trust tier before a link is offered.
+        - Before an outreach, to see the last touch and how it went.
+      write:
+        - A real interaction happened (call, meeting, email, intro).
+        - A favor changed hands.
+        - The operator, or a Cardea screening, settles a trust tier.
+    backend:
+      local: sqlite
+      preferred: markdown-file
+      candidates: [markdown-file, vector, graphify, fine-tuned-model]
+    exportable:
+      format: markdown-yaml-frontmatter
+      path: relationship-history/{id}.md
+      importInto: [mnemosyne, cardea]
+    mnemosyne:
+      scope: rolodex-relationship-history
+      tag: rolodex:relationship-history
+    # Trust-tier lookups gate booking links, so they must be exact.
+    deterministic: true
+    fields:
+      - contactId
+      - name
+      - trustTier
+      - trustTierSetBy
+      - bookingTier
+      - interactionCount
+      - lastInteractionAt
+      - sentiment
+      - favorsGiven
+      - favorsReceived
+      - recentNotes
+    consumers:
+      operator: "*"
+      cardea: [contactId, trustTier, bookingTier]
+      gigradar: [contactId, name, trustTier, lastInteractionAt]
+      mnemosyne-bench: "*"
+
+  - id: rolodex:warm-intro-paths
+    owner: rolodex
+    description: >-
+      The intro graph: who knows whom (shared employers, mutuals, org-chart
+      proximity) and which people or orgs carry conflict/overlap flags
+      (e.g. a Big-4 relationship that blocks an adjacent pillar).
+    isolationBoundary:
+      boundary: rolodex-relationships
+      scopeIsolation: per-rolodex-scope
+      neverJoinWith: [cardea:personal-calendar, personal:digital-twin]
+    whenToUse:
+      read:
+        - Before any cold outreach, check for a warm path or an overlap conflict.
+        - To find the best introducer to a target person or org (up to 2 hops).
+      write:
+        - A new connection is learned (knows, colleague, reports_to, works_at, introduced).
+        - A conflict or overlap is discovered for a person or org.
+    backend:
+      local: sqlite-graph
+      preferred: graphify
+      candidates: [graphify, vector, markdown-file]
+    exportable:
+      format: markdown-yaml-frontmatter
+      path: warm-intro-paths/{id}.md
+      importInto: [mnemosyne, gigradar]
+    mnemosyne:
+      scope: rolodex-warm-intro-paths
+      tag: rolodex:warm-intro-paths
+    deterministic: false
+    fields: [targetId, targetName, org, introducerId, introducerName, introducerTier, hops, path, overlapFlags]
+    consumers:
+      operator: "*"
+      gigradar: [targetId, targetName, org, introducerId, introducerName, introducerTier, hops, path, overlapFlags]
+      mnemosyne-bench: "*"
+
+  - id: rolodex:referral-agreements
+    owner: rolodex
+    description: >-
+      Finder's-fee and referral terms with partners (e.g. 10-20% non-exclusive),
+      partner specialties, and how each intro turned out.
+    isolationBoundary:
+      boundary: rolodex-commercial
+      scopeIsolation: per-rolodex-scope
+      neverJoinWith: [cardea:personal-calendar, personal:digital-twin, cardea:receptionist-persona]
+    whenToUse:
+      read:
+        - A lead fits a partner's specialty and should be referred out.
+        - Before an intro, check the agreed fee and whether the agreement is exclusive.
+      write:
+        - A referral or finder's-fee arrangement is agreed or changed.
+        - An intro made under an agreement has an outcome.
+    backend:
+      local: sqlite
+      preferred: markdown-file
+      candidates: [markdown-file, vector]
+    exportable:
+      format: markdown-yaml-frontmatter
+      path: referral-agreements/{id}.md
+      importInto: [mnemosyne]
+    mnemosyne:
+      scope: rolodex-referral-agreements
+      tag: rolodex:referral-agreements
+    deterministic: true
+    fields: [agreementId, partnerId, partnerName, feePctMin, feePctMax, exclusive, specialties, terms, status, intros]
+    consumers:
+      operator: "*"
+      # GigRadar routes leads to partners by specialty, but never sees fee terms.
+      gigradar: [agreementId, partnerId, partnerName, specialties, exclusive, status]
+      mnemosyne-bench: "*"

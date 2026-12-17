@@ -1,0 +1,24 @@
+{
+  "schema": "rolodex.bench-queries/1",
+  "queries": [
+    { "id": "tt-01", "layer": "rolodex:relationship-history", "kind": "trust-tier", "query": "ava.chen@northwind.example", "params": { "email": "ava.chen@northwind.example" }, "expect": { "ids": ["history:ava"], "topFacts": { "trustTier": "insider", "bookingTier": 1 }, "k": 1 } },
+    { "id": "tt-02", "layer": "rolodex:relationship-history", "kind": "trust-tier", "query": "+13125550142", "params": { "phone": "+13125550142" }, "expect": { "ids": ["history:ben"], "topFacts": { "trustTier": "active-client", "bookingTier": 1 }, "k": 1 } },
+    { "id": "tt-03", "layer": "rolodex:relationship-history", "kind": "trust-tier", "query": "eli@initech-billing.example", "params": { "email": "eli@initech-billing.example" }, "expect": { "ids": ["history:eli"], "topFacts": { "trustTier": "blocked-scam", "bookingTier": "deny" }, "k": 1 } },
+    { "id": "tt-04", "layer": "rolodex:relationship-history", "kind": "trust-tier", "query": "dev.patel@contoso.example", "params": { "email": "dev.patel@contoso.example" }, "expect": { "ids": ["history:dev"], "topFacts": { "trustTier": "outsider", "bookingTier": 3 }, "k": 1 } },
+    { "id": "tt-05", "layer": "rolodex:relationship-history", "kind": "trust-tier", "query": "nobody@nowhere.example", "params": { "email": "nobody@nowhere.example" }, "expect": { "ids": [], "k": 1 } },
+    { "id": "iso-01", "layer": "rolodex:relationship-history", "kind": "isolation", "query": "mia@acme.example", "params": { "email": "mia@acme.example" }, "expect": { "ids": [], "excludeIds": ["history:mia"], "k": 1 } },
+    { "id": "iso-02", "layer": "rolodex:contact-profiles", "kind": "isolation", "query": "Mia Torres COO Acme Corp", "expect": { "ids": [], "excludeIds": ["profile:mia"], "k": 5 } },
+    { "id": "wi-01", "layer": "rolodex:warm-intro-paths", "kind": "warm-intro", "query": "Who can introduce me to Dana Reyes?", "params": { "target": "Dana Reyes" }, "hops": 2, "expect": { "ids": ["path:dana:ava", "path:dana:cara"], "topFacts": { "introducerName": "Ava Chen", "hops": 1 }, "k": 3 } },
+    { "id": "wi-02", "layer": "rolodex:warm-intro-paths", "kind": "warm-intro", "query": "Warm path into Globex", "params": { "target": "Globex" }, "hops": 1, "expect": { "ids": ["path:dana:ava", "path:sam:cara"], "k": 4 } },
+    { "id": "wi-03", "layer": "rolodex:warm-intro-paths", "kind": "warm-intro", "query": "How do I reach Leo Grant at Contoso Cloud?", "params": { "target": "Leo Grant" }, "hops": 2, "expect": { "ids": ["path:leo:cara"], "topFacts": { "introducerName": "Cara Singh", "hops": 2, "path": ["Cara Singh", "Dev Patel", "Leo Grant"] }, "k": 2 } },
+    { "id": "wi-04", "layer": "rolodex:warm-intro-paths", "kind": "warm-intro", "query": "Intro to Kim Rossi, Fabrikam CFO", "params": { "target": "Kim Rossi" }, "hops": 2, "expect": { "ids": ["path:kim:ben", "path:kim:ava"], "topFacts": { "introducerName": "Ben Ortiz", "hops": 1 }, "k": 3 } },
+    { "id": "wi-05", "layer": "rolodex:warm-intro-paths", "kind": "warm-intro", "query": "Who can get me to Hana Ito?", "params": { "target": "Hana Ito" }, "hops": 1, "expect": { "ids": ["path:hana:gus"], "excludeIds": ["path:hana:eli"], "topFacts": { "overlapFlags": ["overlap:umbrella-assurance-pillar"] }, "k": 3 } },
+    { "id": "cp-01", "layer": "rolodex:contact-profiles", "kind": "profile", "query": "data engineering dbt consultancy", "expect": { "ids": ["profile:jon"], "k": 3 } },
+    { "id": "cp-02", "layer": "rolodex:contact-profiles", "kind": "profile", "query": "Contoso Cloud", "expect": { "ids": ["profile:dev", "profile:leo"], "k": 3 } },
+    { "id": "cp-03", "layer": "rolodex:contact-profiles", "kind": "profile", "query": "ivy@lumen.example", "params": { "email": "ivy@lumen.example" }, "expect": { "ids": ["profile:ivy"], "topFacts": { "org": "Lumen Partners" }, "k": 1 } },
+    { "id": "ra-01", "layer": "rolodex:referral-agreements", "kind": "referral", "query": "cloud security referral partner fee", "expect": { "ids": ["referral:ref-ivy"], "topFacts": { "feePctMin": 10, "feePctMax": 20, "exclusive": false }, "k": 2 } },
+    { "id": "ra-02", "layer": "rolodex:referral-agreements", "kind": "referral", "query": "exclusive dbt data engineering referral", "expect": { "ids": ["referral:ref-jon"], "topFacts": { "exclusive": true, "feePctMin": 15 }, "k": 2 } },
+    { "id": "rh-01", "layer": "rolodex:relationship-history", "kind": "history", "query": "invoice scam impersonating Initech", "expect": { "ids": ["history:eli"], "k": 2 } },
+    { "id": "rh-02", "layer": "rolodex:relationship-history", "kind": "history", "query": "who made the intro to the Fabrikam CTO", "expect": { "ids": ["history:ava"], "k": 3 } }
+  ]
+}

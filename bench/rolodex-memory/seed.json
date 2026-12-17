@@ -1,0 +1,46 @@
+{
+  "schema": "rolodex.bench-seed/1",
+  "scope": "user:local",
+  "contacts": [
+    { "id": "ava", "name": "Ava Chen", "org": "Northwind Ventures", "role": "Partner", "email": "ava.chen@northwind.example", "what": "Early-stage B2B investor; sits on the Fabrikam board", "tags": ["investor", "board"], "createdAt": "2026-01-05T09:00:00Z", "trustTier": "insider" },
+    { "id": "ben", "name": "Ben Ortiz", "org": "Fabrikam", "role": "CTO", "email": "ben@fabrikam.example", "phone": "+1 (312) 555-0142", "what": "Runs Fabrikam engineering; current consulting client", "tags": ["client"], "createdAt": "2026-01-12T09:00:00Z", "trustTier": "active-client" },
+    { "id": "cara", "name": "Cara Singh", "org": "Singh Advisory", "role": "Independent consultant", "email": "cara@singh-advisory.example", "what": "Platform-engineering consultant; trades referrals", "tags": ["peer"], "createdAt": "2026-02-01T09:00:00Z", "trustTier": "warm-peer" },
+    { "id": "dev", "name": "Dev Patel", "org": "Contoso Cloud", "role": "VP Engineering", "email": "dev.patel@contoso.example", "what": "Leads Contoso Cloud's platform org", "createdAt": "2026-02-10T09:00:00Z" },
+    { "id": "leo", "name": "Leo Grant", "org": "Contoso Cloud", "role": "CEO", "email": "leo@contoso.example", "what": "Founder and CEO of Contoso Cloud", "createdAt": "2026-02-11T09:00:00Z" },
+    { "id": "dana", "name": "Dana Reyes", "org": "Globex", "role": "VP Partnerships", "email": "dana.reyes@globex.example", "what": "Owns Globex's partner and SI programme", "createdAt": "2026-03-01T09:00:00Z" },
+    { "id": "sam", "name": "Sam Lee", "org": "Globex", "role": "Director of Engineering", "email": "sam.lee@globex.example", "what": "Engineering director at Globex", "createdAt": "2026-03-02T09:00:00Z" },
+    { "id": "kim", "name": "Kim Rossi", "org": "Fabrikam", "role": "CFO", "email": "kim.rossi@fabrikam.example", "what": "Fabrikam finance; signs off vendor budgets", "createdAt": "2026-03-05T09:00:00Z" },
+    { "id": "eli", "name": "Eli Novak", "org": "Initech", "role": "Procurement (claimed)", "email": "eli@initech-billing.example", "what": "Sent fake invoices claiming to be Initech procurement", "createdAt": "2026-03-10T09:00:00Z", "trustTier": "blocked-scam", "sources": ["cardea:front-desk"] },
+    { "id": "gus", "name": "Gus Hale", "org": "Umbrella Advisory", "role": "Senior Manager, Cloud Assurance", "email": "gus.hale@umbrella.example", "what": "Big-firm assurance practice; co-sells with us", "createdAt": "2026-03-15T09:00:00Z", "trustTier": "partner", "overlapFlags": ["overlap:umbrella-assurance-pillar"] },
+    { "id": "hana", "name": "Hana Ito", "org": "Umbrella Advisory", "role": "Director, Digital Transformation", "email": "hana.ito@umbrella.example", "what": "Adjacent pillar to Gus at Umbrella Advisory", "createdAt": "2026-03-16T09:00:00Z" },
+    { "id": "ivy", "name": "Ivy Brooks", "org": "Lumen Partners", "role": "Managing Partner", "email": "ivy@lumen.example", "what": "Cloud security and SOC 2 audit boutique", "tags": ["referral-partner"], "createdAt": "2026-04-01T09:00:00Z", "trustTier": "partner" },
+    { "id": "jon", "name": "Jon Park", "org": "Brightline Data", "role": "Founder", "email": "jon@brightline.example", "what": "Data engineering consultancy (dbt, warehouse migrations)", "tags": ["referral-partner"], "createdAt": "2026-04-02T09:00:00Z", "trustTier": "partner" },
+    { "id": "mia", "scope": "client:acme", "name": "Mia Torres", "org": "Acme Corp", "role": "COO", "email": "mia@acme.example", "what": "Acme's COO; belongs to the Acme client book only", "createdAt": "2026-04-05T09:00:00Z", "trustTier": "insider" }
+  ],
+  "links": [
+    { "from": "ava", "to": "dana", "predicate": "knows", "note": "Co-invested in a Globex spin-out" },
+    { "from": "cara", "to": "sam", "predicate": "knows", "note": "Worked together at a previous startup" },
+    { "from": "sam", "to": "dana", "predicate": "colleague" },
+    { "from": "cara", "to": "dev", "predicate": "knows" },
+    { "from": "dev", "to": "leo", "predicate": "reports_to" },
+    { "from": "kim", "to": "ben", "predicate": "colleague" },
+    { "from": "gus", "to": "hana", "predicate": "colleague" },
+    { "from": "eli", "to": "hana", "predicate": "knows", "note": "Claimed to know Hana; unverified" },
+    { "from": "ava", "to": "ben", "predicate": "introduced", "note": "Ava introduced us to Ben" },
+    { "from": "dana", "toOrg": "Globex", "predicate": "works_at" },
+    { "from": "sam", "toOrg": "Globex", "predicate": "works_at" },
+    { "from": "mia", "toOrg": "Acme Corp", "predicate": "works_at" }
+  ],
+  "interactions": [
+    { "contact": "ava", "at": "2026-05-02T15:00:00Z", "note": "Coffee; Ava made the intro to the Fabrikam CTO, owe her a favor", "channel": "meeting", "sentiment": "positive", "favor": "received" },
+    { "contact": "ava", "at": "2026-06-10T15:00:00Z", "note": "Sent Ava two diligence contacts for her fund", "channel": "email", "sentiment": "positive", "favor": "given" },
+    { "contact": "ben", "at": "2026-06-20T16:00:00Z", "note": "Quarterly review of the platform migration engagement", "channel": "call", "sentiment": "positive" },
+    { "contact": "cara", "at": "2026-05-15T12:00:00Z", "note": "Cara referred a Kubernetes cost-optimisation lead", "channel": "dm", "sentiment": "positive", "favor": "received" },
+    { "contact": "eli", "at": "2026-03-10T10:00:00Z", "note": "Invoice scam attempt impersonating Initech procurement; reported", "channel": "email", "sentiment": "negative" },
+    { "contact": "dev", "at": "2026-02-10T18:00:00Z", "note": "Met at a platform-engineering meetup; no follow-up yet", "channel": "meeting", "sentiment": "neutral" }
+  ],
+  "referrals": [
+    { "id": "ref-ivy", "partner": "ivy", "feePctMin": 10, "feePctMax": 20, "exclusive": false, "specialties": ["cloud security", "SOC 2 audits"], "terms": "10-20% finder's fee on first-year fees, non-exclusive, paid within 30 days of client payment", "status": "active" },
+    { "id": "ref-jon", "partner": "jon", "feePctMin": 15, "feePctMax": 15, "exclusive": true, "specialties": ["data engineering", "dbt", "warehouse migrations"], "terms": "15% exclusive for data-engineering referrals in the US", "status": "active", "intros": [{ "id": "intro-jon-dev", "introduced": "dev", "outcome": "won", "at": "2026-06-01T09:00:00Z", "feeAmount": 4500 }] }
+  ]
+}
