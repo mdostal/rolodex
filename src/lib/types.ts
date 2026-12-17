@@ -46,7 +46,17 @@ export interface Interaction {
   // (cm-04) stores the contacts contract's free-form channel string as-is.
   channel?: "call" | "email" | "dm" | "meeting" | "other" | (string & {});
   followUpAt?: string;        // ISO; open follow-up until a later interaction (cm-04)
+  /** How the touch went (relationship-history layer). */
+  sentiment?: Sentiment;
+  /** A favor that changed hands in this touch, and which way. */
+  favor?: FavorDirection;
 }
+
+/** How an interaction went. */
+export type Sentiment = "positive" | "neutral" | "negative";
+
+/** Which way a favor went: `given` by the operator, `received` from the contact. */
+export type FavorDirection = "given" | "received";
 
 /** What the MCP layer returns for a search hit. */
 export interface SearchResult {
@@ -98,4 +108,70 @@ export interface CandidatePair {
   b: Contact;
   reasons: LinkCandidate["reasons"];
   linked: boolean;
+}
+
+/**
+ * How far a contact is trusted (relationship-history layer). Ordered from
+ * most to least trusted; `blocked-scam` is a hard block. Cardea maps these
+ * to its booking-link tiers (see src/memory/trust.ts). A card with no tier
+ * set is treated as `outsider` everywhere a tier is needed.
+ */
+export const TRUST_TIERS = ["insider", "active-client", "warm-peer", "partner", "outsider", "blocked-scam"] as const;
+export type TrustTier = (typeof TRUST_TIERS)[number];
+
+/**
+ * Relationship memory kept beside a card, in its own table, so the
+ * replace-semantics writers of the card itself (Google pull, the shell's
+ * edit form, rolodex_upsert) can never wipe it. Belongs to the card's scope.
+ */
+export interface ContactMemory {
+  contactId: string;
+  trustTier?: TrustTier;
+  /** Who set the tier: `operator`, `cardea:<receptionist>`, ... */
+  trustTierSetBy?: string;
+  trustTierAt?: string;       // ISO
+  trustTierReason?: string;
+  /** Conflict/overlap markers for warm-intro routing, e.g. `overlap:ey`,
+   * `conflict:cts-adjacent-pillar`. Any flag makes the card overlap-sensitive. */
+  overlapFlags: string[];
+  /** Provenance of the card's facts, oldest first: `manual`, `google`,
+   * `cardea:<receptionist>`, `gigradar:dealframe`, ... Append-only. */
+  sources: string[];
+  /** ISO; unset when nothing has been recorded for the card yet. */
+  updatedAt?: string;
+}
+
+export const REFERRAL_STATUSES = ["proposed", "active", "paused", "ended"] as const;
+export type ReferralStatus = (typeof REFERRAL_STATUSES)[number];
+
+/** A finder's-fee / referral arrangement with a partner card
+ * (referral-agreements layer). Fees are percentages, e.g. 10–20. */
+export interface ReferralAgreement {
+  id: string;
+  /** The partner card the agreement is with. */
+  contactId: string;
+  feePctMin?: number;
+  feePctMax?: number;
+  exclusive: boolean;
+  specialties: string[];
+  terms?: string;
+  status: ReferralStatus;
+  createdAt: string;          // ISO
+  updatedAt: string;          // ISO
+}
+
+export const INTRO_OUTCOMES = ["pending", "meeting", "won", "lost", "declined"] as const;
+export type IntroOutcome = (typeof INTRO_OUTCOMES)[number];
+
+/** One intro made under a referral agreement and how it turned out. */
+export interface ReferralIntro {
+  id: string;
+  agreementId: string;
+  /** The card that was introduced, when it is in the rolodex. */
+  introducedContactId?: string;
+  outcome: IntroOutcome;
+  /** Fee owed or paid on this intro, in the agreement's currency units. */
+  feeAmount?: number;
+  note?: string;
+  at: string;                 // ISO
 }
