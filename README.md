@@ -167,6 +167,18 @@ rolodex delete <contactId>
 rolodex --help
 ```
 
+## Memory layers (standalone, or plugged into Mnemosyne)
+
+Rolodex's relationship memory is split into four declared layers
+([`mnemosyne.layers.yaml`](mnemosyne.layers.yaml)): contact profiles,
+relationship history with trust tiers, warm-intro paths, and referral
+agreements. They are answered from the local store by default. With
+`ROLODEX_MEMORY_BACKEND=mnemosyne` they are also mirrored into Mnemosyne,
+and recall falls back to local. Cardea (trust-tier lookups, screened-contact
+ingest) and GigRadar (don't cold-pitch warm or overlap-sensitive people,
+stakeholder graphs) have sync hooks. Try it with
+`rolodex memory help`, and read [docs/MEMORY.md](docs/MEMORY.md).
+
 ## Service mode (`rolodex serve`, for a host such as Pantheon)
 
 `rolodex serve` runs rolodex headless, as a backend that speaks the host's

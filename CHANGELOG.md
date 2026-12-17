@@ -4,6 +4,29 @@
 
 ### Added
 
+- **Memory layers + Mnemosyne plug-in (mnemosyne#79/#80).**
+  - `mnemosyne.layers.yaml` declares four layers: contact-profiles,
+    relationship-history, warm-intro-paths and referral-agreements. Each
+    has isolation boundaries, when-to-use triggers, backend candidates, an
+    export format, and per-consumer field grants for operator, Cardea,
+    GigRadar and the bench.
+  - A `MemoryAdapter` contract (`remember` / `recall` / `listLayers` /
+    `validateIsolation` / `exportLayer`) with two backends: `local`
+    (SQLite, the default) and `mnemosyne` (write-through mirror, with recall
+    falling back to local).
+  - Trust tiers (`insider | active-client | warm-peer | partner | outsider |
+    blocked-scam`), overlap flags and provenance live in a new
+    `contact_memory` table, so replace-semantics card writes cannot wipe
+    them. Referral agreements and intros get their own tables. Interactions
+    gain `sentiment` and `favor`.
+  - Cardea hooks: screened-contact ingest with no tier escalation, and exact
+    trust-tier lookup mapped to booking tiers. GigRadar/DealFrame hooks:
+    prospect check that suppresses cold pitches, plus stakeholder graph
+    export and import.
+  - Benchmark fixtures and harness in `bench/rolodex-memory/` (19 queries).
+  - CLI `rolodex memory …`; MCP `rolodex_trust_tier`,
+    `rolodex_set_trust_tier`, `rolodex_memory_recall`,
+    `rolodex_warm_intro_check`. See `docs/MEMORY.md`.
 - **Scoped Store (contacts-memory cm-02).** Every card belongs to one scope (`client:<id>` or `user:<id>`); every `Store` method takes a `ScopeSet` `{read, write?}` enforced in SQL, with `ScopeDenied` for writes outside the write scope. Existing databases migrate in place (idempotently) with every row in `user:local`, which is the only scope the standalone shell, MCP server, CLI and Electron app use. Settings and Google sync state are per scope. Dedupe now matches normalized email and phone digits, within the write scope only.
 - **Links between cards (contacts-memory cm-03).** `Store.link()/unlink()/links()/connections()/candidates()` connect cards (or a card and an org) across scopes with `same_as`, `knows`, `introduced`, `works_at`, `reports_to` or `colleague`. A link is visible only when the caller can read the scope it was asserted in and both endpoint cards; otherwise it is omitted entirely. `connections` walks visible links up to depth 2; `candidates` suggests possible `same_as` matches from readable scopes without creating links. Deleting a card deletes every link touching it. Not yet exposed in the standalone UI, MCP or CLI.
 - **Deploy smoke checks (`.pantheon/smoke.yaml`, PANT-1629).** Pantheon runs three read-only checks inside the container after every new deploy, all through `node dist/serve/smoke.js <check>`: `health` (`GET /v1/health` is 200 with `ok:true` and the contract schema), `auth-gate` (an unsigned call gets 401) and `signed-read` (a search signed with the mounted service token, in an empty `client:pantheon-smoke` scope, gets 200). If any check fails, the deploy rolls back. The output is status codes only, never the token.

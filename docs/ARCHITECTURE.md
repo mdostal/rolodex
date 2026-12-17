@@ -225,6 +225,15 @@ falls back to a `LIKE`-based scan across the same fields — unranked, but
 functionally complete. No feature is actually lost on Node 22.x; search just
 degrades from ranked to unranked.
 
+## Memory layers (`src/memory/`, `src/sync/`)
+
+The memory layers sit on top of the Store, not beside it. Every layer
+record is built through a `ScopedStore`, so the scope model applies before
+the manifest's consumer grants do. Relationship memory (`contact_memory`),
+referral agreements and intros are Store tables, reached only through a
+join to their card, exactly like interactions. The Mnemosyne backend is a
+mirror: SQLite stays the source of truth. See [MEMORY.md](MEMORY.md).
+
 ## SecretsAdapter (`src/lib/secrets-adapter.ts`)
 
 Pluggable storage for this instance's Google OAuth credentials, shaped to
