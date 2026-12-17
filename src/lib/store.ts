@@ -1,15 +1,24 @@
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
-import type {
-  CandidatePair,
-  ConnectionHit,
-  Contact,
-  Interaction,
-  Link,
-  LinkCandidate,
-  LinkPredicate,
-  SearchResult,
-  Verdict,
+import {
+  INTRO_OUTCOMES,
+  REFERRAL_STATUSES,
+  TRUST_TIERS,
+  type CandidatePair,
+  type ConnectionHit,
+  type Contact,
+  type ContactMemory,
+  type Interaction,
+  type IntroOutcome,
+  type Link,
+  type LinkCandidate,
+  type LinkPredicate,
+  type ReferralAgreement,
+  type ReferralIntro,
+  type ReferralStatus,
+  type SearchResult,
+  type TrustTier,
+  type Verdict,
 } from "./types.js";
 import { LOCAL_SCOPE } from "./local-scope.js";
 import { normalizeEmail, normalizeName, normalizeOrg, normalizePhone } from "./dedupe.js";
@@ -68,6 +77,12 @@ const LINK_PREDICATES: ReadonlySet<string> = new Set<LinkPredicate>([
   "colleague",
 ]);
 
+const TRUST_TIER_SET: ReadonlySet<string> = new Set(TRUST_TIERS);
+const REFERRAL_STATUS_SET: ReadonlySet<string> = new Set(REFERRAL_STATUSES);
+const INTRO_OUTCOME_SET: ReadonlySet<string> = new Set(INTRO_OUTCOMES);
+const SENTIMENTS: ReadonlySet<string> = new Set(["positive", "neutral", "negative"]);
+const FAVORS: ReadonlySet<string> = new Set(["given", "received"]);
+
 /** Predicates where "A p B" means the same as "B p A"; link() treats either
  * orientation as the same assertion. */
 const SYMMETRIC_PREDICATES: ReadonlySet<string> = new Set<LinkPredicate>(["same_as", "knows", "colleague"]);
@@ -84,6 +99,39 @@ export interface LinkInput {
   predicate: LinkPredicate;
   note?: string;
   createdBy?: string;
+}
+
+/** What updateMemory() changes. Omitted fields are left alone; a `null`
+ * trustTier clears the tier. `addSources` appends (deduplicated). */
+export interface ContactMemoryPatch {
+  trustTier?: TrustTier | null;
+  trustTierSetBy?: string;
+  trustTierReason?: string;
+  overlapFlags?: string[];
+  addSources?: string[];
+}
+
+/** What upsertReferralAgreement() takes: an id updates, no id creates. */
+export interface ReferralAgreementInput {
+  id?: string;
+  contactId: string;
+  feePctMin?: number;
+  feePctMax?: number;
+  exclusive?: boolean;
+  specialties?: string[];
+  terms?: string;
+  status?: ReferralStatus;
+}
+
+/** What logReferralIntro() takes. */
+export interface ReferralIntroInput {
+  id?: string;
+  agreementId: string;
+  introducedContactId?: string;
+  outcome?: IntroOutcome;
+  feeAmount?: number;
+  note?: string;
+  at?: string;
 }
 
 /** Per-scope Google sync state, stored JSON-encoded under
@@ -137,7 +185,7 @@ export class Store {
       );
       CREATE TABLE IF NOT EXISTS interactions (
         id TEXT PRIMARY KEY, contactId TEXT NOT NULL, at TEXT NOT NULL, note TEXT NOT NULL, channel TEXT,
-        followUpAt TEXT,
+        followUpAt TEXT, sentiment TEXT, favor TEXT,
         FOREIGN KEY(contactId) REFERENCES contacts(id) ON DELETE CASCADE
       );
       CREATE TABLE IF NOT EXISTS settings (
@@ -153,31 +201,53 @@ export class Store {
       );
       CREATE INDEX IF NOT EXISTS links_from ON links(fromContactId);
       CREATE INDEX IF NOT EXISTS links_to ON links(toContactId);
+      -- Memory layers (mnemosyne.layers.yaml). Each row hangs off one card and
+      -- is reached only through a join to it, so it inherits the card's scope.
+      CREATE TABLE IF NOT EXISTS contact_memory (
+        contactId TEXT PRIMARY KEY, trustTier TEXT, trustTierSetBy TEXT, trustTierAt TEXT,
+        trustTierReason TEXT, overlapFlags TEXT NOT NULL DEFAULT '[]', sources TEXT NOT NULL DEFAULT '[]',
+        updatedAt TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS referral_agreements (
+        id TEXT PRIMARY KEY, contactId TEXT NOT NULL, feePctMin REAL, feePctMax REAL,
+        exclusive INTEGER NOT NULL DEFAULT 0, specialties TEXT NOT NULL DEFAULT '[]', terms TEXT,
+        status TEXT NOT NULL DEFAULT 'active', createdAt TEXT NOT NULL, updatedAt TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS referral_agreements_contact ON referral_agreements(contactId);
+      CREATE TABLE IF NOT EXISTS referral_intros (
+        id TEXT PRIMARY KEY, agreementId TEXT NOT NULL, introducedContactId TEXT,
+        outcome TEXT NOT NULL DEFAULT 'pending', feeAmount REAL, note TEXT, at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS referral_intros_agreement ON referral_intros(agreementId);
     `);
     // SQLite has no `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` — a database
     // file created before a column existed needs these run once to reach
     // the shape the CREATE TABLE above already gives a brand-new database.
-    // Catching specifically "duplicate column" (not a broad catch-all, per
-    // this file's own convention below for fts5) keeps a genuine unrelated
-    // failure from being silently swallowed here.
+    // Any ALTER that does run and fails is a genuine error and is thrown.
     //
     // scopeKind/scopeId (cm-02): a pre-scopes (v0.5) database's rows all
     // belong to the standalone book, so the NOT NULL DEFAULTs backfill every
     // existing row to `user:local` as part of the ALTER itself. New rows
     // always get an explicit scope from upsert().
-    for (const ddl of [
-      "ALTER TABLE contacts ADD COLUMN googleEtag TEXT",
+    // Only columns the table is actually missing are ALTERed (checked via
+    // PRAGMA table_info), rather than running every ALTER and catching
+    // "duplicate column": that throw-and-catch made every Store open — and
+    // every test that opens one — measurably slower as columns were added.
+    const columnsOf = (table: string) =>
+      new Set((this.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
+    const have = { contacts: columnsOf("contacts"), interactions: columnsOf("interactions") };
+    for (const [table, column, ddl] of [
+      ["contacts", "googleEtag", "ALTER TABLE contacts ADD COLUMN googleEtag TEXT"],
       // followUpAt (cm-04): when set, the interaction shows in the service
       // mode's followups until a later interaction on the same card.
-      "ALTER TABLE interactions ADD COLUMN followUpAt TEXT",
-      `ALTER TABLE contacts ADD COLUMN scopeKind TEXT NOT NULL DEFAULT '${LOCAL_KIND}'`,
-      `ALTER TABLE contacts ADD COLUMN scopeId TEXT NOT NULL DEFAULT '${LOCAL_ID}'`,
-    ]) {
-      try {
-        this.db.exec(ddl);
-      } catch (err) {
-        if (!(err instanceof Error) || !err.message.includes("duplicate column")) throw err;
-      }
+      ["interactions", "followUpAt", "ALTER TABLE interactions ADD COLUMN followUpAt TEXT"],
+      // sentiment/favor: the relationship-history memory layer.
+      ["interactions", "sentiment", "ALTER TABLE interactions ADD COLUMN sentiment TEXT"],
+      ["interactions", "favor", "ALTER TABLE interactions ADD COLUMN favor TEXT"],
+      ["contacts", "scopeKind", `ALTER TABLE contacts ADD COLUMN scopeKind TEXT NOT NULL DEFAULT '${LOCAL_KIND}'`],
+      ["contacts", "scopeId", `ALTER TABLE contacts ADD COLUMN scopeId TEXT NOT NULL DEFAULT '${LOCAL_ID}'`],
+    ] as const) {
+      if (!have[table].has(column)) this.db.exec(ddl);
     }
     this.db.exec("CREATE INDEX IF NOT EXISTS contacts_scope ON contacts(scopeKind, scopeId)");
 
@@ -456,6 +526,14 @@ export class Store {
     // scope-check: unscoped by design (H9). checkWritable() above proved the
     // card is in the write scope; its links go wherever they were asserted.
     this.db.prepare("DELETE FROM links WHERE fromContactId = ? OR toContactId = ?").run(id, id);
+    // Memory rows hang off the card (same scope); an intro that merely
+    // names this card as the introduced party keeps its record, minus the card.
+    this.db.prepare("DELETE FROM contact_memory WHERE contactId = ?").run(id);
+    this.db
+      .prepare("DELETE FROM referral_intros WHERE agreementId IN (SELECT id FROM referral_agreements WHERE contactId = ?)")
+      .run(id);
+    this.db.prepare("DELETE FROM referral_agreements WHERE contactId = ?").run(id);
+    this.db.prepare("UPDATE referral_intros SET introducedContactId = NULL WHERE introducedContactId = ?").run(id);
     this.db
       .prepare(`DELETE FROM interactions WHERE contactId IN (SELECT id FROM contacts WHERE id = ? AND ${own.sql})`)
       .run(id, ...own.params);
@@ -692,12 +770,19 @@ export class Store {
     if (this.checkWritable(r, i.contactId) === "missing") {
       throw new ScopeDenied("interaction's card is not in the write scope");
     }
+    if (i.sentiment !== undefined && !SENTIMENTS.has(i.sentiment)) throw new Error(`invalid sentiment ${JSON.stringify(i.sentiment)}`);
+    if (i.favor !== undefined && !FAVORS.has(i.favor)) throw new Error(`invalid favor ${JSON.stringify(i.favor)}`);
     const id = i.id || randomUUID();
     const at = i.at || new Date().toISOString();
     this.db
-      .prepare(`INSERT INTO interactions (id, contactId, at, note, channel, followUpAt) VALUES (?, ?, ?, ?, ?, ?)`)
-      .run(id, i.contactId, at, note, i.channel ?? null, i.followUpAt ?? null);
-    return { id, contactId: i.contactId, at, note, channel: i.channel, followUpAt: i.followUpAt };
+      .prepare(
+        `INSERT INTO interactions (id, contactId, at, note, channel, followUpAt, sentiment, favor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(id, i.contactId, at, note, i.channel ?? null, i.followUpAt ?? null, i.sentiment ?? null, i.favor ?? null);
+    const out: Interaction = { id, contactId: i.contactId, at, note, channel: i.channel, followUpAt: i.followUpAt };
+    if (i.sentiment) out.sentiment = i.sentiment;
+    if (i.favor) out.favor = i.favor;
+    return out;
   }
 
   /**
@@ -850,6 +935,14 @@ export class Store {
     return Number(info.changes) > 0;
   }
 
+  /** Visible `works_at` links to an org (matched by normalizeOrg), i.e.
+   * the readable cards asserted to work there. */
+  linksToOrg(scope: ScopeSet, org: string): Link[] {
+    const key = normalizeOrg(org);
+    if (!key) return [];
+    return this.visibleLinks(resolveScopeSet(scope), "l.toOrg = ?", [key]);
+  }
+
   /** Visible links touching a card, in either direction. Empty when the
    * card is missing or unreadable. */
   links(scope: ScopeSet, contactId: string): Link[] {
@@ -990,6 +1083,231 @@ export class Store {
     out.sort((x, y) => (x.a.id + x.b.id < y.a.id + y.b.id ? -1 : 1));
     return out;
   }
+
+  // -------------------------------------------------------------------------
+  // Memory layers (mnemosyne.layers.yaml): relationship memory beside each
+  // card (trust tier, overlap flags, provenance) and referral agreements.
+  // Every row is reached through a join to its card, so the card's scope
+  // governs it exactly as it governs interactions.
+  // -------------------------------------------------------------------------
+
+  /** The card's relationship memory, or undefined when the card is missing
+   * or unreadable. A readable card with nothing recorded yet gets an empty
+   * memory (no tier, no flags, no sources). */
+  getMemory(scope: ScopeSet, contactId: string): ContactMemory | undefined {
+    return this.memories(scope, [contactId]).get(contactId);
+  }
+
+  /** Relationship memory for each readable card among `contactIds` (every
+   * readable card when omitted). Unreadable and missing ids are absent. */
+  memories(scope: ScopeSet, contactIds?: readonly string[]): Map<string, ContactMemory> {
+    const r = resolveScopeSet(scope);
+    const where = scopeClause(r.readable, "c");
+    const out = new Map<string, ContactMemory>();
+    const select = `SELECT c.id AS cardId, m.* FROM contacts c LEFT JOIN contact_memory m ON m.contactId = c.id WHERE ${where.sql}`;
+    const add = (rows: unknown[]) => {
+      for (const row of rows as Array<MemoryRow & { cardId: string }>) out.set(row.cardId, rowToMemory(row.cardId, row));
+    };
+    if (contactIds === undefined) {
+      add(this.db.prepare(select).all(...where.params));
+      return out;
+    }
+    const unique = [...new Set(contactIds)];
+    for (let i = 0; i < unique.length; i += 400) {
+      const chunk = unique.slice(i, i + 400);
+      add(this.db.prepare(`${select} AND c.id IN (${chunk.map(() => "?").join(",")})`).all(...where.params, ...chunk));
+    }
+    return out;
+  }
+
+  /** Changes a card's relationship memory. The card must be in the write
+   * scope (ScopeDenied otherwise, including when it does not exist). A
+   * tier change stamps trustTierAt; overlap flags are trimmed, lowercased
+   * and deduplicated; sources only ever grow. */
+  updateMemory(scope: ScopeSet, contactId: string, patch: ContactMemoryPatch): ContactMemory {
+    const r = resolveScopeSet(scope);
+    if (this.checkWritable(r, contactId) === "missing") throw new ScopeDenied("card is not in the write scope");
+    if (patch.trustTier !== undefined && patch.trustTier !== null && !TRUST_TIER_SET.has(patch.trustTier)) {
+      throw new Error(`invalid trust tier ${JSON.stringify(patch.trustTier)}: expected one of ${TRUST_TIERS.join("|")}`);
+    }
+    const prev = this.getMemory(scope, contactId)!;
+    const now = new Date().toISOString();
+    const next: ContactMemory = { ...prev, updatedAt: now };
+    if (patch.trustTier !== undefined) {
+      if (patch.trustTier === null) {
+        delete next.trustTier;
+        delete next.trustTierSetBy;
+        delete next.trustTierReason;
+        delete next.trustTierAt;
+      } else {
+        next.trustTier = patch.trustTier;
+        next.trustTierSetBy = patch.trustTierSetBy?.trim() || undefined;
+        next.trustTierReason = patch.trustTierReason?.trim() || undefined;
+        next.trustTierAt = now;
+      }
+    }
+    if (patch.overlapFlags !== undefined) next.overlapFlags = normalizeFlags(patch.overlapFlags);
+    if (patch.addSources?.length) {
+      const sources = [...prev.sources];
+      for (const s of patch.addSources) {
+        const t = s.trim();
+        if (t && !sources.includes(t)) sources.push(t);
+      }
+      next.sources = sources;
+    }
+    this.db
+      .prepare(
+        `INSERT INTO contact_memory (contactId, trustTier, trustTierSetBy, trustTierAt, trustTierReason, overlapFlags, sources, updatedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(contactId) DO UPDATE SET
+           trustTier = excluded.trustTier, trustTierSetBy = excluded.trustTierSetBy, trustTierAt = excluded.trustTierAt,
+           trustTierReason = excluded.trustTierReason, overlapFlags = excluded.overlapFlags, sources = excluded.sources,
+           updatedAt = excluded.updatedAt`,
+      )
+      .run(
+        contactId,
+        next.trustTier ?? null,
+        next.trustTierSetBy ?? null,
+        next.trustTierAt ?? null,
+        next.trustTierReason ?? null,
+        JSON.stringify(next.overlapFlags),
+        JSON.stringify(next.sources),
+        now,
+      );
+    return this.getMemory(scope, contactId)!;
+  }
+
+  /** Creates (no id) or updates (id) a referral agreement with a partner
+   * card. The partner card — and, on update, the agreement's current card —
+   * must be in the write scope. Fees are percentages in [0, 100] with
+   * min <= max. */
+  upsertReferralAgreement(scope: ScopeSet, input: ReferralAgreementInput): ReferralAgreement {
+    const r = resolveScopeSet(scope);
+    if (this.checkWritable(r, input.contactId) === "missing") throw new ScopeDenied("card is not in the write scope");
+    for (const [k, v] of [["feePctMin", input.feePctMin], ["feePctMax", input.feePctMax]] as const) {
+      if (v !== undefined && (!Number.isFinite(v) || v < 0 || v > 100)) throw new Error(`${k} must be a percentage between 0 and 100`);
+    }
+    if (input.feePctMin !== undefined && input.feePctMax !== undefined && input.feePctMin > input.feePctMax) {
+      throw new Error("feePctMin must not exceed feePctMax");
+    }
+    if (input.status !== undefined && !REFERRAL_STATUS_SET.has(input.status)) {
+      throw new Error(`invalid status ${JSON.stringify(input.status)}: expected one of ${REFERRAL_STATUSES.join("|")}`);
+    }
+    const now = new Date().toISOString();
+    let prev: ReferralAgreement | undefined;
+    if (input.id) {
+      // scope-check: unscoped by design — the owning card is checked next,
+      // the same load-then-refuse pattern as ownerOf().
+      const row = this.db.prepare("SELECT contactId FROM referral_agreements WHERE id = ?").get(input.id) as
+        | { contactId: string }
+        | undefined;
+      if (row) {
+        if (this.checkWritable(r, row.contactId) === "missing") throw new ScopeDenied("agreement is outside the write scope");
+        prev = this.referralAgreements(scope).find((a) => a.id === input.id);
+      }
+    }
+    const id = input.id || randomUUID();
+    const specialties = [...new Set((input.specialties ?? prev?.specialties ?? []).map((s) => s.trim()).filter(Boolean))];
+    this.db
+      .prepare(
+        `INSERT INTO referral_agreements (id, contactId, feePctMin, feePctMax, exclusive, specialties, terms, status, createdAt, updatedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           contactId = excluded.contactId, feePctMin = excluded.feePctMin, feePctMax = excluded.feePctMax,
+           exclusive = excluded.exclusive, specialties = excluded.specialties, terms = excluded.terms,
+           status = excluded.status, updatedAt = excluded.updatedAt`,
+      )
+      .run(
+        id,
+        input.contactId,
+        input.feePctMin ?? prev?.feePctMin ?? null,
+        input.feePctMax ?? prev?.feePctMax ?? null,
+        (input.exclusive ?? prev?.exclusive ?? false) ? 1 : 0,
+        JSON.stringify(specialties),
+        input.terms?.trim() || prev?.terms || null,
+        input.status ?? prev?.status ?? "active",
+        prev?.createdAt ?? now,
+        now,
+      );
+    return this.referralAgreements(scope).find((a) => a.id === id)!;
+  }
+
+  /** Referral agreements whose partner card is readable, oldest first. */
+  referralAgreements(scope: ScopeSet, opts?: { contactId?: string; status?: ReferralStatus }): ReferralAgreement[] {
+    const r = resolveScopeSet(scope);
+    const where = scopeClause(r.readable, "c");
+    const extra: string[] = [];
+    const params: string[] = [];
+    if (opts?.contactId) {
+      extra.push("a.contactId = ?");
+      params.push(opts.contactId);
+    }
+    if (opts?.status) {
+      extra.push("a.status = ?");
+      params.push(opts.status);
+    }
+    const rows = this.db
+      .prepare(
+        `SELECT a.* FROM referral_agreements a JOIN contacts c ON c.id = a.contactId
+         WHERE ${where.sql}${extra.length ? ` AND ${extra.join(" AND ")}` : ""}
+         ORDER BY a.createdAt, a.rowid`,
+      )
+      .all(...where.params, ...params);
+    return rows.map(rowToAgreement);
+  }
+
+  /** Records an intro made under an agreement. The agreement's partner card
+   * must be in the write scope; the introduced card, when given, must be
+   * readable (NotFound otherwise, the same for missing and unreadable). */
+  logReferralIntro(scope: ScopeSet, input: ReferralIntroInput): ReferralIntro {
+    const agreement = this.referralAgreements(scope).find((a) => a.id === input.agreementId);
+    if (!agreement) throw new NotFound("agreement not found");
+    const r = resolveScopeSet(scope);
+    if (this.checkWritable(r, agreement.contactId) === "missing") throw new ScopeDenied("agreement is outside the write scope");
+    if (input.introducedContactId && !this.get(scope, input.introducedContactId)) throw new NotFound(CONTACT_NOT_FOUND);
+    if (input.outcome !== undefined && !INTRO_OUTCOME_SET.has(input.outcome)) {
+      throw new Error(`invalid outcome ${JSON.stringify(input.outcome)}: expected one of ${INTRO_OUTCOMES.join("|")}`);
+    }
+    if (input.feeAmount !== undefined && (!Number.isFinite(input.feeAmount) || input.feeAmount < 0)) {
+      throw new Error("feeAmount must be a non-negative number");
+    }
+    const id = input.id || randomUUID();
+    this.db
+      .prepare(
+        `INSERT INTO referral_intros (id, agreementId, introducedContactId, outcome, feeAmount, note, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET outcome = excluded.outcome, feeAmount = excluded.feeAmount, note = excluded.note`,
+      )
+      .run(
+        id,
+        input.agreementId,
+        input.introducedContactId ?? null,
+        input.outcome ?? "pending",
+        input.feeAmount ?? null,
+        input.note?.trim() || null,
+        input.at || new Date().toISOString(),
+      );
+    return this.referralIntros(scope, input.agreementId).find((i) => i.id === id)!;
+  }
+
+  /** Intros under a readable agreement, oldest first. An introduced card
+   * the caller cannot read is left off the intro (omitted, not stubbed). */
+  referralIntros(scope: ScopeSet, agreementId: string): ReferralIntro[] {
+    const r = resolveScopeSet(scope);
+    const owner = scopeClause(r.readable, "c");
+    const introduced = scopeClause(r.readable, "t");
+    const rows = this.db
+      .prepare(
+        `SELECT i.*, CASE WHEN t.id IS NOT NULL AND ${introduced.sql} THEN i.introducedContactId END AS visibleIntroduced
+         FROM referral_intros i
+         JOIN referral_agreements a ON a.id = i.agreementId
+         JOIN contacts c ON c.id = a.contactId
+         LEFT JOIN contacts t ON t.id = i.introducedContactId
+         WHERE i.agreementId = ? AND ${owner.sql}
+         ORDER BY i.at, i.rowid`,
+      )
+      .all(...introduced.params, agreementId, ...owner.params);
+    return rows.map(rowToIntro);
+  }
 }
 
 /**
@@ -1018,6 +1336,9 @@ export class ScopedStore {
   }
   upsert(c: Contact): Contact {
     return this.store.upsert(this.scope, c);
+  }
+  upsertDetailed(c: Contact, opts?: { preserveUnset?: boolean }): { contact: Contact; created: boolean } {
+    return this.store.upsertDetailed(this.scope, c, opts);
   }
   get(id: string): Contact | undefined {
     return this.store.get(this.scope, id);
@@ -1082,6 +1403,34 @@ export class ScopedStore {
   candidates(contactId: string): LinkCandidate[] {
     return this.store.candidates(this.scope, contactId);
   }
+  getMemory(contactId: string): ContactMemory | undefined {
+    return this.store.getMemory(this.scope, contactId);
+  }
+  memories(contactIds?: readonly string[]): Map<string, ContactMemory> {
+    return this.store.memories(this.scope, contactIds);
+  }
+  updateMemory(contactId: string, patch: ContactMemoryPatch): ContactMemory {
+    return this.store.updateMemory(this.scope, contactId, patch);
+  }
+  upsertReferralAgreement(input: ReferralAgreementInput): ReferralAgreement {
+    return this.store.upsertReferralAgreement(this.scope, input);
+  }
+  referralAgreements(opts?: { contactId?: string; status?: ReferralStatus }): ReferralAgreement[] {
+    return this.store.referralAgreements(this.scope, opts);
+  }
+  logReferralIntro(input: ReferralIntroInput): ReferralIntro {
+    return this.store.logReferralIntro(this.scope, input);
+  }
+  referralIntros(agreementId: string): ReferralIntro[] {
+    return this.store.referralIntros(this.scope, agreementId);
+  }
+  /** The owning scope of each readable card (see Store.scopesOf). */
+  scopesOf(contactIds: readonly string[]): Map<string, Scope> {
+    return this.store.scopesOf(this.scope, contactIds);
+  }
+  linksToOrg(org: string): Link[] {
+    return this.store.linksToOrg(this.scope, org);
+  }
 }
 
 /** Exported so the shell (src/shell/db-location.ts) can resolve/display this
@@ -1126,6 +1475,8 @@ interface InteractionRow {
   note: string;
   channel: string | null;
   followUpAt?: string | null;
+  sentiment?: string | null;
+  favor?: string | null;
 }
 
 function rowToInteraction(row: unknown): Interaction {
@@ -1137,7 +1488,88 @@ function rowToInteraction(row: unknown): Interaction {
     note: r.note,
     channel: (r.channel ?? undefined) as Interaction["channel"],
     followUpAt: r.followUpAt ?? undefined,
+    ...(r.sentiment ? { sentiment: r.sentiment as Interaction["sentiment"] } : {}),
+    ...(r.favor ? { favor: r.favor as Interaction["favor"] } : {}),
   };
+}
+
+/** Overlap flags: trimmed, lowercased, deduplicated, blanks dropped. */
+function normalizeFlags(flags: readonly string[]): string[] {
+  return [...new Set(flags.map((f) => f.trim().toLowerCase()).filter(Boolean))];
+}
+
+/** Row shape for `contact_memory` (all columns null on a LEFT JOIN miss). */
+interface MemoryRow {
+  trustTier: string | null;
+  trustTierSetBy: string | null;
+  trustTierAt: string | null;
+  trustTierReason: string | null;
+  overlapFlags: string | null;
+  sources: string | null;
+  updatedAt: string | null;
+}
+
+function rowToMemory(contactId: string, r: MemoryRow): ContactMemory {
+  const m: ContactMemory = {
+    contactId,
+    overlapFlags: r.overlapFlags ? (JSON.parse(r.overlapFlags) as string[]) : [],
+    sources: r.sources ? (JSON.parse(r.sources) as string[]) : [],
+  };
+  if (r.trustTier) m.trustTier = r.trustTier as TrustTier;
+  if (r.trustTierSetBy) m.trustTierSetBy = r.trustTierSetBy;
+  if (r.trustTierAt) m.trustTierAt = r.trustTierAt;
+  if (r.trustTierReason) m.trustTierReason = r.trustTierReason;
+  if (r.updatedAt) m.updatedAt = r.updatedAt;
+  return m;
+}
+
+interface AgreementRow {
+  id: string;
+  contactId: string;
+  feePctMin: number | null;
+  feePctMax: number | null;
+  exclusive: number;
+  specialties: string;
+  terms: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function rowToAgreement(row: unknown): ReferralAgreement {
+  const r = row as AgreementRow;
+  const a: ReferralAgreement = {
+    id: r.id,
+    contactId: r.contactId,
+    exclusive: r.exclusive === 1,
+    specialties: JSON.parse(r.specialties) as string[],
+    status: r.status as ReferralStatus,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+  };
+  if (r.feePctMin !== null) a.feePctMin = r.feePctMin;
+  if (r.feePctMax !== null) a.feePctMax = r.feePctMax;
+  if (r.terms) a.terms = r.terms;
+  return a;
+}
+
+interface IntroRow {
+  id: string;
+  agreementId: string;
+  visibleIntroduced: string | null;
+  outcome: string;
+  feeAmount: number | null;
+  note: string | null;
+  at: string;
+}
+
+function rowToIntro(row: unknown): ReferralIntro {
+  const r = row as IntroRow;
+  const i: ReferralIntro = { id: r.id, agreementId: r.agreementId, outcome: r.outcome as IntroOutcome, at: r.at };
+  if (r.visibleIntroduced) i.introducedContactId = r.visibleIntroduced;
+  if (r.feeAmount !== null) i.feeAmount = r.feeAmount;
+  if (r.note) i.note = r.note;
+  return i;
 }
 
 function rowToContact(row: unknown): Contact {

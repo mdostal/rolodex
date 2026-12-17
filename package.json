@@ -38,6 +38,8 @@
   ],
   "files": [
     "dist",
+    "bench/rolodex-memory",
+    "mnemosyne.layers.yaml",
     "!dist/**/*.test.js",
     "!dist/**/*.test.d.ts",
     "README.md",
@@ -98,9 +100,11 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "googleapis": "^174.0.1",
+    "js-yaml": "^4.3.3",
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.0.0",
     "cross-env": "^10.1.0",
