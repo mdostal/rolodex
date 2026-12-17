@@ -15,7 +15,10 @@ import {
   pushAllToGoogle,
   type GoogleSync,
 } from "../lib/google-sync.js";
-import type { Contact, Interaction, Verdict } from "../lib/types.js";
+import { TRUST_TIERS, type Contact, type Interaction, type TrustTier, type Verdict } from "../lib/types.js";
+import { createMemoryAdapter, LAYER_IDS, type LayerId, type MemoryAdapter } from "../memory/index.js";
+import { lookupTrustTier } from "../sync/cardea.js";
+import { checkProspects, type Prospect } from "../sync/gigradar.js";
 
 /**
  * The rolodex, exposed as an MCP tool. Add this server to any agent host
@@ -69,6 +72,27 @@ interface DeleteArgs {
   contactId: string;
 }
 
+interface TrustTierArgs {
+  email?: string;
+  phone?: string;
+}
+
+interface SetTrustTierArgs {
+  contactId: string;
+  tier: TrustTier;
+  reason?: string;
+}
+
+interface MemoryRecallArgs {
+  query: string;
+  layers?: LayerId[];
+  limit?: number;
+}
+
+interface WarmIntroCheckArgs {
+  prospects: Prospect[];
+}
+
 /** Handlers exposed alongside the McpServer they're registered on, so tests
  * can call them directly (in-process, no transport) rather than round-tripping
  * through stdio JSON-RPC just to exercise the logic. See createRolodexMcpServer's
@@ -81,6 +105,10 @@ export interface RolodexMcpHandlers {
   rolodex_log_interaction: (args: LogInteractionArgs, extra?: unknown) => Promise<CallToolResult>;
   rolodex_sync_google: (args: SyncGoogleArgs, extra?: unknown) => Promise<CallToolResult>;
   rolodex_delete: (args: DeleteArgs, extra?: unknown) => Promise<CallToolResult>;
+  rolodex_trust_tier: (args: TrustTierArgs, extra?: unknown) => Promise<CallToolResult>;
+  rolodex_set_trust_tier: (args: SetTrustTierArgs, extra?: unknown) => Promise<CallToolResult>;
+  rolodex_memory_recall: (args: MemoryRecallArgs, extra?: unknown) => Promise<CallToolResult>;
+  rolodex_warm_intro_check: (args: WarmIntroCheckArgs, extra?: unknown) => Promise<CallToolResult>;
 }
 
 export interface RolodexMcpServerOptions {
@@ -91,6 +119,9 @@ export interface RolodexMcpServerOptions {
    * default — mainly for tests that want to inject a fake People API client
    * (or one that just throws) without touching the OS keychain or network. */
   google?: GoogleSync;
+  /** Memory backend to use instead of the env-configured one
+   * (ROLODEX_MEMORY_BACKEND, see src/memory/index.ts). */
+  memory?: MemoryAdapter;
 }
 
 function textResult(payload: unknown): CallToolResult {
@@ -120,7 +151,7 @@ function withErrorHandling<Args>(
 }
 
 /**
- * Builds the McpServer and registers all 5 rolodex tools against it, wiring
+ * Builds the McpServer and registers the rolodex tools against it, wiring
  * each straight to the already-implemented, already-tested Store/GoogleSync
  * methods — this layer is integration (arg shaping + error wrapping), not
  * new logic.
@@ -143,6 +174,9 @@ export function createRolodexMcpServer(
   // standalone app: bound to `user:local` via the one local adapter.
   const store = localStore(opts.store ?? new Store());
   const google = opts.google ?? createGoogleSync();
+  // Built on first use so a bad memory config never stops the other tools.
+  let memory = opts.memory;
+  const memoryAdapter = () => (memory ??= createMemoryAdapter(store));
 
   const server = new McpServer({ name: "rolodex", version: "0.1.0" });
 
@@ -274,6 +308,67 @@ export function createRolodexMcpServer(
     deleteHandler,
   );
 
+  const trustTierHandler = withErrorHandling<TrustTierArgs>(async (args) => {
+    return textResult(lookupTrustTier(store, args));
+  });
+
+  server.tool(
+    "rolodex_trust_tier",
+    "Trust tier for an inbound email and/or phone number (exact match only; names are never used), with the booking-link tier and suggested verdict it implies. Unknown handles answer `outsider`. When several cards match, the most restrictive tier wins.",
+    { email: z.string().optional(), phone: z.string().optional() },
+    trustTierHandler,
+  );
+
+  const setTrustTierHandler = withErrorHandling<SetTrustTierArgs>(async (args) => {
+    const updated = store.updateMemory(args.contactId, {
+      trustTier: args.tier,
+      trustTierSetBy: "operator",
+      trustTierReason: args.reason,
+    });
+    return textResult(updated);
+  });
+
+  server.tool(
+    "rolodex_set_trust_tier",
+    "Set a contact's trust tier (insider | active-client | warm-peer | partner | outsider | blocked-scam). This changes what Cardea offers that person (instant booking link, screened link, screening first, or a block), so only call it when the user has said so explicitly.",
+    { contactId: z.string(), tier: z.enum(TRUST_TIERS), reason: z.string().optional() },
+    setTrustTierHandler,
+  );
+
+  const memoryRecallHandler = withErrorHandling<MemoryRecallArgs>(async (args) => {
+    return textResult(await memoryAdapter().recall({ query: args.query, layers: args.layers, limit: args.limit }));
+  });
+
+  server.tool(
+    "rolodex_memory_recall",
+    "Recall across the rolodex memory layers: contact-profiles (who someone is), relationship-history (interactions, favors, trust tier), warm-intro-paths (who can introduce you to a person or org, up to 2 hops, with overlap/conflict flags) and referral-agreements (finder's-fee terms, partner specialties, intro outcomes). Omit layers to search all of them.",
+    { query: z.string(), layers: z.array(z.enum(LAYER_IDS)).optional(), limit: z.number().optional() },
+    memoryRecallHandler,
+  );
+
+  const warmIntroCheckHandler = withErrorHandling<WarmIntroCheckArgs>(async (args) => {
+    return textResult(checkProspects(store, args.prospects));
+  });
+
+  server.tool(
+    "rolodex_warm_intro_check",
+    "Before any cold outreach: check prospects against the rolodex. Each answer says whether the person is warm, overlap-sensitive, blocked or cold, whether a cold pitch must be suppressed, and the best warm intro paths. Never cold-pitch a prospect whose suppressColdOutreach is true.",
+    {
+      prospects: z.array(
+        z.object({
+          ref: z.string().optional(),
+          name: z.string().optional(),
+          email: z.string().optional(),
+          phone: z.string().optional(),
+          org: z.string().optional(),
+          title: z.string().optional(),
+          linkedinUrl: z.string().optional(),
+        }),
+      ),
+    },
+    warmIntroCheckHandler,
+  );
+
   return {
     server,
     handlers: {
@@ -283,6 +378,10 @@ export function createRolodexMcpServer(
       rolodex_log_interaction: logInteractionHandler,
       rolodex_sync_google: syncHandler,
       rolodex_delete: deleteHandler,
+      rolodex_trust_tier: trustTierHandler,
+      rolodex_set_trust_tier: setTrustTierHandler,
+      rolodex_memory_recall: memoryRecallHandler,
+      rolodex_warm_intro_check: warmIntroCheckHandler,
     },
   };
 }

@@ -55,6 +55,9 @@ Commands:
              Permanently delete a contact and its interaction history.
              There is no undo. Errors if the contact doesn't exist.
 
+  memory     Memory layers, the Mnemosyne plug-in, the benchmark, and
+             the Cardea / GigRadar sync hooks. See: rolodex memory help
+
   serve      Service mode: the host's contacts contract over signed HTTP
              (POST /v1/<operation>, open GET /v1/health). No UI, no MCP.
              Configured by env only: ROLODEX_DB (default /data/rolodex.db),
@@ -68,32 +71,8 @@ same ROLODEX_DB env var as the standalone app and the MCP server — unset,
 all three share ~/.local/share/rolodex/rolodex.db automatically.
 `;
 
-interface ParsedArgs {
-  positionals: string[];
-  flags: Record<string, string>;
-}
-
-/** Splits a command's remaining argv into positionals (query text, contact
- * ids, note text) and `--flag value` pairs. No boolean flags exist in this
- * command set, so every `--flag` always consumes the next token as its
- * value — simple enough that a hand-rolled parser beats a dependency. */
-export function parseArgs(argv: string[]): ParsedArgs {
-  const positionals: string[] = [];
-  const flags: Record<string, string> = {};
-  for (let i = 0; i < argv.length; i++) {
-    const token = argv[i]!;
-    if (token.startsWith("--")) {
-      const key = token.slice(2);
-      const value = argv[i + 1];
-      if (value === undefined) throw new Error(`--${key} requires a value`);
-      flags[key] = value;
-      i++;
-    } else {
-      positionals.push(token);
-    }
-  }
-  return { positionals, flags };
-}
+export { parseArgs, type ParsedArgs } from "./args.js";
+import { parseArgs } from "./args.js";
 
 function parseTags(raw: string | undefined): string[] | undefined {
   if (raw === undefined) return undefined;
@@ -248,6 +227,18 @@ if (isMainModule && process.argv[2] === "serve") {
     process.stderr.write(`rolodex serve: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);
   });
+} else if (isMainModule && process.argv[2] === "memory") {
+  const [{ runMemory }, { Store }, { localStore }] = await Promise.all([
+    import("./memory.js"),
+    import("../lib/store.js"),
+    import("../lib/local-scope.js"),
+  ]);
+  const code = await runMemory(process.argv.slice(3), {
+    store: localStore(new Store()),
+    stdout: (s) => process.stdout.write(s + "\n"),
+    stderr: (s) => process.stderr.write(s + "\n"),
+  });
+  process.exit(code);
 } else if (isMainModule) {
   const { handlers } = createRolodexMcpServer();
   const code = await run(
