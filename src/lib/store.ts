@@ -11,6 +11,7 @@ import type {
   SearchResult,
   Verdict,
 } from "./types.js";
+import { generatedSource, migrateProvenance, provenance, SourceConflict, withSource, type ProvenanceRow, type Writer } from "./provenance.js";
 import { LOCAL_SCOPE } from "./local-scope.js";
 import { normalizeEmail, normalizeName, normalizeOrg, normalizePhone } from "./dedupe.js";
 import {
@@ -181,6 +182,8 @@ export class Store {
     }
     this.db.exec("CREATE INDEX IF NOT EXISTS contacts_scope ON contacts(scopeKind, scopeId)");
 
+    migrateProvenance(this.db);
+
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
     // per scope, which SQLite can only express by rebuilding the table.
     // Existing rows move to `user:local`. Idempotent: skipped once the
@@ -313,14 +316,29 @@ export class Store {
    * upsert, which carries no verdict/met/angle/nextStep/Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
-  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean }): { contact: Contact; created: boolean } {
+  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer }): { contact: Contact; created: boolean } {
+    const w = this.requireWrite(resolveScopeSet(scope));
+    const { contact, created } = withSource(this.db, "contacts", w, opts?.writer, (writer, previousId) => {
+      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId);
+      return { ...result, id: result.contact.id };
+    });
+    return { contact, created };
+  }
+
+  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string) {
     const r = resolveScopeSet(scope);
     const w = this.requireWrite(r);
     const byId = c.id ? this.checkWritable(r, c.id) === "ok" : false;
 
     const own = scopeClause([w]);
     let existing: ContactRow | undefined;
-    if (c.googleResourceName) {
+    if (previousId) {
+      if (c.id && c.id !== previousId) throw new SourceConflict();
+      existing = this.db.prepare(`SELECT * FROM contacts WHERE id = ? AND ${own.sql}`)
+        .get(previousId, ...own.params) as ContactRow | undefined;
+      if (!existing) throw new SourceConflict();
+    }
+    if (!existing && c.googleResourceName) {
       existing = this.db
         .prepare(`SELECT * FROM contacts WHERE googleResourceName = ? AND ${own.sql}`)
         .get(c.googleResourceName, ...own.params) as ContactRow | undefined;
@@ -353,7 +371,7 @@ export class Store {
             | ContactRow
             | undefined)
         : undefined);
-    if (target && opts?.preserveUnset) {
+    if (target && preserveUnset) {
       const prev = rowToContact(target);
       const merged: Contact = { ...prev };
       for (const [k, v] of Object.entries(c)) if (v !== undefined && v !== "") (merged as unknown as Record<string, unknown>)[k] = v;
@@ -375,14 +393,15 @@ export class Store {
     // `WHERE` on the UPDATE branch refuses to touch a row in another scope.
     const info = this.db
       .prepare(
-        `INSERT INTO contacts (id, name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO contacts (id, name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name, org = excluded.org, role = excluded.role, email = excluded.email,
            phone = excluded.phone, met = excluded.met, what = excluded.what, angle = excluded.angle,
            verdict = excluded.verdict, nextStep = excluded.nextStep, tags = excluded.tags,
            googleResourceName = excluded.googleResourceName, googleEtag = excluded.googleEtag,
-           createdAt = excluded.createdAt, updatedAt = excluded.updatedAt
+           createdAt = excluded.createdAt, updatedAt = excluded.updatedAt,
+           source = excluded.source, updatedBy = excluded.updatedBy
          WHERE contacts.scopeKind = excluded.scopeKind AND contacts.scopeId = excluded.scopeId`,
       )
       .run(
@@ -404,6 +423,7 @@ export class Store {
         now,
         w.kind,
         w.id,
+        JSON.stringify(writer.source), writer.caller, writer.caller,
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
 
@@ -671,10 +691,14 @@ export class Store {
   private updateField(scope: ScopeSet, id: string, column: "verdict" | "nextStep", value: string): void {
     const r = resolveScopeSet(scope);
     if (this.checkWritable(r, id) === "missing") return;
-    const own = scopeClause([this.requireWrite(r)]);
-    this.db
-      .prepare(`UPDATE contacts SET ${column} = ?, updatedAt = ? WHERE id = ? AND ${own.sql}`)
-      .run(value, new Date().toISOString(), id, ...own.params);
+    const w = this.requireWrite(r);
+    const own = scopeClause([w]);
+    withSource(this.db, "contacts", w, undefined, (writer) => {
+      this.db.prepare(`UPDATE contacts SET ${column} = ?, updatedAt = ?, source = ?, updatedBy = ?
+        WHERE id = ? AND ${own.sql}`)
+        .run(value, writer.source.at, JSON.stringify(writer.source), writer.caller, id, ...own.params);
+      return { id };
+    });
   }
 
   /** Persists a logged touchpoint against a card. Interactions belong to
@@ -683,7 +707,13 @@ export class Store {
    * even though callers — e.g. the shell's log-interaction form — should
    * already validate non-empty before this is reached) and is trimmed
    * before storage. */
-  logInteraction(scope: ScopeSet, i: Interaction): Interaction {
+  logInteraction(scope: ScopeSet, i: Interaction, writer?: Writer): Interaction {
+    const w = this.requireWrite(resolveScopeSet(scope));
+    return withSource(this.db, "interactions", w, writer, (actor, previousId) =>
+      this.saveInteraction(scope, i, actor, previousId));
+  }
+
+  private saveInteraction(scope: ScopeSet, i: Interaction, writer: Writer, previousId?: string): Interaction {
     const note = i.note?.trim();
     if (!note) {
       throw new Error("note is required");
@@ -692,12 +722,21 @@ export class Store {
     if (this.checkWritable(r, i.contactId) === "missing") {
       throw new ScopeDenied("interaction's card is not in the write scope");
     }
+    if (previousId) {
+      // checkWritable already established ownership of this exact card.
+      const row = this.db.prepare("SELECT * FROM interactions WHERE id = ? AND contactId = ?")
+        .get(previousId, i.contactId);
+      if (!row) throw new SourceConflict();
+      return rowToInteraction(row);
+    }
     const id = i.id || randomUUID();
     const at = i.at || new Date().toISOString();
     this.db
-      .prepare(`INSERT INTO interactions (id, contactId, at, note, channel, followUpAt) VALUES (?, ?, ?, ?, ?, ?)`)
-      .run(id, i.contactId, at, note, i.channel ?? null, i.followUpAt ?? null);
-    return { id, contactId: i.contactId, at, note, channel: i.channel, followUpAt: i.followUpAt };
+      .prepare(`INSERT INTO interactions (id, contactId, at, note, channel, followUpAt, source, createdBy, updatedBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(id, i.contactId, at, note, i.channel ?? null, i.followUpAt ?? null,
+        JSON.stringify(writer.source), writer.caller, writer.caller);
+    return { id, contactId: i.contactId, at, note, channel: i.channel, followUpAt: i.followUpAt,
+      source: writer.source, createdBy: writer.caller, updatedBy: writer.caller };
   }
 
   /**
@@ -775,7 +814,14 @@ export class Store {
    * same scope returns it unchanged (either orientation for symmetric
    * predicates).
    */
-  link(scope: ScopeSet, input: LinkInput): Link {
+  link(scope: ScopeSet, input: LinkInput, writer?: Writer): Link {
+    const w = this.requireWrite(resolveScopeSet(scope));
+    const actor = writer ?? (input.createdBy ? { caller: input.createdBy, source: generatedSource("link") } : undefined);
+    return withSource(this.db, "links", w, actor, (by, previousId) =>
+      this.saveLink(scope, input, by, previousId));
+  }
+
+  private saveLink(scope: ScopeSet, input: LinkInput, writer: Writer, previousId?: string): Link {
     if (!LINK_PREDICATES.has(input.predicate)) throw new Error(`invalid predicate ${JSON.stringify(input.predicate)}`);
     const hasTo = !!input.toContactId;
     const hasOrg = input.toOrg !== undefined && input.toOrg !== null;
@@ -812,13 +858,15 @@ export class Store {
       if (either) params.push(input.toContactId!, input.fromContactId);
       existing = this.visibleLinks(r, `${mine} AND ((l.fromContactId = ? AND l.toContactId = ?)${either})`, params)[0];
     }
+    if (previousId && !this.visibleLinks(r, "l.id = ?", [previousId]).length) throw new NotFound(CONTACT_NOT_FOUND);
+    if (previousId && existing?.id !== previousId) throw new SourceConflict();
     if (existing) return existing;
 
     const id = randomUUID();
     this.db
       .prepare(
-        `INSERT INTO links (id, fromContactId, toContactId, toOrg, predicate, note, assertedInKind, assertedInId, createdAt, createdBy)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO links (id, fromContactId, toContactId, toOrg, predicate, note, assertedInKind, assertedInId, createdAt, createdBy, updatedBy, source)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -830,7 +878,7 @@ export class Store {
         w.kind,
         w.id,
         new Date().toISOString(),
-        input.createdBy ?? null,
+        writer.caller, writer.caller, JSON.stringify(writer.source),
       );
     return this.visibleLinks(r, "l.id = ?", [id])[0]!;
   }
@@ -1097,7 +1145,7 @@ export function defaultDbPath(): string {
  * are TEXT/NULL at the SQLite layer; `tags` is stored as a JSON array string
  * — this is the convention `upsert()` (saf-02) must also follow).
  */
-interface ContactRow {
+interface ContactRow extends ProvenanceRow {
   id: string;
   name: string;
   org: string | null;
@@ -1119,7 +1167,7 @@ interface ContactRow {
 }
 
 /** Row shape as returned by node:sqlite for the `interactions` table. */
-interface InteractionRow {
+interface InteractionRow extends ProvenanceRow {
   id: string;
   contactId: string;
   at: string;
@@ -1131,6 +1179,7 @@ interface InteractionRow {
 function rowToInteraction(row: unknown): Interaction {
   const r = row as InteractionRow;
   return {
+    ...provenance(r),
     id: r.id,
     contactId: r.contactId,
     at: r.at,
@@ -1143,6 +1192,7 @@ function rowToInteraction(row: unknown): Interaction {
 function rowToContact(row: unknown): Contact {
   const r = row as ContactRow;
   return {
+    ...provenance(r),
     id: r.id,
     name: r.name,
     org: r.org ?? undefined,
@@ -1163,7 +1213,7 @@ function rowToContact(row: unknown): Contact {
 }
 
 /** Row shape as returned by node:sqlite for the `links` table. */
-interface LinkRow {
+interface LinkRow extends ProvenanceRow {
   id: string;
   fromContactId: string;
   toContactId: string | null;
@@ -1173,12 +1223,12 @@ interface LinkRow {
   assertedInKind: string;
   assertedInId: string;
   createdAt: string;
-  createdBy: string | null;
 }
 
 function rowToLink(row: unknown): Link {
   const r = row as LinkRow;
   return {
+    ...provenance(r),
     id: r.id,
     fromContactId: r.fromContactId,
     toContactId: r.toContactId ?? undefined,
@@ -1187,6 +1237,5 @@ function rowToLink(row: unknown): Link {
     note: r.note ?? undefined,
     assertedIn: `${r.assertedInKind}:${r.assertedInId}` as Scope,
     createdAt: r.createdAt,
-    createdBy: r.createdBy ?? undefined,
   };
 }
