@@ -8,6 +8,7 @@ export type Verdict = "strong" | "watch" | "referral-only" | "pass" | "none";
 
 /** A person in the rolodex. */
 export interface Contact extends Provenance {
+  fieldTrust?: import("./untrusted.js").Labels;
   id: string;                 // stable id (uuid or google resourceName)
   name: string;
   org?: string;

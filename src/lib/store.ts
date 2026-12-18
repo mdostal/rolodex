@@ -1,3 +1,4 @@
+import { labelsFor, type GuestFields } from "./untrusted.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import type {
@@ -168,6 +169,7 @@ export class Store {
     // always get an explicit scope from upsert().
     for (const ddl of [
       "ALTER TABLE contacts ADD COLUMN googleEtag TEXT",
+      "ALTER TABLE contacts ADD COLUMN fieldTrust TEXT",
       // followUpAt (cm-04): when set, the interaction shows in the service
       // mode's followups until a later interaction on the same card.
       "ALTER TABLE interactions ADD COLUMN followUpAt TEXT",
@@ -316,16 +318,16 @@ export class Store {
    * upsert, which carries no verdict/met/angle/nextStep/Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
-  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer }): { contact: Contact; created: boolean } {
+  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; guest?: GuestFields }): { contact: Contact; created: boolean } {
     const w = this.requireWrite(resolveScopeSet(scope));
     const { contact, created } = withSource(this.db, "contacts", w, opts?.writer, (writer, previousId) => {
-      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId);
+      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId, opts?.guest);
       return { ...result, id: result.contact.id };
     });
     return { contact, created };
   }
 
-  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string) {
+  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string, guest?: GuestFields) {
     const r = resolveScopeSet(scope);
     const w = this.requireWrite(r);
     const byId = c.id ? this.checkWritable(r, c.id) === "ok" : false;
@@ -371,8 +373,8 @@ export class Store {
             | ContactRow
             | undefined)
         : undefined);
-    if (target && preserveUnset) {
-      const prev = rowToContact(target);
+    const prev = target && rowToContact(target);
+    if (prev && preserveUnset) {
       const merged: Contact = { ...prev };
       for (const [k, v] of Object.entries(c)) if (v !== undefined && v !== "") (merged as unknown as Record<string, unknown>)[k] = v;
       c = merged;
@@ -393,15 +395,15 @@ export class Store {
     // `WHERE` on the UPDATE branch refuses to touch a row in another scope.
     const info = this.db
       .prepare(
-        `INSERT INTO contacts (id, name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO contacts (id, name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy, fieldTrust)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name, org = excluded.org, role = excluded.role, email = excluded.email,
            phone = excluded.phone, met = excluded.met, what = excluded.what, angle = excluded.angle,
            verdict = excluded.verdict, nextStep = excluded.nextStep, tags = excluded.tags,
            googleResourceName = excluded.googleResourceName, googleEtag = excluded.googleEtag,
            createdAt = excluded.createdAt, updatedAt = excluded.updatedAt,
-           source = excluded.source, updatedBy = excluded.updatedBy
+           source = excluded.source, updatedBy = excluded.updatedBy, fieldTrust = excluded.fieldTrust
          WHERE contacts.scopeKind = excluded.scopeKind AND contacts.scopeId = excluded.scopeId`,
       )
       .run(
@@ -424,6 +426,7 @@ export class Store {
         w.kind,
         w.id,
         JSON.stringify(writer.source), writer.caller, writer.caller,
+        labelsFor(c, prev, guest, writer.caller),
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
 
@@ -1064,8 +1067,8 @@ export class ScopedStore {
   list(): Contact[] {
     return this.store.list(this.scope);
   }
-  upsert(c: Contact): Contact {
-    return this.store.upsert(this.scope, c);
+  upsert(c: Contact, guest?: GuestFields): Contact {
+    return this.store.upsertDetailed(this.scope, c, { guest }).contact;
   }
   get(id: string): Contact | undefined {
     return this.store.get(this.scope, id);
@@ -1146,6 +1149,7 @@ export function defaultDbPath(): string {
  * — this is the convention `upsert()` (saf-02) must also follow).
  */
 interface ContactRow extends ProvenanceRow {
+  fieldTrust: string | null;
   id: string;
   name: string;
   org: string | null;
@@ -1192,6 +1196,7 @@ function rowToInteraction(row: unknown): Interaction {
 function rowToContact(row: unknown): Contact {
   const r = row as ContactRow;
   return {
+    ...(r.fieldTrust && { fieldTrust: JSON.parse(r.fieldTrust) }),
     ...provenance(r),
     id: r.id,
     name: r.name,

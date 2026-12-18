@@ -1,0 +1,71 @@
+import { z } from "zod";
+import type { Contact } from "./types.js";
+
+const text = z.string().refine(value => value.trim().length > 0);
+export const GuestInput = z.object({
+  name: text.optional(), org: text.optional(), title: text.optional(), summary: text.optional(),
+  met: z.object({ where: text }).strict().optional(),
+}).strict();
+export type GuestFields = z.infer<typeof GuestInput>;
+
+const leaf = z.object({ value: z.string(), trust: z.literal("untrusted"), writer: text });
+export const GuestOutput = z.object({
+  name: leaf.optional(), org: leaf.optional(), title: leaf.optional(), summary: leaf.optional(),
+  met: z.object({ where: leaf }).optional(),
+});
+
+const fields = ["name", "org", "role", "what", "met"] as const;
+type Field = typeof fields[number];
+export type Labels = Partial<Record<Field, { trust: "untrusted"; writer: string }>>;
+
+function guestValues(input?: GuestFields) {
+  return { name: input?.name, org: input?.org, role: input?.title, what: input?.summary, met: input?.met?.where };
+}
+
+// Resolve labels against the actual dedup target inside the write transaction.
+// A round trip through an edit form must never promote unchanged guest text.
+export function labelsFor(card: Contact, previous: Contact | undefined, guest: GuestFields | undefined, writer: string) {
+  const labels: Labels = {};
+  const supplied = guestValues(guest);
+  for (const key of fields) {
+    if (card[key] == null) continue;
+    if (supplied[key] !== undefined) {
+      labels[key] = { trust: "untrusted", writer };
+    } else if (previous?.fieldTrust?.[key] && previous[key] === card[key]) {
+      labels[key] = previous.fieldTrust[key];
+    }
+  }
+  return Object.keys(labels).length ? JSON.stringify(labels) : null;
+}
+
+export function publicContact(card: Contact) {
+  const { fieldTrust, name, org, role, what, met, ...rest } = card;
+  if (!fieldTrust) return card;
+  function labelled(key: Field) {
+    const label = fieldTrust?.[key];
+    return label ? { value: card[key]!, ...label } : undefined;
+  }
+  return {
+    ...rest,
+    ...(!fieldTrust.name && { name }),
+    ...(!fieldTrust.org && { org }),
+    ...(!fieldTrust.role && { role }),
+    ...(!fieldTrust.what && { what }),
+    ...(!fieldTrust.met && { met }),
+    untrusted: {
+      name: labelled("name"), org: labelled("org"), title: labelled("role"), summary: labelled("what"),
+      met: fieldTrust.met ? { where: labelled("met")! } : undefined,
+    },
+  };
+}
+
+// Translate the public names once, before any dedup or persistence.
+export function contactText(plain: Partial<Contact>, guest?: GuestFields) {
+  const values = guestValues(guest);
+  for (const key of fields) {
+    if (values[key] !== undefined && plain[key] !== undefined) return undefined;
+    values[key] ??= plain[key];
+  }
+  if (!values.name?.trim()) return undefined;
+  return { ...values, name: values.name };
+}
