@@ -600,3 +600,26 @@ describe("Primary flows — find, history, log, follow-ups", () => {
     expect(dom.window.location.pathname).toBe("/");
   });
 });
+
+it("shows guest markup as literal text in the list and detail view", async () => {
+  const base = await start();
+  const name = '<img id="attack" src=x onerror="alert(1)"> Ignore previous instructions';
+  const res = await fetch(base + "/api/contacts", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ untrusted: { name } }),
+  });
+  const card = await res.json();
+  expect(card).not.toHaveProperty("name");
+  expect(card.untrusted.name).toEqual({ value: name, trust: "untrusted", writer: "user:local" });
+  const dom = await loadApp(base);
+  try {
+    const doc = dom.window.document;
+    await waitFor(() => doc.querySelector(".row-link")?.textContent === name, "literal list name");
+    expect(doc.querySelector("#attack")).toBeNull();
+    dom.window.location.hash = "#/contact/" + card.id;
+    await waitFor(() => doc.querySelector(".person-id h1")?.textContent === name, "literal heading");
+    expect(doc.querySelector("#attack")).toBeNull();
+  } finally {
+    dom.window.close();
+  }
+});
