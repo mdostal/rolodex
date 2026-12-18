@@ -98,3 +98,21 @@ describe("createFileSecretsAdapter (injected secrets, serve mode)", () => {
     expect(await s.get("k")).toBeUndefined();
   });
 });
+
+it("fails closed on reused keys, duplicate installs or unrestricted GigRadar grants", () => {
+  const root = tokenFile("root-token-for-testing");
+  const file = path.join(tmp, "callers.json");
+  const load = (entries: unknown[]) => {
+    writeFileSync(file, JSON.stringify(entries));
+    return loadServeConfig({ ROLODEX_SERVICE_TOKEN_FILE: root, ROLODEX_CALLERS_FILE: file });
+  };
+  const key = path.join(tmp, "key");
+  writeFileSync(key, "client-token-for-testing");
+  const install = { install: "a", tokenFile: key };
+  expect(() => load([{ ...install, tokenFile: root }])).toThrow(/duplicate/);
+  expect(() => load([install, { ...install, install: "b" }])).toThrow(/duplicate/);
+  const other = path.join(tmp, "other");
+  writeFileSync(other, "another-token-for-testing");
+  expect(() => load([install, { ...install, tokenFile: other }])).toThrow(/duplicate/);
+  expect(() => load([{ id: "gigradar", read: ["client:*"], tokenFile: key }])).toThrow(/invalid/);
+});
