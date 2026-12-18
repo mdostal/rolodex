@@ -786,6 +786,27 @@ describe("GET /api/wizard/summary", () => {
     const { body } = await getJson(baseUrl + "/api/wizard/summary");
     expect(body).toMatchObject({ googleConfigured: false, googleSignedIn: false });
   });
+
+  it("reports when the last Google pull happened once signed in and set up (for the Settings account line)", async () => {
+    const stubSync = { pull: async () => [], push: async () => ({ resourceName: "people/x" }), delete: async () => {} };
+    const { baseUrl, secrets } = await start({ googleSync: stubSync as unknown as RolodexServerOptions["googleSync"] });
+    await postJson(baseUrl + "/api/wizard/complete");
+    await secrets.set(GOOGLE_OAUTH_TOKEN_KEY, JSON.stringify({ access_token: "at", refresh_token: "rt" }));
+
+    const before = (await getJson(baseUrl + "/api/wizard/summary")).body as { googleSync?: { lastPullAt?: string } };
+    expect(before.googleSync).toEqual({});
+
+    expect((await postJson(baseUrl + "/api/sync/google")).status).toBe(200);
+    const after = (await getJson(baseUrl + "/api/wizard/summary")).body as { googleSync?: { lastPullAt?: string } };
+    expect(Number.isNaN(Date.parse(after.googleSync?.lastPullAt ?? ""))).toBe(false);
+  });
+
+  it("omits googleSync before setup is complete, so the summary never creates the database", async () => {
+    const { baseUrl, secrets } = await start();
+    await secrets.set(GOOGLE_OAUTH_TOKEN_KEY, JSON.stringify({ access_token: "at", refresh_token: "rt" }));
+    const { body } = await getJson(baseUrl + "/api/wizard/summary");
+    expect((body as { googleSync?: unknown }).googleSync).toBeUndefined();
+  });
 });
 
 describe("POST /api/wizard/complete", () => {

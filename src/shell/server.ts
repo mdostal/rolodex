@@ -430,7 +430,14 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
       // the Settings screen's account-status line needs that distinction.
       const googleSignedIn = (await secrets.get(GOOGLE_OAUTH_TOKEN_KEY)) !== undefined;
       const secretsResult = await checkSecretsCapability(secretsCapabilityFactory);
-      sendJson(res, 200, { dbPath, googleConfigured, googleSignedIn, secrets: secretsResult });
+      // When the last pull/push happened, for the Settings account line. Only
+      // after setup: before it, opening the store would create the database.
+      let googleSync: { lastPullAt?: string; lastPushAt?: string } | undefined;
+      if (googleSignedIn && (await isWizardCompleted())) {
+        const state = (await getStore()).getGoogleSyncState();
+        googleSync = { lastPullAt: state.lastPullAt, lastPushAt: state.lastPushAt };
+      }
+      sendJson(res, 200, { dbPath, googleConfigured, googleSignedIn, googleSync, secrets: secretsResult });
       return;
     }
 

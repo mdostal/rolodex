@@ -1040,8 +1040,17 @@
       if (status === "configured") return { kind: "", text: "Client configured, not signed in yet." };
       return { kind: "", text: "Not configured." };
     }
-    function googleSectionHtml(status) {
+    function lastSyncText(sync) {
+      if (!sync) return "";
+      const when = (at) => { const d = relativeDay(at); return /^(Today|Yesterday)$/.test(d) ? d.toLowerCase() : d; };
+      const parts = [];
+      if (sync.lastPullAt) parts.push("last pulled " + when(sync.lastPullAt));
+      if (sync.lastPushAt) parts.push("last pushed " + when(sync.lastPushAt));
+      return parts.length ? " " + parts.join(", ").replace(/^l/, "L") + "." : " Not synced yet.";
+    }
+    function googleSectionHtml(status, sync) {
       const initial = googleAccountStatusText(status);
+      if (status === "signed-in") initial.text += escapeHtml(lastSyncText(sync));
       return (
         '<div id="google-section">' +
         '<p class="card-lede">Sync now, in the top bar, pulls your Google Contacts in. Your verdicts, angles and next steps stay local and survive every sync.</p>' +
@@ -1336,7 +1345,7 @@
 
       const summary = await summaryP;
       const googleStatus = summary && summary.googleSignedIn ? "signed-in" : summary && summary.googleConfigured ? "configured" : "not-configured";
-      document.getElementById("google-section-body").innerHTML = googleSectionHtml(googleStatus);
+      document.getElementById("google-section-body").innerHTML = googleSectionHtml(googleStatus, summary && summary.googleSync);
       setGoogleActionsIdle(googleStatus);
 
       const autostart = await autostartP;
