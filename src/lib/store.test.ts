@@ -111,10 +111,13 @@ describe("googleEtag column", () => {
     raw.prepare(
       "INSERT INTO contacts (id, name, email, phone, verdict, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)",
     ).run("pre-existing-id", "Grace Hopper", "g@example.com", "5551234", "strong", "2020-01-01T00:00:00.000Z", "2020-01-01T00:00:00.000Z");
+    raw.exec("UPDATE contacts SET met = 'Introduced by Pat'");
     raw.close();
 
     const store = new Store(dbPath);
     const existing = store.get(L, "pre-existing-id");
+    expect(existing?.metAt).toMatchObject({ note: "Introduced by Pat", at: null, where: null });
+    expect(new Store(dbPath).listEvents(L)).toEqual([existing?.metAt]);
     expect(existing).toMatchObject({ name: "Grace Hopper", verdict: "strong" });
     expect(existing).toMatchObject({ emails: ["g@example.com"], phones: ["5551234"], handles: [] });
     expect(existing?.googleEtag).toBeUndefined();

@@ -1,5 +1,5 @@
-import { EventInputSchema, type EventInput } from "../lib/events.js";
 #!/usr/bin/env node
+import { EventInputSchema, type EventInput } from "../lib/events.js";
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";

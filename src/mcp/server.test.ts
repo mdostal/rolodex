@@ -374,3 +374,14 @@ describe("error handling — a thrown error from the underlying Store/GoogleSync
     expect(parsed.error).toMatch(/boom: disk full/);
   });
 });
+
+it("exposes networking events and resolves met through MCP", async () => {
+  const card = parseResult(await handlers.rolodex_upsert({ name: "Ada" })) as { id: string };
+  const event = parseResult(await handlers.rolodex_upsert_event({
+    kind: "call", title: "Intro", at: "2026-01-01T12:00:00Z", where: "Phone",
+    attendees: [{ contactId: card.id, role: "host" }],
+  }));
+  expect(event).toMatchObject({ title: "Intro" });
+  expect(parseResult(await handlers.rolodex_list_events({}))).toEqual([event]);
+  expect(parseResult(await handlers.rolodex_get({ contactId: card.id }))).toMatchObject({ metAt: event });
+});
