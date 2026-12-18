@@ -1,4 +1,5 @@
 import { labelsFor, type GuestFields } from "./untrusted.js";
+import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
 import { Reviews } from "./review.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
@@ -179,6 +180,7 @@ export class Store {
       "ALTER TABLE contacts ADD COLUMN handles TEXT NOT NULL DEFAULT '[]'",
       "ALTER TABLE contacts ADD COLUMN googleEtag TEXT",
       "ALTER TABLE contacts ADD COLUMN fieldTrust TEXT",
+      "ALTER TABLE contacts ADD COLUMN guestWhere TEXT",
       // followUpAt (cm-04): when set, the interaction shows in the service
       // mode's followups until a later interaction on the same card.
       "ALTER TABLE interactions ADD COLUMN followUpAt TEXT",
@@ -199,6 +201,7 @@ export class Store {
         phones = COALESCE(phones, CASE WHEN phone IS NULL OR phone = '' THEN '[]' ELSE json_array(phone) END)
       WHERE emails IS NULL OR phones IS NULL
     `);
+    migrateEvents(this.db);
     migrateProvenance(this.db);
 
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
@@ -330,7 +333,7 @@ export class Store {
    * card was updated, by id or by a dedup match). With `preserveUnset`,
    * every field `c` leaves undefined keeps the existing card's value instead
    * of being cleared — the service mode (cm-04) uses this so a contract
-   * upsert, which carries no verdict/met/angle/nextStep/Google ids, never
+   * upsert, which carries no verdict or Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
   upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; reviewed?: boolean; guest?: GuestFields }): { contact: Contact; created: boolean } {
@@ -392,10 +395,14 @@ export class Store {
     const handles = !c.name && prev ? prev.handles : c.handles ?? prev?.handles ?? [];
     if (prev && preserveUnset) {
       const merged: Contact = { ...prev };
-      for (const [k, v] of Object.entries(c)) if (v !== undefined && v !== "") (merged as unknown as Record<string, unknown>)[k] = v;
+      for (const [k, v] of Object.entries(c)) {
+        const clearable = k === "angle" || k === "nextStep" || k === "met";
+        if (v !== undefined && (v !== "" || clearable)) (merged as unknown as Record<string, unknown>)[k] = v;
+      }
       c = merged;
     }
 
+    c.guestWhere ??= prev?.guestWhere;
     const labels = labelsFor(c, prev, guest, writer.editedBy ?? writer.caller, reviewedLabels);
     if (!c.name) throw new MissingContactName("a new contact needs a name");
 
@@ -406,6 +413,15 @@ export class Store {
     const id = existing?.id || c.id || randomUUID();
     const now = new Date().toISOString();
     const createdAt = existing?.createdAt || c.createdAt || now;
+    const met = c.metNote?.trim()
+      ? addMeetingNote(this.db, w, id, c.metNote)
+      : c.met ?? prev?.met;
+    if (met) {
+      if (!this.db.prepare(`SELECT 1 FROM events WHERE id=? AND ${own.sql}`).get(met, ...own.params)) {
+        throw new NotFound("event not found");
+      }
+      this.db.prepare("INSERT OR IGNORE INTO event_attendees VALUES (?,?,'attendee')").run(met, id);
+    }
     const tags = c.tags ? JSON.stringify(c.tags) : null;
 
     // INSERT .. ON CONFLICT(id) covers both the dedup-matched row above and a
@@ -414,8 +430,8 @@ export class Store {
     // `WHERE` on the UPDATE branch refuses to touch a row in another scope.
     const info = this.db
       .prepare(
-        `INSERT INTO contacts (id, name, org, role, email, phone, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy, fieldTrust)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO contacts (id, name, org, role, email, phone, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy, fieldTrust, guestWhere)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name, org = excluded.org, role = excluded.role, email = excluded.email,
            emails = excluded.emails, phones = excluded.phones, handles = excluded.handles,
@@ -423,7 +439,7 @@ export class Store {
            verdict = excluded.verdict, nextStep = excluded.nextStep, tags = excluded.tags,
            googleResourceName = excluded.googleResourceName, googleEtag = excluded.googleEtag,
            createdAt = excluded.createdAt, updatedAt = excluded.updatedAt,
-           source = excluded.source, updatedBy = excluded.updatedBy, fieldTrust = excluded.fieldTrust
+           source = excluded.source, updatedBy = excluded.updatedBy, fieldTrust = excluded.fieldTrust, guestWhere = excluded.guestWhere
          WHERE contacts.scopeKind = excluded.scopeKind AND contacts.scopeId = excluded.scopeId`,
       )
       .run(
@@ -436,7 +452,7 @@ export class Store {
         JSON.stringify(emails),
         JSON.stringify(phones),
         JSON.stringify(handles),
-        c.met ?? null,
+        met || null,
         c.what ?? null,
         c.angle ?? null,
         c.verdict ?? "none",
@@ -449,7 +465,7 @@ export class Store {
         w.kind,
         w.id,
         JSON.stringify(writer.source), writer.caller, writer.editedBy ?? writer.caller,
-        labels ? JSON.stringify(labels) : null,
+        labels ? JSON.stringify(labels) : null, c.guestWhere ?? null,
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
 
@@ -484,7 +500,18 @@ export class Store {
     const r = resolveScopeSet(scope);
     const where = scopeClause(r.readable);
     const row = this.db.prepare(`SELECT * FROM contacts WHERE id = ? AND ${where.sql}`).get(id, ...where.params);
-    return row ? rowToContact(row) : undefined;
+    if (!row) return undefined;
+    const contact = rowToContact(row);
+    if (contact.met) contact.metAt = readEvents(this.db, r.readable, contact.met)[0];
+    return contact;
+  }
+
+  listEvents(scope: ScopeSet) {
+    return readEvents(this.db, resolveScopeSet(scope).readable);
+  }
+
+  upsertEvent(scope: ScopeSet, event: EventInput, writer?: Writer) {
+    return saveEvent(this.db, this.requireWrite(resolveScopeSet(scope)), event, writer);
   }
 
   /** Deletes a card, its interaction history and every link touching it,
@@ -1086,6 +1113,12 @@ export class ScopedStore {
     return new ScopedStore(this.store, { read: [this.scope.write], write: this.scope.write });
   }
 
+  listEvents() {
+    return this.store.listEvents(this.scope);
+  }
+  upsertEvent(event: EventInput) {
+    return this.store.upsertEvent(this.scope, event);
+  }
   list(): Contact[] {
     return this.store.list(this.scope);
   }
@@ -1172,6 +1205,7 @@ export function defaultDbPath(): string {
  */
 interface ContactRow extends ProvenanceRow {
   fieldTrust: string | null;
+  guestWhere: string | null;
   id: string;
   name: string;
   org: string | null;
@@ -1246,6 +1280,7 @@ function rowIdentities(r: ContactRow): Pick<Contact, "emails" | "phones" | "hand
 function rowToContact(row: unknown): Contact {
   const r = row as ContactRow;
   return {
+    ...(r.guestWhere && { guestWhere: r.guestWhere }),
     ...(r.fieldTrust && { fieldTrust: JSON.parse(r.fieldTrust) }),
     ...provenance(r),
     id: r.id,

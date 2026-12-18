@@ -14,12 +14,12 @@ export const GuestOutput = z.object({
   met: z.object({ where: leaf }).optional(),
 });
 
-const fields = ["name", "org", "role", "what", "met"] as const;
+const fields = ["name", "org", "role", "what", "guestWhere"] as const;
 type Field = typeof fields[number];
 export type Labels = Partial<Record<Field, { trust: "untrusted"; writer: string }>>;
 
 function guestValues(input?: GuestFields) {
-  return { name: input?.name, org: input?.org, role: input?.title, what: input?.summary, met: input?.met?.where };
+  return { name: input?.name, org: input?.org, role: input?.title, what: input?.summary, guestWhere: input?.met?.where };
 }
 
 // Resolve labels against the actual dedup target inside the write transaction.
@@ -46,7 +46,7 @@ export function labelsFor(card: Contact, previous: Contact | undefined, guest: G
 }
 
 export function publicContact(card: Contact) {
-  const { fieldTrust, name, org, role, what, met, ...rest } = card;
+  const { fieldTrust, name, org, role, what, guestWhere, ...rest } = card;
   if (!fieldTrust) return card;
   function labelled(key: Field) {
     const label = fieldTrust?.[key];
@@ -58,16 +58,16 @@ export function publicContact(card: Contact) {
     ...(!fieldTrust.org && { org }),
     ...(!fieldTrust.role && { role }),
     ...(!fieldTrust.what && { what }),
-    ...(!fieldTrust.met && { met }),
     untrusted: {
       name: labelled("name"), org: labelled("org"), title: labelled("role"), summary: labelled("what"),
-      met: fieldTrust.met ? { where: labelled("met")! } : undefined,
+      met: fieldTrust.guestWhere ? { where: labelled("guestWhere")! } : undefined,
     },
   };
 }
 
 // Translate the public names once, before any dedup or persistence.
 export function contactText(plain: Partial<Contact>, guest?: GuestFields, allowHandleOnly = false) {
+  if (plain.guestWhere !== undefined) return undefined;
   const values = guestValues(guest);
   for (const key of fields) {
     if (values[key] !== undefined && plain[key] !== undefined) return undefined;

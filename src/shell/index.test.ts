@@ -623,3 +623,27 @@ it("shows guest markup as literal text in the list and detail view", async () =>
     dom.window.close();
   }
 });
+
+it("links networking attendees to their contact and shows the meeting note", async () => {
+  const baseUrl = await start();
+  const card = await fetch(baseUrl + "/api/contacts", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ untrusted: { name: "Ada <guest>", met: { where: "Room <A>" } }, met: "Coffee <club>" }),
+  }).then(r => r.json()) as { id: string };
+  const dom = await loadApp(baseUrl);
+  const doc = dom.window.document;
+  try {
+    await waitFor(() => !!doc.querySelector("table.contacts"), "list");
+    doc.querySelector<HTMLElement>('[data-nav="networking"]')!.click();
+    await waitFor(() => !!doc.querySelector("#content li a"), "networking roster");
+    const link = doc.querySelector<HTMLAnchorElement>("#content li a")!;
+    expect(link.pathname).toBe("/contact/" + card.id);
+    expect(link.textContent).toBe("Ada <guest>");
+    link.click();
+    await waitFor(() => !!doc.querySelector(".area-details"), "detail");
+    expect(doc.querySelector(".area-details")!.textContent).toContain("Coffee <club>");
+    expect(doc.querySelector(".area-details")!.textContent).toContain("Room <A>");
+  } finally {
+    dom.window.close();
+  }
+});

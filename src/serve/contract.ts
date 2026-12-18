@@ -1,4 +1,6 @@
 import { GuestInput, GuestOutput } from "../lib/untrusted.js";
+import { EventSchema, EventInputSchema } from "../lib/events.js";
+export { EventSchema, EventInputSchema };
 import { HandleSchema } from "../lib/handle.js";
 import { SourceSchema } from "../lib/provenance.js";
 import { z } from "zod";
@@ -16,7 +18,7 @@ import { z } from "zod";
  */
 
 /** What `GET /v1/health` reports as `schema`: the contract this server speaks. */
-export const CONTRACT_SCHEMA = "contacts-slot/1.1";
+export const CONTRACT_SCHEMA = "contacts-slot/1.2";
 
 export const CONTACTS_SLOT = "contacts";
 
@@ -83,6 +85,10 @@ const ContactBase = z.object({
   phones: z.array(z.string().min(1)).default([]),
   org: z.string().min(1).optional(),
   title: z.string().min(1).optional(),
+  met: Id.optional(),
+  metAt: EventSchema.optional(),
+  angle: z.string().optional(),
+  nextStep: z.string().optional(),
   notes: z.string().optional(),
   tags: z.array(z.string().min(1)).default([]),
   /** The scope the contact was written into. */
@@ -97,8 +103,9 @@ export const ContactSchema = ContactBase.refine(
 export type Contact = z.infer<typeof ContactSchema>;
 
 /** A handle alone can identify an existing card. Creation always needs a name. */
-export const ContactInputSchema = ContactBase.omit({ ...writers, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
+export const ContactInputSchema = ContactBase.omit({ ...writers, metAt: true, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
   id: Id.optional(),
+  met: Id.nullable().optional(),
   untrusted: GuestInput.optional(),
 });
 export type ContactInput = z.infer<typeof ContactInputSchema>;
@@ -191,6 +198,14 @@ const ReviewItem = z.object({
 const write = { scopes: WriteScopeSetSchema, caller: caller.optional(), source: SourceSchema.optional() };
 
 export const CONTACTS_OPERATIONS = {
+  upsertEvent: {
+    request: z.object({ ...write, event: EventInputSchema }),
+    response: z.object({ event: EventSchema }),
+  },
+  listEvents: {
+    request: z.object(read),
+    response: z.object({ events: z.array(EventSchema) }),
+  },
   reviews: {
     request: z.object({ scopes: ScopeSetSchema, state: ReviewState.default("proposed"), caller: caller.optional() }),
     response: z.object({ items: z.array(ReviewItem) }),

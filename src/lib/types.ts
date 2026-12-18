@@ -19,8 +19,13 @@ export interface Contact extends Provenance {
   emails?: string[];
   phones?: string[];
   handles?: Handle[];
-  /** how + when you met them */
+  /** ID of the event where you met */
   met?: string;
+  /** Guest location text is independent of the event ID. */
+  guestWhere?: string;
+  metAt?: import("./events.js").NetworkingEvent;
+  /** Standalone free-text input, converted to an event on save. */
+  metNote?: string;
   /** what they do / capability */
   what?: string;
   /** the specific partnership/relationship angle */

@@ -450,6 +450,7 @@
       </a>
       <nav class="topnav" aria-label="Primary">
         <a href="/" data-nav="list">Contacts</a>
+        <a href="/networking" data-nav="networking">Networking</a>
         <a href="/follow-ups" data-nav="follow-ups" id="followup-toggle">Follow-ups<span class="nav-count" id="followup-count" hidden></span></a>
         <a href="/settings" data-nav="settings" id="settings-toggle">Settings</a>
       </nav>
@@ -505,7 +506,7 @@
       const u = c.untrusted;
       if (!u) return c;
       return { ...c, name: u.name?.value ?? c.name, org: u.org?.value ?? c.org,
-        role: u.title?.value ?? c.role, what: u.summary?.value ?? c.what, met: u.met?.where?.value ?? c.met };
+        role: u.title?.value ?? c.role, what: u.summary?.value ?? c.what };
     }
     const getContacts = () => api("/api/contacts").then(cards => cards.map(displayContact));
     const getContact = (id) => api("/api/contacts/" + enc(id)).then(displayContact);
@@ -713,6 +714,7 @@
       const segs = location.pathname.split("/").filter(Boolean);
       if (segs.length === 0) return { view: "list", mode: "all" };
       if (segs[0] === "follow-ups") return { view: "list", mode: "follow-ups" };
+      if (segs[0] === "networking") return { view: "networking" };
       if (segs[0] === "settings") return { view: "settings" };
       if (segs[0] === "new") return { view: "form", mode: "add" };
       if (segs[0] === "contact" && segs[1] && segs[2] === "edit") return { view: "form", mode: "edit", id: decodeURIComponent(segs[1]) };
@@ -727,7 +729,7 @@
     }
 
     function setNav(route) {
-      const key = route.view === "list" ? (route.mode === "follow-ups" ? "follow-ups" : "list") : route.view === "settings" ? "settings" : "";
+      const key = route.view === "list" ? (route.mode === "follow-ups" ? "follow-ups" : "list") : route.view;
       document.querySelectorAll(".topnav a").forEach((a) => {
         if (a.dataset.nav === key) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
@@ -760,6 +762,7 @@
       firstRender = false;
       try {
         if (route.view === "list") await renderList(route.mode);
+        else if (route.view === "networking") await renderNetworking(myGeneration);
         else if (route.view === "detail") await renderDetail(route.id);
         else if (route.view === "form") await renderForm(route.mode, route.id);
         else if (route.view === "settings") await renderSettings();
@@ -794,6 +797,31 @@
 
     function loadingHtml() {
       return '<div class="status-line checking"><span class="spinner" aria-hidden="true"></span> Loading…</div>';
+    }
+
+    function eventLabel(event) {
+      return [event.title, event.where, event.at && new Date(event.at).toLocaleDateString(), event.note]
+        .filter(Boolean).join(" · ");
+    }
+
+    async function renderNetworking(generation) {
+      setTitle("Networking");
+      paint(loadingHtml());
+      const events = await api("/api/contacts?view=events");
+      if (generation !== renderGeneration) return;
+      const cards = events.map(event => {
+        const people = event.attendees.map(person =>
+          '<li><a href="' + contactHref(person.contactId) + '">' + escapeHtml(person.untrusted?.name?.value ?? person.name) +
+          '</a> · ' + escapeHtml(person.role) + '</li>').join("");
+        const context = [event.kind, event.where, event.at && new Date(event.at).toLocaleString()]
+          .filter(Boolean).join(" · ");
+        return '<section class="card"><h2 class="section-title">' + escapeHtml(event.title) +
+          '</h2><p class="card-lede">' + escapeHtml(context) + '</p>' +
+          (event.note ? '<p>' + escapeHtml(event.note) + '</p>' : '') +
+          (people ? '<ul>' + people + '</ul>' : '<p>No attendees recorded.</p>') + '</section>';
+      });
+      paint('<h1>Networking</h1>' + (cards.join("") ||
+        '<p class="page-sub">No events yet. Add how you met someone on their contact card.</p>'));
     }
 
     // ---- List (Contacts and Follow-ups) -----------------------------------
@@ -1426,7 +1454,8 @@
       const details =
         fieldRow("Email", contact.email, contact.email ? "mailto:" + contact.email : "") +
         fieldRow("Phone", contact.phone, contact.phone ? "tel:" + contact.phone.replace(/[^\d+]/g, "") : "") +
-        fieldRow("Met", contact.met) +
+        fieldRow("Guest location", contact.untrusted?.met?.where?.value) +
+        fieldRow("Met at", contact.metAt && eventLabel(contact.metAt), "/networking") +
         fieldRow("Does", contact.what) +
         fieldRow("Angle", contact.angle) +
         (tags.length
@@ -1722,7 +1751,7 @@
       const clip = (t) => (t.length > 60 ? t.slice(0, 59) + "\u2026" : t);
       const contactInfoPreview = [v.email, v.phone, tags.length ? tags.length + (tags.length === 1 ? " tag" : " tags") : ""]
         .filter(Boolean).join(" \u00b7 ");
-      const contextPreview = clip(v.met ? "Met: " + v.met : v.what || v.angle || "");
+      const contextPreview = clip(v.metAt ? "Met: " + eventLabel(v.metAt) : v.what || v.angle || "");
       const text = (fid, label, value, type, extra) =>
         '<div class="form-field"><label for="' + fid + '">' + label + "</label>" +
         '<input id="' + fid + '" type="' + (type || "text") + '" value="' + escapeHtml(value || "") + '"' + (extra || "") + " /></div>";
@@ -1768,7 +1797,7 @@
         '<summary><span class="form-more-title">Context</span> <span class="form-more-sub">' +
         escapeHtml(contextPreview || "How you met, what they do, the angle (optional)") + "</span></summary>" +
         '<div class="form-more-body">' +
-        text("f-met", "How you met", v.met, "text", ' placeholder="e.g. Intro from a mutual friend"') +
+        text("f-met", v.metAt ? "Replace meeting with a new note" : "How you met", "", "text", ' placeholder="e.g. Intro from a mutual friend"') +
         area("f-what", "What they do", v.what, "Their work, in a sentence or two") +
         area("f-angle", "Angle", v.angle, "Why this relationship matters to you") +
         "</div></details>" +

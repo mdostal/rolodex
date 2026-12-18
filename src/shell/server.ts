@@ -64,7 +64,7 @@ import {
 const WIZARD_COMPLETED_KEY = "wizard.completed";
 
 /** Paths the single-page shell routes itself (see parseRoute() in index.html). */
-const APP_ROUTE = /^\/(?:follow-ups|settings|new|contact\/[^/]+(?:\/edit)?)\/?$/;
+const APP_ROUTE = /^\/(?:networking|follow-ups|settings|new|contact\/[^/]+(?:\/edit)?)\/?$/;
 
 /** SecretsAdapter key for the pasted Google OAuth client credentials, stored
  * as `JSON.stringify({ clientId, clientSecret })`. Matches the key name the
@@ -633,7 +633,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         const s = await getStore();
 
         if (req.method === "GET" && parts.length === 2) {
-          sendJson(res, 200, s.list().map(publicContact));
+          sendJson(res, 200, url.searchParams.get("view") === "events" ? s.listEvents() : s.list().map(publicContact));
           return;
         }
 
@@ -653,6 +653,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
             ...values,
             email: body.email,
             phone: body.phone,
+            metNote: body.met,
             angle: body.angle,
             verdict: body.verdict ?? "none",
             nextStep: body.nextStep,

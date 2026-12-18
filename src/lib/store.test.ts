@@ -111,10 +111,19 @@ describe("googleEtag column", () => {
     raw.prepare(
       "INSERT INTO contacts (id, name, email, phone, verdict, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)",
     ).run("pre-existing-id", "Grace Hopper", "g@example.com", "5551234", "strong", "2020-01-01T00:00:00.000Z", "2020-01-01T00:00:00.000Z");
+    raw.exec("UPDATE contacts SET met = 'Introduced by Pat'");
+    raw.exec(`ALTER TABLE contacts ADD COLUMN fieldTrust TEXT;
+      INSERT INTO contacts (id,name,met,createdAt,updatedAt,fieldTrust)
+      VALUES ('guest','Guest','Outside text','2020','2020','{"met":{"writer":"guest","trust":"untrusted"}}')`);
     raw.close();
 
     const store = new Store(dbPath);
+    expect(store.get(L, "guest")).toMatchObject({
+      guestWhere: "Outside text", fieldTrust: { guestWhere: { writer: "guest", trust: "untrusted" } },
+    });
     const existing = store.get(L, "pre-existing-id");
+    expect(existing?.metAt).toMatchObject({ note: "Introduced by Pat", at: null, where: null });
+    expect(new Store(dbPath).listEvents(L)).toEqual([existing?.metAt]);
     expect(existing).toMatchObject({ name: "Grace Hopper", verdict: "strong" });
     expect(existing).toMatchObject({ emails: ["g@example.com"], phones: ["5551234"], handles: [] });
     expect(existing?.googleEtag).toBeUndefined();
@@ -548,4 +557,17 @@ describe("Store.logInteraction() / Store.listInteractions()", () => {
       store.logInteraction(L, { id: "int-1", contactId: contact.id, at: "2026-01-01", note: "   " }),
     ).toThrow(/note is required/);
   });
+});
+
+it("deleting a contact removes past meeting notes but keeps the conference", () => {
+  const store = new Store(dbPath).scoped(L);
+  const ada = store.upsert(baseContact({ name: "Ada", metNote: "Intro" }));
+  const event = store.upsertEvent({
+    kind: "conference", title: "Engines", at: "2026-01-01T12:00:00Z", where: "London",
+    attendees: [{ contactId: ada.id, role: "speaker" }],
+  });
+  expect(store.get(ada.id)?.met).toBe(ada.met);
+  store.upsert({ ...ada, met: event.id });
+  store.delete(ada.id);
+  expect(store.listEvents()).toEqual([{ ...event, attendees: [] }]);
 });

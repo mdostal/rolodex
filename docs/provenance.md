@@ -72,3 +72,10 @@ shape. Editing a labelled field keeps it untrusted and records the operator
 as its writer. Other fields retain their writers. Acceptance or merge alone
 does not change attribution. Handle-only updates inherit the selected
 contact's name label.
+
+## Networking events
+
+A contact can have both a `met` event ID and a guest location in
+`untrusted.met.where`. Linking an event preserves the guest location and
+its writer. Event rosters, including those inside `metAt`, return labelled
+attendee names under `attendees[].untrusted.name`.
