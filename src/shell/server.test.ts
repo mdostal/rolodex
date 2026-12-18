@@ -1241,93 +1241,51 @@ describe("GET/PUT /api/settings/autostart", () => {
   });
 });
 
-describe("GET/PUT /api/settings/appearance", () => {
-  it("GET returns 409 before the wizard is complete", async () => {
+describe("GET / — static favicon links", () => {
+  it("serves the shipped mark as-is: no icon or theme rewriting (the 10-icon picker is gone)", async () => {
+    const { baseUrl } = await startReady();
+    const html = await (await fetch(baseUrl + "/")).text();
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('href="/assets/favicon.svg"');
+    expect(html).toContain('href="/assets/favicon-32.png"');
+    expect(html).not.toMatch(/icon-c\d/);
+  });
+
+  it("serves the SVG mark and the self-hosted display font with the right content types", async () => {
     const { baseUrl } = await start();
+    const svg = await fetch(baseUrl + "/assets/favicon.svg");
+    expect(svg.status).toBe(200);
+    expect(svg.headers.get("content-type")).toBe("image/svg+xml");
+    const font = await fetch(baseUrl + "/assets/fraunces-600.woff2");
+    expect(font.status).toBe(200);
+    expect(font.headers.get("content-type")).toBe("font/woff2");
+  });
+
+  it("no longer exposes the removed appearance route", async () => {
+    const { baseUrl } = await startReady();
     const { status } = await getJson(baseUrl + "/api/settings/appearance");
-    expect(status).toBe(409);
-  });
-
-  it("GET returns the lazily-seeded default/6 defaults on a fresh store", async () => {
-    const { baseUrl } = await startReady();
-    const { status, body } = await getJson(baseUrl + "/api/settings/appearance");
-    expect(status).toBe(200);
-    expect(body).toEqual({ theme: "default", iconId: 6 });
-  });
-
-  it("PUT persists a new config and GET reflects it afterward", async () => {
-    const { baseUrl } = await startReady();
-    const put = await putJson(baseUrl + "/api/settings/appearance", { theme: "brass", iconId: 3 });
-    expect(put.status).toBe(200);
-    expect(put.body).toEqual({ theme: "brass", iconId: 3 });
-
-    const get = await getJson(baseUrl + "/api/settings/appearance");
-    expect(get.body).toEqual({ theme: "brass", iconId: 3 });
-  });
-
-  it("PUT rejects invalid theme/iconId values with 400 and does not persist them", async () => {
-    const { baseUrl } = await startReady();
-
-    const cases: unknown[] = [
-      { theme: "sepia", iconId: 3 },
-      { theme: "brass", iconId: 0 },
-      { theme: "brass", iconId: 11 },
-      { theme: "brass", iconId: 1.5 },
-      { theme: "brass", iconId: "3" },
-      { theme: "brass" },
-      {},
-    ];
-    for (const payload of cases) {
-      const { status, body } = await putJson(baseUrl + "/api/settings/appearance", payload);
-      expect(status).toBe(400);
-      expect((body as { error?: string }).error).toBeTruthy();
-    }
-
-    const get = await getJson(baseUrl + "/api/settings/appearance");
-    expect(get.body).toEqual({ theme: "default", iconId: 6 });
-  });
-
-  it("PUT with malformed JSON returns 400, not 500", async () => {
-    const { baseUrl } = await startReady();
-    const { status } = await postRawBody(baseUrl + "/api/settings/appearance", "PUT", "{not valid json");
-    expect(status).toBe(400);
+    expect(status).toBe(404);
   });
 });
 
-describe("GET / — appearance injection", () => {
-  it("serves the default theme/icon (no data-theme attribute, favicon.ico links) with no settings row", async () => {
-    const { baseUrl } = await startReady();
-    const res = await fetch(baseUrl + "/");
-    const html = await res.text();
-    // The CSS itself legitimately contains the literal substring
-    // data-theme="brass" as an attribute-selector — assert on the actual
-    // <html> opening tag, not a bare substring match.
-    expect(html).toContain('<html lang="en">');
-    expect(html).not.toContain('<html lang="en" data-theme="brass">');
-    expect(html).toContain("/assets/icon-c6.ico");
-    expect(html).toContain("/assets/icon-c6-32.png");
-    expect(html).toContain("/assets/icon-c6-16.png");
-    expect(html).toContain("/assets/icon-c6-180.png");
-  });
-
-  it("injects data-theme and the selected icon's asset paths once appearance is saved", async () => {
-    const { baseUrl } = await startReady();
-    await putJson(baseUrl + "/api/settings/appearance", { theme: "brass", iconId: 4 });
-
-    const res = await fetch(baseUrl + "/");
-    const html = await res.text();
-    expect(html).toContain('<html lang="en" data-theme="brass">');
-    expect(html).toContain("/assets/icon-c4.ico");
-    expect(html).toContain("/assets/icon-c4-32.png");
-    expect(html).toContain("/assets/icon-c4-16.png");
-    expect(html).toContain("/assets/icon-c4-180.png");
-  });
-
-  it("does not inject appearance into wizard.html before setup is complete", async () => {
+describe("GET /api/contacts/last-touch", () => {
+  it("returns 409 before the wizard is complete", async () => {
     const { baseUrl } = await start();
-    const res = await fetch(baseUrl + "/");
-    const html = await res.text();
-    expect(html).not.toContain('<html lang="en" data-theme="brass">');
+    const { status } = await getJson(baseUrl + "/api/contacts/last-touch");
+    expect(status).toBe(409);
+  });
+
+  it("maps each touched contact to its latest interaction date and omits untouched ones", async () => {
+    const { baseUrl } = await startReady();
+    const a = (await postJson(baseUrl + "/api/contacts", { name: "Ada Fenwick" })).body as { id: string };
+    const b = (await postJson(baseUrl + "/api/contacts", { name: "Bruno Okafor" })).body as { id: string };
+    await postJson(baseUrl + "/api/contacts/" + a.id + "/interactions", { note: "first", at: "2026-03-01" });
+    await postJson(baseUrl + "/api/contacts/" + a.id + "/interactions", { note: "latest", at: "2026-05-09" });
+    await postJson(baseUrl + "/api/contacts/" + a.id + "/interactions", { note: "older", at: "2026-04-02" });
+    const { status, body } = await getJson(baseUrl + "/api/contacts/last-touch");
+    expect(status).toBe(200);
+    expect(body).toEqual({ [a.id]: "2026-05-09" });
+    expect(Object.keys(body as object)).not.toContain(b.id);
   });
 });
 

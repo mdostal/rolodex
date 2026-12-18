@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolodex design tokens preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Source+Sans+3:wght@400;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:48px 32px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#E8EAE3;color:#1C2420;line-height:1.5}
+main{max-width:1200px;margin:0 auto}
+section{background:#F4F5EF;border:1px solid #C7C2AC;border-radius:10px;box-shadow:0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18);padding:32px;margin-bottom:24px}
+h2{margin:0 0 24px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:400;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#4F5A54}
+h3{margin:0 0 8px;font-size:1rem}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82em}
+code{background:#DEE1D6;padding:1px 6px;border-radius:4px}
+.lede{color:#4F5A54;max-width:72ch;margin:0 0 24px}
+.display{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600}
+.body-web{font-family:"Source Sans 3",-apple-system,"Segoe UI",system-ui,sans-serif}
+.body-app{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+.eyebrow{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;margin:2px 4px 2px 0;white-space:nowrap}
+.badge.pass{background:#DCEBDD;color:#1F4A2A}
+.badge.warn{background:#F3E6C8;color:#5C420B}
+.badge.fail{background:#F2D9D5;color:#7A1F17}
+/* themed scopes */
+.t-light{--paper:#E8EAE3;--card:#F4F5EF;--card-2:#DEE1D6;--ink:#1C2420;--ink-soft:#4F5A54;--rule:#C7C2AC;--primary:#3F4E40;--on-primary:#F4F5EF;--brass:#92651E;--brass-text:#7E5617;--danger:#A32A1F;--ok:#1F6B32;--verdict-strong:#1F6B32;--verdict-watch:#7A5A0C;--verdict-referral:#2F5AA8;--shadow:0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18); background:var(--paper);color:var(--ink)}
+.t-dark{--paper:#1A211D;--card:#212B24;--card-2:#29342C;--ink:#E9EAE3;--ink-soft:#A6B0A7;--rule:#3A483E;--primary:#A9C2A5;--on-primary:#1A211D;--brass:#D19B4C;--brass-text:#D9A65A;--danger:#F08C7E;--ok:#6FCB8A;--verdict-strong:#6FCB8A;--verdict-watch:#E2B65A;--verdict-referral:#8DB0F2;--shadow:0 8px 24px -12px rgba(0,0,0,.5); background:var(--paper);color:var(--ink)}
+.t-light code,.t-dark code{background:var(--card-2);color:var(--ink)}
+/* components that read the theme vars */
+.btn{font:inherit;font-weight:600;font-size:.95rem;padding:10px 18px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:background-color 120ms cubic-bezier(.2,.7,.2,1),transform 120ms cubic-bezier(.2,.7,.2,1),box-shadow 120ms cubic-bezier(.2,.7,.2,1)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{box-shadow:inset 0 0 0 999px rgba(0,0,0,.08)}
+.t-dark .btn-primary:hover{box-shadow:inset 0 0 0 999px rgba(255,255,255,.12)}
+.btn-secondary{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn-secondary:hover{background:var(--card-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid currentColor;background:var(--card);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.strong{color:var(--verdict-strong)}
+.pill.watch{color:var(--verdict-watch)}
+.pill.referral{color:var(--verdict-referral)}
+.pill.pass{color:var(--ink-soft)}
+.pill.none{color:var(--ink-soft);border-style:dashed}
+.pill.none::before{background:transparent;border:1px solid currentColor;width:4px;height:4px}
+a.link{color:var(--brass-text);text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:3px}
+.toast{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--ok);border-radius:10px;box-shadow:var(--shadow);padding:12px 16px;animation:toast-in 180ms cubic-bezier(.3,1.3,.5,1) both}
+.toast .toast-msg{flex:1}
+.toast .toast-meta{color:var(--ink-soft);font-size:.88rem}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.ctx-panel{padding:24px;border-radius:10px}
+.contact-card{background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:24px}
+.cc-head{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.cc-head>div:nth-child(2){flex:1}
+.avatar{width:40px;height:40px;border-radius:999px;background:var(--card-2);color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:.88rem;border:1px solid var(--rule)}
+.cc-name{margin:0;font-size:1.15rem;color:var(--ink)}
+.cc-meta{color:var(--ink-soft);font-size:.88rem}
+.cc-fields{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;margin:0 0 16px;font-size:.95rem}
+.cc-fields dt{color:var(--ink-soft)}
+.cc-fields dd{margin:0}
+.history{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--rule)}
+.history li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.95rem}
+.history .ch{color:var(--brass-text);font-size:.72rem}
+.history time{color:var(--ink-soft);font-size:.88rem}
+.cc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cc-path{color:var(--ink-soft);margin:16px 0 0;font-size:.78rem}
+
+header.top{margin-bottom:24px}
+header.top h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2.25rem;margin:0 0 4px}
+header.top p{color:#4F5A54;margin:0;max-width:80ch}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #C7C2AC;border-radius:10px;overflow:hidden;margin-bottom:24px;box-shadow:0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18)}
+.panel{padding:24px;font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+.panel>.eyebrow{color:var(--brass-text);margin:0 0 4px}
+.panel h2.pt{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.5rem;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 20px}
+.panel h3{font-size:.78rem;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:24px 0 10px}
+.swatches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.swatches li{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;align-items:center;font-size:.8rem}
+.chip{grid-row:span 2;width:28px;height:28px;border-radius:6px;border:1px solid var(--rule)}
+.swatches code{background:transparent;padding:0;color:var(--ink)}
+.swatches .u{color:var(--ink-soft);font-size:.75rem}
+.list{background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.list .search{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--card-2);color:var(--ink-soft);font-size:.88rem}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule);transition:background-color 120ms cubic-bezier(.2,.7,.2,1)}
+.row:last-child{border-bottom:0}
+.row:hover,.row.is-hover{background:var(--card-2)}
+.row .avatar{width:36px;height:36px;font-size:.8rem}
+.row .nm{font-weight:600;color:var(--ink)}
+.row .mt{font-size:.88rem;color:var(--ink-soft)}
+.row .ns{font-size:.82rem;color:var(--brass-text)}
+.row .rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:14px;background:var(--card);border-radius:10px;border:1px solid var(--rule)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.danger-text{color:var(--danger);font-size:.88rem}
+.hint{color:var(--ink-soft);font-size:.78rem;margin:6px 0 0}
+.shared{display:grid;gap:24px}
+.scale-row{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;border-top:1px solid #C7C2AC;padding:10px 0}
+.scale-row .tk{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.75rem;color:#4F5A54}
+.spacing-row,.radius-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+.spacing-sample,.radius-sample{display:flex;flex-direction:column;align-items:center;gap:8px}
+.spacing-sample .box{background:#3F4E40}
+.radius-sample .box{width:120px;height:64px;background:#DEE1D6;border:2px solid #3F4E40}
+.label{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.75rem;color:#4F5A54;text-align:center}
+.tok-table{border-collapse:collapse;width:100%;font-size:.88rem}
+.tok-table th,.tok-table td{border-top:1px solid #C7C2AC;padding:8px;text-align:left}
+.tok-table th{font-weight:600;background:#DEE1D6}
+.shadow-pair{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:10px;overflow:hidden;border:1px solid #C7C2AC}
+.shadow-pair>div{padding:32px}
+.shadow-pair .sbox{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:20px;color:var(--ink);font-size:.88rem}
+details{background:#F4F5EF;border:1px solid #C7C2AC;border-radius:10px;padding:16px 20px}
+summary{cursor:pointer;font-weight:600}
+details pre{overflow:auto;max-height:520px;background:#1A211D;color:#E9EAE3;padding:16px;border-radius:6px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;line-height:1.5}
+@media (max-width:900px){.panels{grid-template-columns:1fr}.swatches{grid-template-columns:1fr}.shadow-pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <h1>Rolodex tokens</h1>
+  <p>Tokens from <code>tokens.json</code> in use, light and dark side by side. Panels use the app's offline type: Fraunces headings, system UI body. Brand guide: <a href="brand-guide.html">brand-guide.html</a>.</p>
+</header>
+
+<div class="panels">
+<div class="panel t-light">
+  <p class="eyebrow">Light theme</p>
+  <h2 class="pt">Contacts</h2>
+
+  <h3>Contact list</h3>
+  <div class="list">
+    <div class="search" aria-hidden="true">Search name, org, angle, tags&hellip;</div>
+    <div class="row"><div class="avatar">AR</div><div><div class="nm">Ana Ruiz</div><div class="mt">Fieldnote Labs &middot; call 3d ago</div></div><div class="rt"><span class="pill strong">strong</span><span class="ns">Send deck Thu</span></div></div>
+    <div class="row is-hover"><div class="avatar">TO</div><div><div class="nm">Tomas Okafor</div><div class="mt">Harbor Print &middot; email 2w ago</div></div><div class="rt"><span class="pill watch">watch</span><span class="ns">Check in Jan</span></div></div>
+    <div class="row"><div class="avatar">MV</div><div><div class="nm">Mei Varga</div><div class="mt">Independent &middot; meeting Oct 30</div></div><div class="rt"><span class="pill referral">referral-only</span><span class="ns">Intro to Ana?</span></div></div>
+  </div>
+  <p class="hint">Second row shows the hover state (<code>--card-2</code>).</p>
+
+  <h3>Verdict pills</h3>
+  <div class="pills"><span class="pill strong">strong</span><span class="pill watch">watch</span><span class="pill referral">referral-only</span><span class="pill pass">pass</span><span class="pill none">none</span></div>
+
+  <h3>Buttons</h3>
+  <div class="btns"><button class="btn btn-primary" type="button">Log touchpoint</button><button class="btn btn-secondary" type="button">Cancel</button><a class="link" href="#raw">View history</a><span class="danger-text">Delete contact</span></div>
+
+  <h3>Toast</h3>
+  <div class="toast" role="status"><span class="toast-msg">Synced 12 contacts with Google. Verdicts and next steps stayed local.</span><a class="link" href="#raw">Details</a></div>
+
+  <h3>Colour tokens</h3>
+  <ul class="swatches"><li><span class="chip" style="background:var(--paper)"></span><code>--paper #E8EAE3</code><span class="u">Page background.</span></li><li><span class="chip" style="background:var(--card)"></span><code>--card #F4F5EF</code><span class="u">Raised surface: cards, panels, toasts, inputs.</span></li><li><span class="chip" style="background:var(--card-2)"></span><code>--card-2 #DEE1D6</code><span class="u">Sunken surface, row hover, avatar wells.</span></li><li><span class="chip" style="background:var(--ink)"></span><code>--ink #1C2420</code><span class="u">Primary text.</span></li><li><span class="chip" style="background:var(--ink-soft)"></span><code>--ink-soft #4F5A54</code><span class="u">Secondary text, metadata; also verdict pass / none.</span></li><li><span class="chip" style="background:var(--rule)"></span><code>--rule #C7C2AC</code><span class="u">Decorative hairlines and dividers only.</span></li><li><span class="chip" style="background:var(--primary)"></span><code>--primary #3F4E40</code><span class="u">Primary buttons and brand surfaces.</span></li><li><span class="chip" style="background:var(--on-primary)"></span><code>--on-primary #F4F5EF</code><span class="u">Text and icons on primary.</span></li><li><span class="chip" style="background:var(--brass)"></span><code>--brass #92651E</code><span class="u">Marks, fills, decorative accents. Not for text.</span></li><li><span class="chip" style="background:var(--brass-text)"></span><code>--brass-text #7E5617</code><span class="u">Links and accent text.</span></li><li><span class="chip" style="background:var(--danger)"></span><code>--danger #A32A1F</code><span class="u">Destructive actions and errors.</span></li><li><span class="chip" style="background:var(--ok)"></span><code>--ok #1F6B32</code><span class="u">Success and sync complete.</span></li><li><span class="chip" style="background:var(--verdict-strong)"></span><code>--verdict-strong #1F6B32</code><span class="u">Verdict pill: strong.</span></li><li><span class="chip" style="background:var(--verdict-watch)"></span><code>--verdict-watch #7A5A0C</code><span class="u">Verdict pill: watch.</span></li><li><span class="chip" style="background:var(--verdict-referral)"></span><code>--verdict-referral #2F5AA8</code><span class="u">Verdict pill: referral-only.</span></li></ul>
+</div>
+<div class="panel t-dark">
+  <p class="eyebrow">Dark theme</p>
+  <h2 class="pt">Contacts</h2>
+
+  <h3>Contact list</h3>
+  <div class="list">
+    <div class="search" aria-hidden="true">Search name, org, angle, tags&hellip;</div>
+    <div class="row"><div class="avatar">AR</div><div><div class="nm">Ana Ruiz</div><div class="mt">Fieldnote Labs &middot; call 3d ago</div></div><div class="rt"><span class="pill strong">strong</span><span class="ns">Send deck Thu</span></div></div>
+    <div class="row is-hover"><div class="avatar">TO</div><div><div class="nm">Tomas Okafor</div><div class="mt">Harbor Print &middot; email 2w ago</div></div><div class="rt"><span class="pill watch">watch</span><span class="ns">Check in Jan</span></div></div>
+    <div class="row"><div class="avatar">MV</div><div><div class="nm">Mei Varga</div><div class="mt">Independent &middot; meeting Oct 30</div></div><div class="rt"><span class="pill referral">referral-only</span><span class="ns">Intro to Ana?</span></div></div>
+  </div>
+  <p class="hint">Second row shows the hover state (<code>--card-2</code>).</p>
+
+  <h3>Verdict pills</h3>
+  <div class="pills"><span class="pill strong">strong</span><span class="pill watch">watch</span><span class="pill referral">referral-only</span><span class="pill pass">pass</span><span class="pill none">none</span></div>
+
+  <h3>Buttons</h3>
+  <div class="btns"><button class="btn btn-primary" type="button">Log touchpoint</button><button class="btn btn-secondary" type="button">Cancel</button><a class="link" href="#raw">View history</a><span class="danger-text">Delete contact</span></div>
+
+  <h3>Toast</h3>
+  <div class="toast" role="status"><span class="toast-msg">Synced 12 contacts with Google. Verdicts and next steps stayed local.</span><a class="link" href="#raw">Details</a></div>
+
+  <h3>Colour tokens</h3>
+  <ul class="swatches"><li><span class="chip" style="background:var(--paper)"></span><code>--paper #1A211D</code><span class="u">Page background.</span></li><li><span class="chip" style="background:var(--card)"></span><code>--card #212B24</code><span class="u">Raised surface: cards, panels, toasts, inputs.</span></li><li><span class="chip" style="background:var(--card-2)"></span><code>--card-2 #29342C</code><span class="u">Sunken surface, row hover, avatar wells.</span></li><li><span class="chip" style="background:var(--ink)"></span><code>--ink #E9EAE3</code><span class="u">Primary text.</span></li><li><span class="chip" style="background:var(--ink-soft)"></span><code>--ink-soft #A6B0A7</code><span class="u">Secondary text, metadata; also verdict pass / none.</span></li><li><span class="chip" style="background:var(--rule)"></span><code>--rule #3A483E</code><span class="u">Decorative hairlines and dividers only.</span></li><li><span class="chip" style="background:var(--primary)"></span><code>--primary #A9C2A5</code><span class="u">Primary buttons and brand surfaces.</span></li><li><span class="chip" style="background:var(--on-primary)"></span><code>--on-primary #1A211D</code><span class="u">Text and icons on primary.</span></li><li><span class="chip" style="background:var(--brass)"></span><code>--brass #D19B4C</code><span class="u">Marks, fills, decorative accents. Not for text.</span></li><li><span class="chip" style="background:var(--brass-text)"></span><code>--brass-text #D9A65A</code><span class="u">Links and accent text.</span></li><li><span class="chip" style="background:var(--danger)"></span><code>--danger #F08C7E</code><span class="u">Destructive actions and errors.</span></li><li><span class="chip" style="background:var(--ok)"></span><code>--ok #6FCB8A</code><span class="u">Success and sync complete.</span></li><li><span class="chip" style="background:var(--verdict-strong)"></span><code>--verdict-strong #6FCB8A</code><span class="u">Verdict pill: strong.</span></li><li><span class="chip" style="background:var(--verdict-watch)"></span><code>--verdict-watch #E2B65A</code><span class="u">Verdict pill: watch.</span></li><li><span class="chip" style="background:var(--verdict-referral)"></span><code>--verdict-referral #8DB0F2</code><span class="u">Verdict pill: referral-only.</span></li></ul>
+</div>
+</div>
+
+<div class="shared">
+<section>
+  <h2>Type scale &middot; size.*</h2>
+  <div class="scale-row"><span class="tk">size.hero &middot; 3.4rem</span><span class="display" style="font-size:3.4rem">A rolodex with judgment.</span></div><div class="scale-row"><span class="tk">size.h1 &middot; 2.25rem</span><span class="display" style="font-size:2.25rem">A rolodex with judgment.</span></div><div class="scale-row"><span class="tk">size.h2 &middot; 1.5rem</span><span class="display" style="font-size:1.5rem">Contacts</span></div><div class="scale-row"><span class="tk">size.h3 &middot; 1.15rem</span><span class="display" style="font-size:1.15rem">Next steps</span></div><div class="scale-row"><span class="tk">size.body &middot; 1rem</span><span class="body-app" style="font-size:1rem">Ana Ruiz runs Fieldnote Labs. Next step: send the deck by Thursday.</span></div><div class="scale-row"><span class="tk">size.small &middot; 0.88rem</span><span class="body-app" style="font-size:0.88rem">Last touch 3 days ago &middot; call</span></div><div class="scale-row"><span class="tk">size.eyebrow &middot; 0.78rem</span><span class="eyebrow" style="font-size:0.78rem">Touchpoint history</span></div>
+  <p class="lede" style="margin:16px 0 0">Families: <code>font.family.display</code> Fraunces 600 &middot; <code>font.family.body-app</code> system UI &middot; <code>font.family.body-web</code> Source Sans 3 &middot; <code>font.family.mono</code> JetBrains Mono.</p>
+</section>
+
+<section>
+  <h2>Spacing &middot; space.*</h2>
+  <div class="spacing-row"><div class="spacing-sample"><div class="box" style="width:4px;height:4px"></div><span class="label">space.1<br>4px</span></div><div class="spacing-sample"><div class="box" style="width:8px;height:8px"></div><span class="label">space.2<br>8px</span></div><div class="spacing-sample"><div class="box" style="width:12px;height:12px"></div><span class="label">space.3<br>12px</span></div><div class="spacing-sample"><div class="box" style="width:16px;height:16px"></div><span class="label">space.4<br>16px</span></div><div class="spacing-sample"><div class="box" style="width:24px;height:24px"></div><span class="label">space.6<br>24px</span></div><div class="spacing-sample"><div class="box" style="width:32px;height:32px"></div><span class="label">space.8<br>32px</span></div><div class="spacing-sample"><div class="box" style="width:48px;height:48px"></div><span class="label">space.12<br>48px</span></div><div class="spacing-sample"><div class="box" style="width:64px;height:64px"></div><span class="label">space.16<br>64px</span></div></div>
+</section>
+
+<section>
+  <h2>Radius &middot; radius.*</h2>
+  <div class="radius-row">
+    <div class="radius-sample"><div class="box" style="border-radius:6px"></div><span class="label">radius.control<br>6px</span></div>
+    <div class="radius-sample"><div class="box" style="border-radius:10px"></div><span class="label">radius.card<br>10px</span></div>
+    <div class="radius-sample"><div class="box" style="border-radius:999px"></div><span class="label">radius.pill<br>999px</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Shadow &middot; shadow.*</h2>
+  <div class="shadow-pair">
+    <div class="t-light"><div class="sbox"><strong>shadow.card</strong><br><span class="mono">0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18)</span></div></div>
+    <div class="t-dark"><div class="sbox"><strong>shadow.card-dark</strong><br><span class="mono">0 8px 24px -12px rgba(0,0,0,.5)</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Motion &middot; motion.*</h2>
+  <table class="tok-table">
+    <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>motion.duration.fast</code></td><td>120ms</td><td>Hover, press, colour (row hover and buttons above)</td></tr>
+      <tr><td><code>motion.duration.base</code></td><td>180ms</td><td>Toasts, menus, row expand (toast arrival above)</td></tr>
+      <tr><td><code>motion.duration.slow</code></td><td>260ms</td><td>Panel and view transitions</td></tr>
+      <tr><td><code>motion.easing.standard</code></td><td>cubic-bezier(.2,.7,.2,1)</td><td>Default</td></tr>
+      <tr><td><code>motion.easing.emphasized</code></td><td>cubic-bezier(.3,1.3,.5,1)</td><td>Arrivals, sparingly</td></tr>
+    </tbody>
+  </table>
+  <p class="lede" style="margin:16px 0 0">Under <code>prefers-reduced-motion: reduce</code>, every transition and animation on this page and in the app is turned off.</p>
+</section>
+
+<details id="raw">
+  <summary>Raw tokens.json</summary>
+  <pre><code style="background:transparent;padding:0;color:inherit">{
+  &quot;$description&quot;: &quot;Rolodex design tokens (W3C Design Tokens format). Generated from .pHive/brand/brand-system.yaml. Semantic colour names match the app&#x27;s CSS custom properties (--paper, --card, ...).&quot;,
+  &quot;color&quot;: {
+    &quot;$type&quot;: &quot;color&quot;,
+    &quot;brand&quot;: {
+      &quot;$description&quot;: &quot;Fixed brand colours, independent of theme.&quot;,
+      &quot;ledger-green&quot;: { &quot;$value&quot;: &quot;#3F4E40&quot;, &quot;$description&quot;: &quot;Primary brand green (light-theme primary).&quot; },
+      &quot;logo-green&quot;: { &quot;$value&quot;: &quot;#4A594A&quot;, &quot;$description&quot;: &quot;Mark colour of the card-file box logo. Not for text or buttons.&quot; },
+      &quot;brass&quot;: { &quot;$value&quot;: &quot;#92651E&quot;, &quot;$description&quot;: &quot;Brass corners of the logo; marks and fills.&quot; }
+    },
+    &quot;light&quot;: {
+      &quot;$description&quot;: &quot;Light theme. Every text colour is 4.5:1 or better on paper, card and card-2.&quot;,
+      &quot;paper&quot;: { &quot;$value&quot;: &quot;#E8EAE3&quot;, &quot;$description&quot;: &quot;Page background.&quot; },
+      &quot;card&quot;: { &quot;$value&quot;: &quot;#F4F5EF&quot;, &quot;$description&quot;: &quot;Raised surface: cards, panels, toasts, inputs.&quot; },
+      &quot;card-2&quot;: { &quot;$value&quot;: &quot;#DEE1D6&quot;, &quot;$description&quot;: &quot;Sunken surface, row hover, avatar wells.&quot; },
+      &quot;ink&quot;: { &quot;$value&quot;: &quot;#1C2420&quot;, &quot;$description&quot;: &quot;Primary text. 13.09 / 14.48 / 11.98 on paper / card / card-2.&quot; },
+      &quot;ink-soft&quot;: { &quot;$value&quot;: &quot;#4F5A54&quot;, &quot;$description&quot;: &quot;Secondary text and metadata. 5.92 / 6.55 / 5.42.&quot; },
+      &quot;rule&quot;: { &quot;$value&quot;: &quot;#C7C2AC&quot;, &quot;$description&quot;: &quot;Decorative hairline borders and dividers. Not a control boundary on its own.&quot; },
+      &quot;primary&quot;: { &quot;$value&quot;: &quot;{color.brand.ledger-green}&quot;, &quot;$description&quot;: &quot;Primary buttons, brand. 7.29 / 8.06 / 6.67 as text.&quot; },
+      &quot;on-primary&quot;: { &quot;$value&quot;: &quot;#F4F5EF&quot;, &quot;$description&quot;: &quot;Text on primary. 8.06:1.&quot; },
+      &quot;brass&quot;: { &quot;$value&quot;: &quot;{color.brand.brass}&quot;, &quot;$description&quot;: &quot;Marks, fills, decorative accents. Non-text only (4.22 / 4.67 / 3.86).&quot; },
+      &quot;brass-text&quot;: { &quot;$value&quot;: &quot;#7E5617&quot;, &quot;$description&quot;: &quot;Links and accent text. 5.36 / 5.93 / 4.91.&quot; },
+      &quot;danger&quot;: { &quot;$value&quot;: &quot;#A32A1F&quot;, &quot;$description&quot;: &quot;Destructive actions, errors. 5.95 / 6.59 / 5.45.&quot; },
+      &quot;ok&quot;: { &quot;$value&quot;: &quot;#1F6B32&quot;, &quot;$description&quot;: &quot;Success, sync complete. 5.40 / 5.97 / 4.94.&quot; },
+      &quot;verdict-strong&quot;: { &quot;$value&quot;: &quot;{color.light.ok}&quot;, &quot;$description&quot;: &quot;Verdict: strong. 5.40 / 5.97 / 4.94.&quot; },
+      &quot;verdict-watch&quot;: { &quot;$value&quot;: &quot;#7A5A0C&quot;, &quot;$description&quot;: &quot;Verdict: watch. 5.25 / 5.81 / 4.81.&quot; },
+      &quot;verdict-referral&quot;: { &quot;$value&quot;: &quot;#2F5AA8&quot;, &quot;$description&quot;: &quot;Verdict: referral-only. 5.50 / 6.08 / 5.03.&quot; },
+      &quot;verdict-pass&quot;: { &quot;$value&quot;: &quot;{color.light.ink-soft}&quot;, &quot;$description&quot;: &quot;Verdict: pass.&quot; },
+      &quot;verdict-none&quot;: { &quot;$value&quot;: &quot;{color.light.ink-soft}&quot;, &quot;$description&quot;: &quot;Verdict: none.&quot; }
+    },
+    &quot;dark&quot;: {
+      &quot;$description&quot;: &quot;Dark theme. Every text colour is 4.5:1 or better on paper, card and card-2.&quot;,
+      &quot;paper&quot;: { &quot;$value&quot;: &quot;#1A211D&quot;, &quot;$description&quot;: &quot;Page background.&quot; },
+      &quot;card&quot;: { &quot;$value&quot;: &quot;#212B24&quot;, &quot;$description&quot;: &quot;Raised surface.&quot; },
+      &quot;card-2&quot;: { &quot;$value&quot;: &quot;#29342C&quot;, &quot;$description&quot;: &quot;Sunken surface, row hover.&quot; },
+      &quot;ink&quot;: { &quot;$value&quot;: &quot;#E9EAE3&quot;, &quot;$description&quot;: &quot;Primary text. 13.56 / 12.08 / 10.69 on paper / card / card-2.&quot; },
+      &quot;ink-soft&quot;: { &quot;$value&quot;: &quot;#A6B0A7&quot;, &quot;$description&quot;: &quot;Secondary text. 7.34 / 6.54 / 5.79.&quot; },
+      &quot;rule&quot;: { &quot;$value&quot;: &quot;#3A483E&quot;, &quot;$description&quot;: &quot;Decorative hairline borders.&quot; },
+      &quot;primary&quot;: { &quot;$value&quot;: &quot;#A9C2A5&quot;, &quot;$description&quot;: &quot;Sage: primary buttons, brand. 8.56 / 7.62 / 6.75 as text.&quot; },
+      &quot;on-primary&quot;: { &quot;$value&quot;: &quot;#1A211D&quot;, &quot;$description&quot;: &quot;Text on primary. 8.56:1.&quot; },
+      &quot;brass&quot;: { &quot;$value&quot;: &quot;#D19B4C&quot;, &quot;$description&quot;: &quot;Marks, fills, decorative accents. 6.65 / 5.92 / 5.24.&quot; },
+      &quot;brass-text&quot;: { &quot;$value&quot;: &quot;#D9A65A&quot;, &quot;$description&quot;: &quot;Links and accent text. 7.47 / 6.65 / 5.89.&quot; },
+      &quot;danger&quot;: { &quot;$value&quot;: &quot;#F08C7E&quot;, &quot;$description&quot;: &quot;Destructive actions, errors. 6.85 / 6.10 / 5.40.&quot; },
+      &quot;ok&quot;: { &quot;$value&quot;: &quot;#6FCB8A&quot;, &quot;$description&quot;: &quot;Success. 8.27 / 7.37 / 6.53.&quot; },
+      &quot;verdict-strong&quot;: { &quot;$value&quot;: &quot;{color.dark.ok}&quot;, &quot;$description&quot;: &quot;Verdict: strong. 8.27 / 7.37 / 6.53.&quot; },
+      &quot;verdict-watch&quot;: { &quot;$value&quot;: &quot;#E2B65A&quot;, &quot;$description&quot;: &quot;Verdict: watch. 8.66 / 7.71 / 6.83.&quot; },
+      &quot;verdict-referral&quot;: { &quot;$value&quot;: &quot;#8DB0F2&quot;, &quot;$description&quot;: &quot;Verdict: referral-only. 7.52 / 6.70 / 5.93.&quot; },
+      &quot;verdict-pass&quot;: { &quot;$value&quot;: &quot;{color.dark.ink-soft}&quot;, &quot;$description&quot;: &quot;Verdict: pass.&quot; },
+      &quot;verdict-none&quot;: { &quot;$value&quot;: &quot;{color.dark.ink-soft}&quot;, &quot;$description&quot;: &quot;Verdict: none.&quot; }
+    }
+  },
+  &quot;font&quot;: {
+    &quot;family&quot;: {
+      &quot;$type&quot;: &quot;fontFamily&quot;,
+      &quot;display&quot;: { &quot;$value&quot;: [&quot;Fraunces&quot;, &quot;Georgia&quot;, &quot;Times New Roman&quot;, &quot;serif&quot;], &quot;$description&quot;: &quot;Headings and wordmark, weight 600. The only font the desktop app self-hosts.&quot; },
+      &quot;body-web&quot;: { &quot;$value&quot;: [&quot;Source Sans 3&quot;, &quot;-apple-system&quot;, &quot;Segoe UI&quot;, &quot;system-ui&quot;, &quot;sans-serif&quot;], &quot;$description&quot;: &quot;Body text on the marketing site (Google Fonts).&quot; },
+      &quot;body-app&quot;: { &quot;$value&quot;: [&quot;-apple-system&quot;, &quot;Segoe UI&quot;, &quot;system-ui&quot;, &quot;sans-serif&quot;], &quot;$description&quot;: &quot;Body text in the offline desktop app and local web UI. No network fonts.&quot; },
+      &quot;mono&quot;: { &quot;$value&quot;: [&quot;JetBrains Mono&quot;, &quot;ui-monospace&quot;, &quot;SFMono-Regular&quot;, &quot;Menlo&quot;, &quot;Consolas&quot;, &quot;monospace&quot;], &quot;$description&quot;: &quot;Paths, code, CLI and MCP snippets, eyebrow labels. In the app this resolves to the system monospace fallback.&quot; }
+    },
+    &quot;weight&quot;: {
+      &quot;$type&quot;: &quot;fontWeight&quot;,
+      &quot;regular&quot;: { &quot;$value&quot;: 400, &quot;$description&quot;: &quot;Body text, captions, mono.&quot; },
+      &quot;semibold&quot;: { &quot;$value&quot;: 600, &quot;$description&quot;: &quot;Fraunces headings; labels, names and buttons in the body face.&quot; }
+    }
+  },
+  &quot;size&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;eyebrow&quot;: { &quot;$value&quot;: &quot;0.78rem&quot;, &quot;$description&quot;: &quot;Eyebrow labels and captions (12.48px at 16px root).&quot; },
+    &quot;small&quot;: { &quot;$value&quot;: &quot;0.88rem&quot;, &quot;$description&quot;: &quot;Small text, metadata (14.08px).&quot; },
+    &quot;body&quot;: { &quot;$value&quot;: &quot;1rem&quot;, &quot;$description&quot;: &quot;Body text (16px).&quot; },
+    &quot;h3&quot;: { &quot;$value&quot;: &quot;1.15rem&quot;, &quot;$description&quot;: &quot;Section heading (18.4px).&quot; },
+    &quot;h2&quot;: { &quot;$value&quot;: &quot;1.5rem&quot;, &quot;$description&quot;: &quot;h2 and app page title (24px).&quot; },
+    &quot;h1&quot;: { &quot;$value&quot;: &quot;2.25rem&quot;, &quot;$description&quot;: &quot;Marketing h1 (36px).&quot; },
+    &quot;hero&quot;: { &quot;$value&quot;: &quot;3.4rem&quot;, &quot;$description&quot;: &quot;Marketing hero (54.4px).&quot; }
+  },
+  &quot;space&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;1&quot;: { &quot;$value&quot;: &quot;4px&quot; },
+    &quot;2&quot;: { &quot;$value&quot;: &quot;8px&quot; },
+    &quot;3&quot;: { &quot;$value&quot;: &quot;12px&quot; },
+    &quot;4&quot;: { &quot;$value&quot;: &quot;16px&quot; },
+    &quot;6&quot;: { &quot;$value&quot;: &quot;24px&quot; },
+    &quot;8&quot;: { &quot;$value&quot;: &quot;32px&quot; },
+    &quot;12&quot;: { &quot;$value&quot;: &quot;48px&quot; },
+    &quot;16&quot;: { &quot;$value&quot;: &quot;64px&quot; }
+  },
+  &quot;radius&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;control&quot;: { &quot;$value&quot;: &quot;6px&quot;, &quot;$description&quot;: &quot;Buttons, inputs, menus.&quot; },
+    &quot;card&quot;: { &quot;$value&quot;: &quot;10px&quot;, &quot;$description&quot;: &quot;Cards, panels, toasts.&quot; },
+    &quot;pill&quot;: { &quot;$value&quot;: &quot;999px&quot;, &quot;$description&quot;: &quot;Verdict pills, tags.&quot; }
+  },
+  &quot;shadow&quot;: {
+    &quot;$type&quot;: &quot;shadow&quot;,
+    &quot;card&quot;: {
+      &quot;$value&quot;: [
+        { &quot;color&quot;: &quot;#1C24200F&quot;, &quot;offsetX&quot;: &quot;0px&quot;, &quot;offsetY&quot;: &quot;1px&quot;, &quot;blur&quot;: &quot;0px&quot;, &quot;spread&quot;: &quot;0px&quot; },
+        { &quot;color&quot;: &quot;#1C24202E&quot;, &quot;offsetX&quot;: &quot;0px&quot;, &quot;offsetY&quot;: &quot;8px&quot;, &quot;blur&quot;: &quot;24px&quot;, &quot;spread&quot;: &quot;-12px&quot; }
+      ],
+      &quot;$description&quot;: &quot;Card shadow, light theme.&quot;,
+      &quot;$extensions&quot;: { &quot;css&quot;: &quot;0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18)&quot; }
+    },
+    &quot;card-dark&quot;: {
+      &quot;$value&quot;: { &quot;color&quot;: &quot;#00000080&quot;, &quot;offsetX&quot;: &quot;0px&quot;, &quot;offsetY&quot;: &quot;8px&quot;, &quot;blur&quot;: &quot;24px&quot;, &quot;spread&quot;: &quot;-12px&quot; },
+      &quot;$description&quot;: &quot;Card shadow, dark theme.&quot;,
+      &quot;$extensions&quot;: { &quot;css&quot;: &quot;0 8px 24px -12px rgba(0,0,0,.5)&quot; }
+    }
+  },
+  &quot;motion&quot;: {
+    &quot;$description&quot;: &quot;Every transition and animation is turned off under prefers-reduced-motion: reduce.&quot;,
+    &quot;duration&quot;: {
+      &quot;$type&quot;: &quot;duration&quot;,
+      &quot;fast&quot;: { &quot;$value&quot;: &quot;120ms&quot;, &quot;$description&quot;: &quot;Hover, press, colour changes.&quot; },
+      &quot;base&quot;: { &quot;$value&quot;: &quot;180ms&quot;, &quot;$description&quot;: &quot;Toasts, menus, row expand.&quot; },
+      &quot;slow&quot;: { &quot;$value&quot;: &quot;260ms&quot;, &quot;$description&quot;: &quot;Panel and view transitions.&quot; }
+    },
+    &quot;easing&quot;: {
+      &quot;$type&quot;: &quot;cubicBezier&quot;,
+      &quot;standard&quot;: { &quot;$value&quot;: [0.2, 0.7, 0.2, 1], &quot;$description&quot;: &quot;Default easing.&quot; },
+      &quot;emphasized&quot;: { &quot;$value&quot;: [0.3, 1.3, 0.5, 1], &quot;$description&quot;: &quot;Slight overshoot for arrivals (toasts). Use sparingly.&quot; }
+    }
+  }
+}
+</code></pre>
+</details>
+</div>
+</main>
+</body>
+</html>

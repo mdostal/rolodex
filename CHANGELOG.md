@@ -29,6 +29,20 @@
 
 - **Setup wizard: navigating while a screen is still loading (PANT-2096).** Each wizard screen waits on a request, and going Back (or editing the hash) before it answered let the abandoned screen act on the one you had moved to: Back on Finish went to Secrets instead of Google, Back on Secrets could go to Welcome, a late secrets check replaced the Finish screen with an error, and a late "Skip for now" or backend-choice save pulled you forward again. Screens now ignore their own late responses once you have left them, and Back is wired as soon as a screen is shown.
 
+### Changed
+
+- **UI overhaul: one brand, clearer primary flows.** The app, setup wizard and Pages site share one palette (paper, ledger green, brass) and type (Fraunces headings), with light and dark themes that follow the OS. Tokens live in `.pHive/brand/tokens.json`.
+  - A persistent top bar holds Contacts, Follow-ups (with a due count), Settings, Sync now and Add contact on every screen.
+  - Contacts: a large search bar (`/` focuses it from anywhere), whole-row links, a Last touch column, and a phone layout without sideways scrolling.
+  - A contact page opens with the log-a-touchpoint form ready (Cmd/Ctrl+Enter saves). Verdict and next step are editable in place. The history is a timeline.
+  - Follow-ups is its own view (`#/follow-ups`). Push to Google moved into Settings, and Delete moved to the edit form.
+  - New `GET /api/contacts/last-touch` for the list's Last touch column. The shell server accepts an injected `googleSync` so tests and sandboxes can stub Google.
+- **Pages site rebuilt** (`docs/`): an interactive preview with made-up people, a how-it-works diagram, and a quickstart for the app, desktop, MCP, CLI and service mode. Fonts are self-hosted. Stale copy is fixed: sync is two-way, there are six MCP tools, and the CLI and service mode are listed.
+
+### Removed
+
+- **Appearance settings.** The Brass theme toggle and the 10-candidate icon picker are gone, along with `GET/PUT /api/settings/appearance` and the server's theme and icon injection. The shipped icon (candidate 6) is now the only icon, redrawn as `assets/favicon.svg`. The unused `Store.getAppearance()/setAppearance()` methods remain for now.
+
 ## [0.5.0] - 2026-08-20
 
 ### Changed

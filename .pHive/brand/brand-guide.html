@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolodex brand guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Source+Sans+3:wght@400;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:48px 32px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#E8EAE3;color:#1C2420;line-height:1.5}
+main{max-width:1200px;margin:0 auto}
+section{background:#F4F5EF;border:1px solid #C7C2AC;border-radius:10px;box-shadow:0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18);padding:32px;margin-bottom:24px}
+h2{margin:0 0 24px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:400;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#4F5A54}
+h3{margin:0 0 8px;font-size:1rem}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82em}
+code{background:#DEE1D6;padding:1px 6px;border-radius:4px}
+.lede{color:#4F5A54;max-width:72ch;margin:0 0 24px}
+.display{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600}
+.body-web{font-family:"Source Sans 3",-apple-system,"Segoe UI",system-ui,sans-serif}
+.body-app{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+.eyebrow{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;margin:2px 4px 2px 0;white-space:nowrap}
+.badge.pass{background:#DCEBDD;color:#1F4A2A}
+.badge.warn{background:#F3E6C8;color:#5C420B}
+.badge.fail{background:#F2D9D5;color:#7A1F17}
+/* themed scopes */
+.t-light{--paper:#E8EAE3;--card:#F4F5EF;--card-2:#DEE1D6;--ink:#1C2420;--ink-soft:#4F5A54;--rule:#C7C2AC;--primary:#3F4E40;--on-primary:#F4F5EF;--brass:#92651E;--brass-text:#7E5617;--danger:#A32A1F;--ok:#1F6B32;--verdict-strong:#1F6B32;--verdict-watch:#7A5A0C;--verdict-referral:#2F5AA8;--shadow:0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18); background:var(--paper);color:var(--ink)}
+.t-dark{--paper:#1A211D;--card:#212B24;--card-2:#29342C;--ink:#E9EAE3;--ink-soft:#A6B0A7;--rule:#3A483E;--primary:#A9C2A5;--on-primary:#1A211D;--brass:#D19B4C;--brass-text:#D9A65A;--danger:#F08C7E;--ok:#6FCB8A;--verdict-strong:#6FCB8A;--verdict-watch:#E2B65A;--verdict-referral:#8DB0F2;--shadow:0 8px 24px -12px rgba(0,0,0,.5); background:var(--paper);color:var(--ink)}
+.t-light code,.t-dark code{background:var(--card-2);color:var(--ink)}
+/* components that read the theme vars */
+.btn{font:inherit;font-weight:600;font-size:.95rem;padding:10px 18px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:background-color 120ms cubic-bezier(.2,.7,.2,1),transform 120ms cubic-bezier(.2,.7,.2,1),box-shadow 120ms cubic-bezier(.2,.7,.2,1)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{box-shadow:inset 0 0 0 999px rgba(0,0,0,.08)}
+.t-dark .btn-primary:hover{box-shadow:inset 0 0 0 999px rgba(255,255,255,.12)}
+.btn-secondary{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn-secondary:hover{background:var(--card-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid currentColor;background:var(--card);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.strong{color:var(--verdict-strong)}
+.pill.watch{color:var(--verdict-watch)}
+.pill.referral{color:var(--verdict-referral)}
+.pill.pass{color:var(--ink-soft)}
+.pill.none{color:var(--ink-soft);border-style:dashed}
+.pill.none::before{background:transparent;border:1px solid currentColor;width:4px;height:4px}
+a.link{color:var(--brass-text);text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:3px}
+.toast{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--ok);border-radius:10px;box-shadow:var(--shadow);padding:12px 16px;animation:toast-in 180ms cubic-bezier(.3,1.3,.5,1) both}
+.toast .toast-msg{flex:1}
+.toast .toast-meta{color:var(--ink-soft);font-size:.88rem}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.ctx-panel{padding:24px;border-radius:10px}
+.contact-card{background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:24px}
+.cc-head{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.cc-head>div:nth-child(2){flex:1}
+.avatar{width:40px;height:40px;border-radius:999px;background:var(--card-2);color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:.88rem;border:1px solid var(--rule)}
+.cc-name{margin:0;font-size:1.15rem;color:var(--ink)}
+.cc-meta{color:var(--ink-soft);font-size:.88rem}
+.cc-fields{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;margin:0 0 16px;font-size:.95rem}
+.cc-fields dt{color:var(--ink-soft)}
+.cc-fields dd{margin:0}
+.history{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--rule)}
+.history li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.95rem}
+.history .ch{color:var(--brass-text);font-size:.72rem}
+.history time{color:var(--ink-soft);font-size:.88rem}
+.cc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cc-path{color:var(--ink-soft);margin:16px 0 0;font-size:.78rem}
+
+.brand-header{display:flex;gap:32px;align-items:center}
+.brand-header img{width:144px;height:144px;border-radius:10px;border:1px solid #C7C2AC}
+.brand-header h1{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:3.4rem;line-height:1.05;color:#3F4E40}
+.personality-statement{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.5rem;margin:8px 0;line-height:1.3}
+.tone{color:#4F5A54;margin:0 0 12px}
+.kw{display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;padding:3px 10px;border:1px solid #92651E;color:#7E5617;border-radius:999px;margin:0 6px 6px 0}
+.color-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:32px}
+.color-card{border:1px solid #C7C2AC;border-radius:10px;overflow:hidden;background:#fff}
+.swatch{min-width:200px;height:120px;border-bottom:1px solid rgba(28,36,32,.12)}
+.color-info{padding:14px 16px}
+.color-info h3{font-size:.95rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.color-info dl{display:grid;grid-template-columns:48px 1fr;gap:2px 8px;margin:0 0 8px;font-size:.8rem}
+.color-info dt{color:#4F5A54}
+.color-info dd{margin:0}
+.usage{font-size:.88rem;margin:0 0 6px}
+.intheme{font-size:.8rem;color:#4F5A54;margin:0 0 6px}
+.color-info p:last-child{margin:0}
+.ctable{border-collapse:collapse;width:100%;margin:0 0 32px;font-size:.88rem}
+.ctable th,.ctable td{border:1px solid #C7C2AC;padding:8px 10px;text-align:left;vertical-align:middle}
+.ctable thead th{background:#DEE1D6;font-weight:600}
+.ctable tbody th{font-weight:400;background:#fff;width:28%}
+.ctable small{color:#4F5A54}
+.ratio{font-weight:600;font-size:1.05rem}
+.hex{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.75rem;color:#4F5A54}
+.flags{border-left:4px solid #92651E;background:#fff;padding:12px 16px;border-radius:6px;margin:0}
+.flags li{margin:4px 0}
+.type-grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.type-column{border:1px solid #C7C2AC;border-radius:10px;padding:20px;background:#fff}
+.type-column h3{font-size:2rem;font-weight:600;margin:0}
+.font-role{color:#4F5A54;font-size:.88rem;margin:4px 0 16px}
+.weight-sample{border-top:1px solid #C7C2AC;padding:12px 0}
+.big-aa{font-size:64px;line-height:1;display:block}
+.weight-label{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.75rem;color:#4F5A54}
+.sample{margin:8px 0 0}
+.note{font-size:.82rem;color:#4F5A54;background:#F4F5EF;border-radius:6px;padding:8px 10px;margin:12px 0 0}
+.scale-table{width:100%;border-collapse:collapse;margin-top:24px}
+.scale-table td{border-top:1px solid #C7C2AC;padding:10px 8px;vertical-align:baseline}
+.scale-table td:first-child,.scale-table td:nth-child(2){white-space:nowrap;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.75rem;color:#4F5A54;width:1%}
+.logo-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.logo-card{border:1px solid #C7C2AC;border-radius:10px;overflow:hidden;background:#fff}
+.logo-display{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px;min-height:200px}
+.logo-display img{border-radius:10px}
+.logo-card p{margin:0;padding:12px 16px;font-size:.88rem}
+.lockup{display:flex;align-items:center;gap:12px}
+.lockup span{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2rem}
+.directions{margin:16px 0 0;padding-left:20px}
+.spacing-row,.radius-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;margin-bottom:32px}
+.spacing-sample,.radius-sample{display:flex;flex-direction:column;align-items:center;gap:8px}
+.spacing-sample .box{background:#3F4E40}
+.label{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.75rem;color:#4F5A54}
+.radius-sample .box{width:120px;height:72px;background:#DEE1D6;border:2px solid #3F4E40;display:grid;place-items:center;font-size:.8rem}
+.motion-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.motion-card{border:1px solid #C7C2AC;border-radius:10px;background:#fff;padding:16px}
+.track{height:28px;border-radius:999px;background:#DEE1D6;position:relative;margin-top:12px}
+.dot{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#92651E;transition-property:transform;transition-duration:var(--d);transition-timing-function:var(--e)}
+.motion-card:hover .dot{transform:translateX(160px)}
+.ctx-grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-bottom:24px}
+.buttons-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:24px;border-radius:10px}
+.hero{border-radius:10px;padding:64px 48px;background:#E8EAE3;border:1px solid #C7C2AC;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:24px;border:16px solid #DEE1D6;transform:rotate(12deg)}
+.hero .eyebrow{color:#7E5617;margin:0 0 16px}
+.hero h3{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:3.4rem;line-height:1.05;margin:0 0 16px;max-width:16ch;color:#1C2420}
+.hero p.body-web{font-size:1.15rem;max-width:56ch;color:#4F5A54;margin:0 0 24px}
+.hero .cmd{display:block;margin-top:24px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88rem;background:#F4F5EF;border:1px solid #C7C2AC;border-radius:6px;padding:12px 16px;max-width:max-content;color:#1C2420}
+@media (max-width:720px){body{padding:24px 12px}.brand-header{flex-direction:column;align-items:flex-start}.ctx-grid{grid-template-columns:1fr}.hero{padding:40px 24px}.hero h3{font-size:2.25rem}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="brand-header">
+  <img src="../../src/shell/assets/icon-512.png" alt="Rolodex logo: a deep-green card-file box with brass corners, on paper" width="144" height="144">
+  <div>
+    <h1>Rolodex</h1>
+    <p class="personality-statement">A rolodex with judgment: calm, paper-and-brass, private by default.</p>
+    <p class="tone">Warm, precise, unhurried. An index card on a wooden desk, not a sales CRM.</p>
+    <div><span class="kw">local-first</span><span class="kw">owned</span><span class="kw">quiet</span><span class="kw">trustworthy</span></div>
+  </div>
+</header>
+<p class="lede" style="margin-top:24px">Brand system for the Rolodex desktop app, local web UI and marketing site. Source of truth: <code>.pHive/brand/brand-system.yaml</code>; tokens in <code>.pHive/brand/tokens.json</code> (preview: <a href="tokens-preview.html">tokens-preview.html</a>).</p>
+
+<section class="voice">
+  <h2>Voice</h2>
+  <ul>
+    <li>Say what happened, plainly: <em>&ldquo;Logged a call with Ana, 3 days ago.&rdquo;</em> No exclamation marks, no growth-hacking verbs.</li>
+    <li>Suggest, don't nag: next steps are notes to yourself, never overdue alarms or streaks.</li>
+    <li>Name where the data lives: a file on this machine, synced only where you said so.</li>
+    <li>Judgment is yours: verdicts are short labels (strong, watch, referral-only, pass), never scores.</li>
+  </ul>
+</section>
+
+<section class="colors">
+  <h2>Colours &middot; light theme</h2>
+  <p class="lede">Ledger green and brass on paper. Each card shows contrast against pure white and black (hive format) and, more usefully, against the theme's own surfaces.</p>
+  <div class="color-grid"><article class="color-card">
+  <div class="swatch" style="background:#E8EAE3"></div>
+  <div class="color-info">
+    <h3>Paper <code>--paper</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#E8EAE3</code></dd>
+      <dt>RGB</dt><dd><code>rgb(232, 234, 227)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(1, 0, 3, 8)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Page background.</p>
+    <p class="intheme">ink on it: <strong>13.09</strong></p>
+    <p><span class="badge fail">vs white 1.21 &middot; below 3:1</span><span class="badge pass">vs black 17.31 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#F4F5EF"></div>
+  <div class="color-info">
+    <h3>Card <code>--card</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#F4F5EF</code></dd>
+      <dt>RGB</dt><dd><code>rgb(244, 245, 239)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 0, 2, 4)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Raised surface: cards, panels, toasts, inputs.</p>
+    <p class="intheme">ink on it: <strong>14.48</strong></p>
+    <p><span class="badge fail">vs white 1.10 &middot; below 3:1</span><span class="badge pass">vs black 19.15 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#DEE1D6"></div>
+  <div class="color-info">
+    <h3>Card 2 <code>--card-2</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#DEE1D6</code></dd>
+      <dt>RGB</dt><dd><code>rgb(222, 225, 214)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(1, 0, 5, 12)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Sunken surface, row hover, avatar wells.</p>
+    <p class="intheme">ink on it: <strong>11.98</strong></p>
+    <p><span class="badge fail">vs white 1.33 &middot; below 3:1</span><span class="badge pass">vs black 15.85 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#1C2420"></div>
+  <div class="color-info">
+    <h3>Ink <code>--ink</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#1C2420</code></dd>
+      <dt>RGB</dt><dd><code>rgb(28, 36, 32)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(22, 0, 11, 86)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Primary text.</p>
+    <p class="intheme">on paper <strong>13.09</strong> &middot; card <strong>14.48</strong> &middot; card-2 <strong>11.98</strong></p>
+    <p><span class="badge pass">vs white 15.88 &middot; AA</span><span class="badge fail">vs black 1.32 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#4F5A54"></div>
+  <div class="color-info">
+    <h3>Ink Soft <code>--ink-soft</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#4F5A54</code></dd>
+      <dt>RGB</dt><dd><code>rgb(79, 90, 84)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(12, 0, 7, 65)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Secondary text, metadata; also verdict pass / none.</p>
+    <p class="intheme">on paper <strong>5.92</strong> &middot; card <strong>6.55</strong> &middot; card-2 <strong>5.42</strong></p>
+    <p><span class="badge pass">vs white 7.18 &middot; AA</span><span class="badge fail">vs black 2.92 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#C7C2AC"></div>
+  <div class="color-info">
+    <h3>Rule <code>--rule</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#C7C2AC</code></dd>
+      <dt>RGB</dt><dd><code>rgb(199, 194, 172)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 3, 14, 22)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Decorative hairlines and dividers only.</p>
+    <p class="intheme">on paper <strong>1.47</strong> &middot; card <strong>1.63</strong> &middot; card-2 <strong>1.35</strong></p>
+    <p><span class="badge fail">vs white 1.79 &middot; below 3:1</span><span class="badge pass">vs black 11.74 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#3F4E40"></div>
+  <div class="color-info">
+    <h3>Primary <code>--primary</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#3F4E40</code></dd>
+      <dt>RGB</dt><dd><code>rgb(63, 78, 64)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(19, 0, 18, 69)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Primary buttons and brand surfaces.</p>
+    <p class="intheme">on-primary on it: <strong>8.06</strong> &middot; as text: paper 7.29 &middot; card 8.06 &middot; card-2 6.67</p>
+    <p><span class="badge pass">vs white 8.84 &middot; AA</span><span class="badge fail">vs black 2.38 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#F4F5EF"></div>
+  <div class="color-info">
+    <h3>On Primary <code>--on-primary</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#F4F5EF</code></dd>
+      <dt>RGB</dt><dd><code>rgb(244, 245, 239)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 0, 2, 4)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Text and icons on primary.</p>
+    <p class="intheme">on primary: <strong>8.06</strong></p>
+    <p><span class="badge fail">vs white 1.10 &middot; below 3:1</span><span class="badge pass">vs black 19.15 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#92651E"></div>
+  <div class="color-info">
+    <h3>Brass <code>--brass</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#92651E</code></dd>
+      <dt>RGB</dt><dd><code>rgb(146, 101, 30)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 31, 79, 43)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Marks, fills, decorative accents. Not for text.</p>
+    <p class="intheme">on paper <strong>4.22</strong> &middot; card <strong>4.67</strong> &middot; card-2 <strong>3.86</strong></p>
+    <p><span class="badge pass">vs white 5.12 &middot; AA</span><span class="badge warn">vs black 4.10 &middot; 3:1 large/UI only</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#7E5617"></div>
+  <div class="color-info">
+    <h3>Brass Text <code>--brass-text</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#7E5617</code></dd>
+      <dt>RGB</dt><dd><code>rgb(126, 86, 23)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 32, 82, 51)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Links and accent text.</p>
+    <p class="intheme">on paper <strong>5.36</strong> &middot; card <strong>5.93</strong> &middot; card-2 <strong>4.91</strong></p>
+    <p><span class="badge pass">vs white 6.50 &middot; AA</span><span class="badge warn">vs black 3.23 &middot; 3:1 large/UI only</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#A32A1F"></div>
+  <div class="color-info">
+    <h3>Danger <code>--danger</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#A32A1F</code></dd>
+      <dt>RGB</dt><dd><code>rgb(163, 42, 31)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 74, 81, 36)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Destructive actions and errors.</p>
+    <p class="intheme">on paper <strong>5.95</strong> &middot; card <strong>6.59</strong> &middot; card-2 <strong>5.45</strong></p>
+    <p><span class="badge pass">vs white 7.22 &middot; AA</span><span class="badge fail">vs black 2.91 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#1F6B32"></div>
+  <div class="color-info">
+    <h3>OK <code>--ok</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#1F6B32</code></dd>
+      <dt>RGB</dt><dd><code>rgb(31, 107, 50)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(71, 0, 53, 58)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Success and sync complete.</p>
+    <p class="intheme">on paper <strong>5.40</strong> &middot; card <strong>5.97</strong> &middot; card-2 <strong>4.94</strong></p>
+    <p><span class="badge pass">vs white 6.55 &middot; AA</span><span class="badge warn">vs black 3.21 &middot; 3:1 large/UI only</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#1F6B32"></div>
+  <div class="color-info">
+    <h3>Verdict: strong <code>--verdict-strong</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#1F6B32</code></dd>
+      <dt>RGB</dt><dd><code>rgb(31, 107, 50)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(71, 0, 53, 58)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Verdict pill: strong.</p>
+    <p class="intheme">on paper <strong>5.40</strong> &middot; card <strong>5.97</strong> &middot; card-2 <strong>4.94</strong></p>
+    <p><span class="badge pass">vs white 6.55 &middot; AA</span><span class="badge warn">vs black 3.21 &middot; 3:1 large/UI only</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#7A5A0C"></div>
+  <div class="color-info">
+    <h3>Verdict: watch <code>--verdict-watch</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#7A5A0C</code></dd>
+      <dt>RGB</dt><dd><code>rgb(122, 90, 12)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 26, 90, 52)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Verdict pill: watch.</p>
+    <p class="intheme">on paper <strong>5.25</strong> &middot; card <strong>5.81</strong> &middot; card-2 <strong>4.81</strong></p>
+    <p><span class="badge pass">vs white 6.37 &middot; AA</span><span class="badge warn">vs black 3.30 &middot; 3:1 large/UI only</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#2F5AA8"></div>
+  <div class="color-info">
+    <h3>Verdict: referral-only <code>--verdict-referral</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#2F5AA8</code></dd>
+      <dt>RGB</dt><dd><code>rgb(47, 90, 168)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(72, 46, 0, 34)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Verdict pill: referral-only.</p>
+    <p class="intheme">on paper <strong>5.50</strong> &middot; card <strong>6.08</strong> &middot; card-2 <strong>5.03</strong></p>
+    <p><span class="badge pass">vs white 6.67 &middot; AA</span><span class="badge warn">vs black 3.15 &middot; 3:1 large/UI only</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#4A594A"></div>
+  <div class="color-info">
+    <h3>Logo Green <code>--mark</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#4A594A</code></dd>
+      <dt>RGB</dt><dd><code>rgb(74, 89, 74)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(17, 0, 17, 65)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Mark colour of the card-file box logo. Not for text or buttons.</p>
+    
+    <p><span class="badge pass">vs white 7.45 &middot; AA</span><span class="badge fail">vs black 2.82 &middot; below 3:1</span></p>
+  </div>
+</article></div>
+  <h2>Colours &middot; dark theme</h2>
+  <div class="color-grid"><article class="color-card">
+  <div class="swatch" style="background:#1A211D"></div>
+  <div class="color-info">
+    <h3>Paper <code>--paper</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#1A211D</code></dd>
+      <dt>RGB</dt><dd><code>rgb(26, 33, 29)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(21, 0, 12, 87)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Page background.</p>
+    <p class="intheme">ink on it: <strong>13.56</strong></p>
+    <p><span class="badge pass">vs white 16.42 &middot; AA</span><span class="badge fail">vs black 1.28 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#212B24"></div>
+  <div class="color-info">
+    <h3>Card <code>--card</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#212B24</code></dd>
+      <dt>RGB</dt><dd><code>rgb(33, 43, 36)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(23, 0, 16, 83)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Raised surface: cards, panels, toasts, inputs.</p>
+    <p class="intheme">ink on it: <strong>12.08</strong></p>
+    <p><span class="badge pass">vs white 14.63 &middot; AA</span><span class="badge fail">vs black 1.44 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#29342C"></div>
+  <div class="color-info">
+    <h3>Card 2 <code>--card-2</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#29342C</code></dd>
+      <dt>RGB</dt><dd><code>rgb(41, 52, 44)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(21, 0, 15, 80)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Sunken surface, row hover, avatar wells.</p>
+    <p class="intheme">ink on it: <strong>10.69</strong></p>
+    <p><span class="badge pass">vs white 12.95 &middot; AA</span><span class="badge fail">vs black 1.62 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#E9EAE3"></div>
+  <div class="color-info">
+    <h3>Ink <code>--ink</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#E9EAE3</code></dd>
+      <dt>RGB</dt><dd><code>rgb(233, 234, 227)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 0, 3, 8)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Primary text.</p>
+    <p class="intheme">on paper <strong>13.56</strong> &middot; card <strong>12.08</strong> &middot; card-2 <strong>10.69</strong></p>
+    <p><span class="badge fail">vs white 1.21 &middot; below 3:1</span><span class="badge pass">vs black 17.34 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#A6B0A7"></div>
+  <div class="color-info">
+    <h3>Ink Soft <code>--ink-soft</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#A6B0A7</code></dd>
+      <dt>RGB</dt><dd><code>rgb(166, 176, 167)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(6, 0, 5, 31)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Secondary text, metadata; also verdict pass / none.</p>
+    <p class="intheme">on paper <strong>7.34</strong> &middot; card <strong>6.54</strong> &middot; card-2 <strong>5.79</strong></p>
+    <p><span class="badge fail">vs white 2.24 &middot; below 3:1</span><span class="badge pass">vs black 9.39 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#3A483E"></div>
+  <div class="color-info">
+    <h3>Rule <code>--rule</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#3A483E</code></dd>
+      <dt>RGB</dt><dd><code>rgb(58, 72, 62)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(19, 0, 14, 72)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Decorative hairlines and dividers only.</p>
+    <p class="intheme">on paper <strong>1.70</strong> &middot; card <strong>1.52</strong> &middot; card-2 <strong>1.34</strong></p>
+    <p><span class="badge pass">vs white 9.65 &middot; AA</span><span class="badge fail">vs black 2.18 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#A9C2A5"></div>
+  <div class="color-info">
+    <h3>Primary <code>--primary</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#A9C2A5</code></dd>
+      <dt>RGB</dt><dd><code>rgb(169, 194, 165)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(13, 0, 15, 24)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Primary buttons and brand surfaces.</p>
+    <p class="intheme">on-primary on it: <strong>8.56</strong> &middot; as text: paper 8.56 &middot; card 7.62 &middot; card-2 6.75</p>
+    <p><span class="badge fail">vs white 1.92 &middot; below 3:1</span><span class="badge pass">vs black 10.95 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#1A211D"></div>
+  <div class="color-info">
+    <h3>On Primary <code>--on-primary</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#1A211D</code></dd>
+      <dt>RGB</dt><dd><code>rgb(26, 33, 29)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(21, 0, 12, 87)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Text and icons on primary.</p>
+    <p class="intheme">on primary: <strong>8.56</strong></p>
+    <p><span class="badge pass">vs white 16.42 &middot; AA</span><span class="badge fail">vs black 1.28 &middot; below 3:1</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#D19B4C"></div>
+  <div class="color-info">
+    <h3>Brass <code>--brass</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#D19B4C</code></dd>
+      <dt>RGB</dt><dd><code>rgb(209, 155, 76)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 26, 64, 18)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Marks, fills, decorative accents. Not for text.</p>
+    <p class="intheme">on paper <strong>6.65</strong> &middot; card <strong>5.92</strong> &middot; card-2 <strong>5.24</strong></p>
+    <p><span class="badge fail">vs white 2.47 &middot; below 3:1</span><span class="badge pass">vs black 8.50 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#D9A65A"></div>
+  <div class="color-info">
+    <h3>Brass Text <code>--brass-text</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#D9A65A</code></dd>
+      <dt>RGB</dt><dd><code>rgb(217, 166, 90)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 24, 59, 15)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Links and accent text.</p>
+    <p class="intheme">on paper <strong>7.47</strong> &middot; card <strong>6.65</strong> &middot; card-2 <strong>5.89</strong></p>
+    <p><span class="badge fail">vs white 2.20 &middot; below 3:1</span><span class="badge pass">vs black 9.55 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#F08C7E"></div>
+  <div class="color-info">
+    <h3>Danger <code>--danger</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#F08C7E</code></dd>
+      <dt>RGB</dt><dd><code>rgb(240, 140, 126)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 42, 48, 6)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Destructive actions and errors.</p>
+    <p class="intheme">on paper <strong>6.85</strong> &middot; card <strong>6.10</strong> &middot; card-2 <strong>5.40</strong></p>
+    <p><span class="badge fail">vs white 2.40 &middot; below 3:1</span><span class="badge pass">vs black 8.76 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#6FCB8A"></div>
+  <div class="color-info">
+    <h3>OK <code>--ok</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#6FCB8A</code></dd>
+      <dt>RGB</dt><dd><code>rgb(111, 203, 138)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(45, 0, 32, 20)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Success and sync complete.</p>
+    <p class="intheme">on paper <strong>8.27</strong> &middot; card <strong>7.37</strong> &middot; card-2 <strong>6.53</strong></p>
+    <p><span class="badge fail">vs white 1.98 &middot; below 3:1</span><span class="badge pass">vs black 10.59 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#6FCB8A"></div>
+  <div class="color-info">
+    <h3>Verdict: strong <code>--verdict-strong</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#6FCB8A</code></dd>
+      <dt>RGB</dt><dd><code>rgb(111, 203, 138)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(45, 0, 32, 20)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Verdict pill: strong.</p>
+    <p class="intheme">on paper <strong>8.27</strong> &middot; card <strong>7.37</strong> &middot; card-2 <strong>6.53</strong></p>
+    <p><span class="badge fail">vs white 1.98 &middot; below 3:1</span><span class="badge pass">vs black 10.59 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#E2B65A"></div>
+  <div class="color-info">
+    <h3>Verdict: watch <code>--verdict-watch</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#E2B65A</code></dd>
+      <dt>RGB</dt><dd><code>rgb(226, 182, 90)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(0, 19, 60, 11)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Verdict pill: watch.</p>
+    <p class="intheme">on paper <strong>8.66</strong> &middot; card <strong>7.71</strong> &middot; card-2 <strong>6.83</strong></p>
+    <p><span class="badge fail">vs white 1.90 &middot; below 3:1</span><span class="badge pass">vs black 11.07 &middot; AA</span></p>
+  </div>
+</article><article class="color-card">
+  <div class="swatch" style="background:#8DB0F2"></div>
+  <div class="color-info">
+    <h3>Verdict: referral-only <code>--verdict-referral</code></h3>
+    <dl>
+      <dt>HEX</dt><dd><code>#8DB0F2</code></dd>
+      <dt>RGB</dt><dd><code>rgb(141, 176, 242)</code></dd>
+      <dt>CMYK</dt><dd><code>cmyk(42, 27, 0, 5)</code></dd>
+      <dt>PMS</dt><dd><code>TBD</code></dd>
+    </dl>
+    <p class="usage">Verdict pill: referral-only.</p>
+    <p class="intheme">on paper <strong>7.52</strong> &middot; card <strong>6.70</strong> &middot; card-2 <strong>5.93</strong></p>
+    <p><span class="badge fail">vs white 2.18 &middot; below 3:1</span><span class="badge pass">vs black 9.62 &middot; AA</span></p>
+  </div>
+</article></div>
+</section>
+
+<section class="contrast">
+  <h2>Contrast (WCAG 2.x, computed)</h2>
+  <p class="lede">Ratios computed with the WCAG relative-luminance formula, <code>(L1 + 0.05) / (L2 + 0.05)</code>, not estimated. Text needs 4.5:1 (AA, normal size). Marks and fills need 3:1 (WCAG 1.4.11). Verdict pass and none use <code>--ink-soft</code>.</p>
+  <h3>Light theme</h3><table class="ctable"><thead><tr><th scope="col">Foreground</th><th scope="col">on --paper <span class="hex">#E8EAE3</span></th><th scope="col">on --card <span class="hex">#F4F5EF</span></th><th scope="col">on --card-2 <span class="hex">#DEE1D6</span></th></tr></thead><tbody><tr><th scope="row"><code>--ink</code> <span class="hex">#1C2420</span></th><td style="background:#E8EAE3;color:#1C2420"><span class="ratio">13.09</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#1C2420"><span class="ratio">14.48</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#1C2420"><span class="ratio">11.98</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--ink-soft</code> <span class="hex">#4F5A54</span></th><td style="background:#E8EAE3;color:#4F5A54"><span class="ratio">5.92</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#4F5A54"><span class="ratio">6.55</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#4F5A54"><span class="ratio">5.42</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--primary</code> <span class="hex">#3F4E40</span></th><td style="background:#E8EAE3;color:#3F4E40"><span class="ratio">7.29</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#3F4E40"><span class="ratio">8.06</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#3F4E40"><span class="ratio">6.67</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--brass-text</code> <span class="hex">#7E5617</span></th><td style="background:#E8EAE3;color:#7E5617"><span class="ratio">5.36</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#7E5617"><span class="ratio">5.93</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#7E5617"><span class="ratio">4.91</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--danger</code> <span class="hex">#A32A1F</span></th><td style="background:#E8EAE3;color:#A32A1F"><span class="ratio">5.95</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#A32A1F"><span class="ratio">6.59</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#A32A1F"><span class="ratio">5.45</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--ok</code> <span class="hex">#1F6B32</span></th><td style="background:#E8EAE3;color:#1F6B32"><span class="ratio">5.40</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#1F6B32"><span class="ratio">5.97</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#1F6B32"><span class="ratio">4.94</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--verdict-strong</code> <span class="hex">#1F6B32</span></th><td style="background:#E8EAE3;color:#1F6B32"><span class="ratio">5.40</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#1F6B32"><span class="ratio">5.97</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#1F6B32"><span class="ratio">4.94</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--verdict-watch</code> <span class="hex">#7A5A0C</span></th><td style="background:#E8EAE3;color:#7A5A0C"><span class="ratio">5.25</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#7A5A0C"><span class="ratio">5.81</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#7A5A0C"><span class="ratio">4.81</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--verdict-referral</code> <span class="hex">#2F5AA8</span></th><td style="background:#E8EAE3;color:#2F5AA8"><span class="ratio">5.50</span> <span class="badge pass">AA</span></td><td style="background:#F4F5EF;color:#2F5AA8"><span class="ratio">6.08</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#2F5AA8"><span class="ratio">5.03</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--brass</code> <span class="hex">#92651E</span><br><small>fill / mark; 3:1 applies</small></th><td style="background:#E8EAE3;color:#92651E"><span class="ratio">4.22</span> <span class="badge warn">3:1 non-text only</span></td><td style="background:#F4F5EF;color:#92651E"><span class="ratio">4.67</span> <span class="badge pass">AA</span></td><td style="background:#DEE1D6;color:#92651E"><span class="ratio">3.86</span> <span class="badge warn">3:1 non-text only</span></td></tr><tr><th scope="row"><code>--rule</code> <span class="hex">#C7C2AC</span><br><small>decorative hairline</small></th><td style="background:#E8EAE3;color:#C7C2AC"><span class="ratio">1.47</span> <span class="badge fail">decorative only</span></td><td style="background:#F4F5EF;color:#C7C2AC"><span class="ratio">1.63</span> <span class="badge fail">decorative only</span></td><td style="background:#DEE1D6;color:#C7C2AC"><span class="ratio">1.35</span> <span class="badge fail">decorative only</span></td></tr><tr><th scope="row"><code>--on-primary</code> on <code>--primary</code></th><td colspan="3" style="background:#3F4E40;color:#F4F5EF"><span class="ratio">8.06</span> <span class="badge pass">AA</span></td></tr></tbody></table>
+  <h3>Dark theme</h3><table class="ctable"><thead><tr><th scope="col">Foreground</th><th scope="col">on --paper <span class="hex">#1A211D</span></th><th scope="col">on --card <span class="hex">#212B24</span></th><th scope="col">on --card-2 <span class="hex">#29342C</span></th></tr></thead><tbody><tr><th scope="row"><code>--ink</code> <span class="hex">#E9EAE3</span></th><td style="background:#1A211D;color:#E9EAE3"><span class="ratio">13.56</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#E9EAE3"><span class="ratio">12.08</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#E9EAE3"><span class="ratio">10.69</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--ink-soft</code> <span class="hex">#A6B0A7</span></th><td style="background:#1A211D;color:#A6B0A7"><span class="ratio">7.34</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#A6B0A7"><span class="ratio">6.54</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#A6B0A7"><span class="ratio">5.79</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--primary</code> <span class="hex">#A9C2A5</span></th><td style="background:#1A211D;color:#A9C2A5"><span class="ratio">8.56</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#A9C2A5"><span class="ratio">7.62</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#A9C2A5"><span class="ratio">6.75</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--brass-text</code> <span class="hex">#D9A65A</span></th><td style="background:#1A211D;color:#D9A65A"><span class="ratio">7.47</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#D9A65A"><span class="ratio">6.65</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#D9A65A"><span class="ratio">5.89</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--danger</code> <span class="hex">#F08C7E</span></th><td style="background:#1A211D;color:#F08C7E"><span class="ratio">6.85</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#F08C7E"><span class="ratio">6.10</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#F08C7E"><span class="ratio">5.40</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--ok</code> <span class="hex">#6FCB8A</span></th><td style="background:#1A211D;color:#6FCB8A"><span class="ratio">8.27</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#6FCB8A"><span class="ratio">7.37</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#6FCB8A"><span class="ratio">6.53</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--verdict-strong</code> <span class="hex">#6FCB8A</span></th><td style="background:#1A211D;color:#6FCB8A"><span class="ratio">8.27</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#6FCB8A"><span class="ratio">7.37</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#6FCB8A"><span class="ratio">6.53</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--verdict-watch</code> <span class="hex">#E2B65A</span></th><td style="background:#1A211D;color:#E2B65A"><span class="ratio">8.66</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#E2B65A"><span class="ratio">7.71</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#E2B65A"><span class="ratio">6.83</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--verdict-referral</code> <span class="hex">#8DB0F2</span></th><td style="background:#1A211D;color:#8DB0F2"><span class="ratio">7.52</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#8DB0F2"><span class="ratio">6.70</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#8DB0F2"><span class="ratio">5.93</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--brass</code> <span class="hex">#D19B4C</span><br><small>fill / mark; 3:1 applies</small></th><td style="background:#1A211D;color:#D19B4C"><span class="ratio">6.65</span> <span class="badge pass">AA</span></td><td style="background:#212B24;color:#D19B4C"><span class="ratio">5.92</span> <span class="badge pass">AA</span></td><td style="background:#29342C;color:#D19B4C"><span class="ratio">5.24</span> <span class="badge pass">AA</span></td></tr><tr><th scope="row"><code>--rule</code> <span class="hex">#3A483E</span><br><small>decorative hairline</small></th><td style="background:#1A211D;color:#3A483E"><span class="ratio">1.70</span> <span class="badge fail">decorative only</span></td><td style="background:#212B24;color:#3A483E"><span class="ratio">1.52</span> <span class="badge fail">decorative only</span></td><td style="background:#29342C;color:#3A483E"><span class="ratio">1.34</span> <span class="badge fail">decorative only</span></td></tr><tr><th scope="row"><code>--on-primary</code> on <code>--primary</code></th><td colspan="3" style="background:#A9C2A5;color:#1A211D"><span class="ratio">8.56</span> <span class="badge pass">AA</span></td></tr></tbody></table>
+  <ul class="flags">
+    <li><strong>Light <code>--brass</code> #92651E</strong> is 4.22 on paper and 3.86 on card-2, under 4.5. Use it for marks and fills only (it passes 3:1). Set accent text in <code>--brass-text</code> #7E5617 (4.91 or better).</li>
+    <li><strong><code>--rule</code></strong> is 1.3 to 1.7:1 in both themes. It is a decorative hairline. Inputs and controls also need a surface change or an <code>--ink-soft</code> edge.</li>
+    <li>Every text pair in both themes is 4.5:1 or better on paper, card and card-2. Lowest: light <code>--verdict-watch</code> on card-2, 4.81.</li>
+  </ul>
+</section>
+
+<section class="typography">
+  <h2>Typography</h2>
+  <div class="type-grid">
+    <article class="type-column">
+      <h3 class="display">Fraunces</h3>
+      <p class="font-role">Display / headings / wordmark. Self-hosted in the app.</p>
+      <div class="weight-sample display"><span class="big-aa">Aa</span><span class="weight-label">SemiBold 600 &middot; all headings</span><p class="sample" style="font-size:1.5rem">A rolodex with judgment.</p></div>
+    </article>
+    <article class="type-column">
+      <h3 class="body-web" style="font-weight:600">Source Sans 3</h3>
+      <p class="font-role">Body, marketing site only (Google Fonts).</p>
+      <div class="weight-sample body-web" style="font-weight:400"><span class="big-aa">Aa</span><span class="weight-label">Regular 400 &middot; body text</span><p class="sample">Ana Ruiz runs Fieldnote Labs. Next step: send the deck by Thursday.</p></div>
+      <div class="weight-sample body-web" style="font-weight:600"><span class="big-aa">Aa</span><span class="weight-label">SemiBold 600 &middot; labels, names, buttons</span><p class="sample">Log touchpoint &middot; Edit contact</p></div>
+    </article>
+    <article class="type-column">
+      <h3 class="body-app" style="font-weight:600">System UI</h3>
+      <p class="font-role">Body, inside the offline desktop app and local web UI.</p>
+      <div class="weight-sample body-app" style="font-weight:400"><span class="big-aa">Aa</span><span class="weight-label">Regular 400</span><p class="sample">Synced 12 contacts with Google. Verdicts and next steps stayed local.</p></div>
+      <div class="weight-sample body-app" style="font-weight:600"><span class="big-aa">Aa</span><span class="weight-label">SemiBold 600</span><p class="sample">Contacts &middot; Search &middot; Settings</p></div>
+      <p class="note"><code>-apple-system, "Segoe UI", system-ui, sans-serif</code>. The app self-hosts Fraunces only and uses this stack for body text, so it makes no network font requests and stays fully offline.</p>
+    </article>
+    <article class="type-column">
+      <h3 class="mono" style="font-size:1.6rem">JetBrains Mono</h3>
+      <p class="font-role">Paths, code, CLI and MCP snippets, eyebrow labels.</p>
+      <div class="weight-sample mono" style="font-size:1rem"><span class="big-aa">Aa</span><span class="weight-label">Regular 400</span><p class="sample">rolodex sync-google --direction both</p></div>
+      <div class="weight-sample"><span class="eyebrow" style="color:#7E5617">Eyebrow &middot; touchpoint history</span></div>
+      <p class="note">In the app, mono falls back to the system monospace stack (<code>ui-monospace, SFMono-Regular, Menlo, Consolas</code>).</p>
+    </article>
+  </div>
+  <table class="scale-table" aria-label="Type scale"><tr><td>hero</td><td>3.4rem / 54.4px</td><td class="display" style="font-size:3.4rem">A rolodex with judgment.</td></tr><tr><td>h1</td><td>2.25rem / 36px</td><td class="display" style="font-size:2.25rem">A rolodex with judgment.</td></tr><tr><td>h2 / page title</td><td>1.5rem / 24px</td><td class="display" style="font-size:1.5rem">Contacts</td></tr><tr><td>h3</td><td>1.15rem / 18.4px</td><td class="display" style="font-size:1.15rem">Next steps</td></tr><tr><td>body</td><td>1rem / 16px</td><td class="body-web" style="font-size:1rem">Ana Ruiz runs Fieldnote Labs. Next step: send the deck by Thursday.</td></tr><tr><td>small</td><td>0.88rem / 14.08px</td><td class="body-web" style="font-size:0.88rem">Last touch 3 days ago &middot; call</td></tr><tr><td>eyebrow</td><td>0.78rem / 12.48px</td><td class="eyebrow" style="font-size:0.78rem">Touchpoint history</td></tr></table>
+</section>
+
+<section class="logos">
+  <h2>Logo Concepts</h2>
+  <p class="lede">The existing mark is kept: a deep-green card-file box (logo green <code>#4A594A</code>) with brass corners, on paper. The PNG has the paper ground baked in, so on dark surfaces it sits as a paper tile with the card radius. New directions for a future <code>/logo-exploration</code> run are listed below.</p>
+  <div class="logo-grid">
+    <article class="logo-card"><div class="logo-display" style="background:#E8EAE3"><img src="../../src/shell/assets/icon-512.png" alt="Rolodex logo: a deep-green card-file box with brass corners, on paper" width="160" height="160"></div><p>Primary mark on paper (<code>icon-512.png</code>).</p></article>
+    <article class="logo-card"><div class="logo-display" style="background:#F4F5EF"><div class="lockup"><img src="../../src/shell/assets/icon-512.png" alt="" width="56" height="56"><span style="color:#1C2420">Rolodex</span></div></div><p>Lockup: mark plus Fraunces 600 wordmark in ink.</p></article>
+    <article class="logo-card"><div class="logo-display" style="background:#1A211D"><div class="lockup"><img src="../../src/shell/assets/icon-512.png" alt="" width="56" height="56"><span style="color:#E9EAE3">Rolodex</span></div></div><p>Dark theme: paper tile, wordmark in dark ink #E9EAE3.</p></article>
+    <article class="logo-card"><div class="logo-display" style="background:#3F4E40"><img src="../../src/shell/assets/icon-512.png" alt="" width="64" height="64"><img src="../../src/shell/assets/icon-512.png" alt="" width="32" height="32" style="border-radius:6px"><img src="../../src/shell/assets/icon-512.png" alt="" width="16" height="16" style="border-radius:3px"></div><p>On ledger green at 64 / 32 / 16 px (app icon and favicon sizes).</p></article>
+  </div>
+  <article class="logo-card" style="margin-top:20px"><div class="logo-display" style="background:#E8EAE3"><img src="../../src/shell/assets/favicon.svg" alt="The card-box mark redrawn as SVG" width="96" height="96"></div><p>The shipped mark, hand-redrawn as <code>favicon.svg</code> (crisp at 16 px, used in the app top bar, the wizard and Pages).</p></article>
+  <h3 style="margin-top:24px">Logo exploration (optional, not shipped)</h3>
+  <p>Twelve candidates across three directions (Nano Banana 3 and Grok Imagine), generated 2026-12-18. The existing mark stays; these are an option for the operator to review. See the <a href="logo-explorations/20261218T035834Z/contact-sheet.html">contact sheet</a> and its <a href="logo-explorations/20261218T035834Z/prompts.md">prompts</a>. On brief: direction 2 #0 (an <em>r</em> built from a card wheel) and direction 3 #0 and #2 (a ledger card with a brass corner tab). The Grok candidates drifted to generic blue wordmarks.</p>
+  <h3 style="margin-top:24px">Concept directions (for /logo-exploration)</h3>
+  <ol class="directions">
+    <li>Card-file emblem: refine the existing box mark.</li>
+    <li>Index-card monogram R with a brass tab.</li>
+    <li>Rotary card wheel, geometric minimal.</li>
+  </ol>
+</section>
+
+<section class="spacing">
+  <h2>Spacing scale (4px base)</h2>
+  <div class="spacing-row"><div class="spacing-sample"><div class="box" style="width:4px;height:4px"></div><span class="label">4px</span></div><div class="spacing-sample"><div class="box" style="width:8px;height:8px"></div><span class="label">8px</span></div><div class="spacing-sample"><div class="box" style="width:12px;height:12px"></div><span class="label">12px</span></div><div class="spacing-sample"><div class="box" style="width:16px;height:16px"></div><span class="label">16px</span></div><div class="spacing-sample"><div class="box" style="width:24px;height:24px"></div><span class="label">24px</span></div><div class="spacing-sample"><div class="box" style="width:32px;height:32px"></div><span class="label">32px</span></div><div class="spacing-sample"><div class="box" style="width:48px;height:48px"></div><span class="label">48px</span></div><div class="spacing-sample"><div class="box" style="width:64px;height:64px"></div><span class="label">64px</span></div></div>
+  <h2>Border radius</h2>
+  <div class="radius-row">
+    <div class="radius-sample"><div class="box" style="border-radius:6px">6px</div><span class="label">control</span></div>
+    <div class="radius-sample"><div class="box" style="border-radius:10px">10px</div><span class="label">card</span></div>
+    <div class="radius-sample"><div class="box" style="border-radius:999px">999px</div><span class="label">pill</span></div>
+  </div>
+  <h2>Shadow</h2>
+  <div class="ctx-grid">
+    <div class="t-light ctx-panel"><div class="contact-card"><strong>card</strong><br><code>0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18)</code></div></div>
+    <div class="t-dark ctx-panel"><div class="contact-card"><strong>card (dark)</strong><br><code style="background:#29342C;color:#E9EAE3">0 8px 24px -12px rgba(0,0,0,.5)</code></div></div>
+  </div>
+</section>
+
+<section class="motion">
+  <h2>Motion</h2>
+  <p class="lede">Short and quiet. Hover a card to play the timing. Under <code>prefers-reduced-motion: reduce</code> every transition and animation is turned off and changes happen at once.</p>
+  <div class="motion-grid">
+    <div class="motion-card" style="--d:120ms;--e:cubic-bezier(.2,.7,.2,1)"><strong>fast &middot; 120ms</strong><br><span class="label">hover, press, colour</span><div class="track"><div class="dot"></div></div></div>
+    <div class="motion-card" style="--d:180ms;--e:cubic-bezier(.2,.7,.2,1)"><strong>base &middot; 180ms</strong><br><span class="label">toasts, menus, row expand</span><div class="track"><div class="dot"></div></div></div>
+    <div class="motion-card" style="--d:260ms;--e:cubic-bezier(.2,.7,.2,1)"><strong>slow &middot; 260ms</strong><br><span class="label">panels, view changes</span><div class="track"><div class="dot"></div></div></div>
+    <div class="motion-card" style="--d:260ms;--e:cubic-bezier(.3,1.3,.5,1)"><strong>emphasized easing</strong><br><span class="label">cubic-bezier(.3,1.3,.5,1)</span><div class="track"><div class="dot"></div></div></div>
+  </div>
+</section>
+
+<section class="context" id="ctx">
+  <h2>Brand in context</h2>
+  <div class="ctx-grid">
+    <div class="t-light buttons-row body-app"><button class="btn btn-primary" type="button">Log touchpoint</button><button class="btn btn-secondary" type="button">Cancel</button><a class="link" href="#ctx">Open in Google Contacts</a></div>
+    <div class="t-dark buttons-row body-app"><button class="btn btn-primary" type="button">Log touchpoint</button><button class="btn btn-secondary" type="button">Cancel</button><a class="link" href="#ctx">Open in Google Contacts</a></div>
+  </div>
+  <div class="ctx-grid body-app">
+    <article class="t-light ctx-panel">
+  <div class="contact-card">
+    <div class="cc-head">
+      <div class="avatar" aria-hidden="true">AR</div>
+      <div>
+        <h3 class="display cc-name">Ana Ruiz</h3>
+        <div class="cc-meta">Founder, Fieldnote Labs &middot; met at a hardware meetup</div>
+      </div>
+      <span class="pill strong">strong</span>
+    </div>
+    <dl class="cc-fields">
+      <dt>Angle</dt><dd>Co-marketing for the field-notes kit</dd>
+      <dt>Next step</dt><dd>Send the deck by Thursday &middot; <a class="link" href="#ctx">edit</a></dd>
+    </dl>
+    <ol class="history">
+      <li><span class="eyebrow ch">call</span><span>Had a work call, liked her a lot.</span><time>3d ago</time></li>
+      <li><span class="eyebrow ch">email</span><span>Sent intro to the print shop.</span><time>2w ago</time></li>
+      <li><span class="eyebrow ch">meeting</span><span>Coffee near the studio.</span><time>Oct 30</time></li>
+    </ol>
+    <div class="cc-actions"><button class="btn btn-primary" type="button">Log touchpoint</button><button class="btn btn-secondary" type="button">Edit contact</button></div>
+    <p class="cc-path mono">~/.local/share/rolodex/rolodex.db</p>
+  </div>
+</article>
+    <article class="t-dark ctx-panel">
+  <div class="contact-card">
+    <div class="cc-head">
+      <div class="avatar" aria-hidden="true">AR</div>
+      <div>
+        <h3 class="display cc-name">Ana Ruiz</h3>
+        <div class="cc-meta">Founder, Fieldnote Labs &middot; met at a hardware meetup</div>
+      </div>
+      <span class="pill strong">strong</span>
+    </div>
+    <dl class="cc-fields">
+      <dt>Angle</dt><dd>Co-marketing for the field-notes kit</dd>
+      <dt>Next step</dt><dd>Send the deck by Thursday &middot; <a class="link" href="#ctx">edit</a></dd>
+    </dl>
+    <ol class="history">
+      <li><span class="eyebrow ch">call</span><span>Had a work call, liked her a lot.</span><time>3d ago</time></li>
+      <li><span class="eyebrow ch">email</span><span>Sent intro to the print shop.</span><time>2w ago</time></li>
+      <li><span class="eyebrow ch">meeting</span><span>Coffee near the studio.</span><time>Oct 30</time></li>
+    </ol>
+    <div class="cc-actions"><button class="btn btn-primary" type="button">Log touchpoint</button><button class="btn btn-secondary" type="button">Edit contact</button></div>
+    <p class="cc-path mono">~/.local/share/rolodex/rolodex.db</p>
+  </div>
+</article>
+  </div>
+  <div class="hero">
+    <p class="eyebrow">Local-first &middot; desktop &middot; MCP &middot; CLI</p>
+    <h3>A rolodex with judgment.</h3>
+    <p class="body-web">Your contacts in a SQLite file on your own machine, synced two-way with Google Contacts. Verdicts, next steps and every call, email and meeting, kept where you can see them.</p>
+    <div class="t-light" style="background:transparent;display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-primary body-web" type="button">Download the app</button><button class="btn btn-secondary body-web" type="button">Read the README</button></div>
+    <code class="cmd">rolodex log &lt;contactId&gt; "Had a work call, liked him a lot." --channel call</code>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
