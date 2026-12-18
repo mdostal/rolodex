@@ -96,7 +96,7 @@ describe("GET /v1/health", () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(body.version).toBe("9.9.9");
-    expect(body.schema).toBe("contacts-slot/1.1");
+    expect(body.schema).toBe("contacts-slot/1.2");
   });
 });
 

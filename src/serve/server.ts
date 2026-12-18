@@ -30,7 +30,7 @@ import { CONTACTS_OPERATIONS, CONTRACT_SCHEMA, ScopeSetSchema, type ContactsOper
 
 export const MAX_BODY_BYTES = 1024 * 1024;
 
-const WRITE_OPS: ReadonlySet<ContactsOperation> = new Set(["upsert", "log", "link", "unlink", "delete"]);
+const WRITE_OPS: ReadonlySet<ContactsOperation> = new Set(["upsertEvent", "upsert", "log", "link", "unlink", "delete"]);
 
 export interface ServeServerOptions {
   store: Store;
