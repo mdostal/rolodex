@@ -13,7 +13,8 @@ import type {
 } from "./types.js";
 import { generatedSource, migrateProvenance, provenance, SourceConflict, withSource, type ProvenanceRow, type Writer } from "./provenance.js";
 import { LOCAL_SCOPE } from "./local-scope.js";
-import { normalizeEmail, normalizeName, normalizeOrg, normalizePhone } from "./dedupe.js";
+import { HandleSchema } from "./handle.js";
+import { identityKeys, normalizeName, normalizeOrg, overlaps, signals } from "./dedupe.js";
 import {
   NotFound,
   ScopeDenied,
@@ -25,6 +26,8 @@ import {
   type Scope,
   type ScopeSet,
 } from "./scope.js";
+
+export class MissingContactName extends Error {}
 
 export { NotFound, ScopeDenied } from "./scope.js";
 export type { Scope, ScopeSet } from "./scope.js";
@@ -167,6 +170,9 @@ export class Store {
     // existing row to `user:local` as part of the ALTER itself. New rows
     // always get an explicit scope from upsert().
     for (const ddl of [
+      "ALTER TABLE contacts ADD COLUMN emails TEXT",
+      "ALTER TABLE contacts ADD COLUMN phones TEXT",
+      "ALTER TABLE contacts ADD COLUMN handles TEXT NOT NULL DEFAULT '[]'",
       "ALTER TABLE contacts ADD COLUMN googleEtag TEXT",
       // followUpAt (cm-04): when set, the interaction shows in the service
       // mode's followups until a later interaction on the same card.
@@ -182,6 +188,12 @@ export class Store {
     }
     this.db.exec("CREATE INDEX IF NOT EXISTS contacts_scope ON contacts(scopeKind, scopeId)");
 
+    this.db.exec(`
+      UPDATE contacts SET
+        emails = COALESCE(emails, CASE WHEN email IS NULL OR email = '' THEN '[]' ELSE json_array(email) END),
+        phones = COALESCE(phones, CASE WHEN phone IS NULL OR phone = '' THEN '[]' ELSE json_array(phone) END)
+      WHERE emails IS NULL OR phones IS NULL
+    `);
     migrateProvenance(this.db);
 
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
@@ -299,7 +311,7 @@ export class Store {
    *   in another scope, ScopeDenied is thrown and nothing changes (H6).
    * - Dedup, WITHIN the write scope only, first match wins:
    *   googleResourceName, then normalized email (trim + lowercase), then
-   *   phone digits (see normalizePhone).
+   *   phone digits, then typed handle.
    * - New cards land in the write scope; existing cards never change scope
    *   (the scope columns are not in the UPDATE list, and the conflict branch
    *   refuses a row whose scope differs, as a second line of defence).
@@ -343,22 +355,16 @@ export class Store {
         .prepare(`SELECT * FROM contacts WHERE googleResourceName = ? AND ${own.sql}`)
         .get(c.googleResourceName, ...own.params) as ContactRow | undefined;
     }
-    const email = normalizeEmail(c.email);
-    if (!existing && email) {
-      existing = this.db
-        .prepare(`SELECT * FROM contacts WHERE LOWER(TRIM(email)) = ? AND ${own.sql} ORDER BY rowid LIMIT 1`)
-        .get(email, ...own.params) as ContactRow | undefined;
-    }
-    const phone = normalizePhone(c.phone);
-    if (!existing && phone) {
-      // Digit-normalization isn't expressible in portable SQLite without a
-      // user-defined function (node:sqlite's db.function() is newer than this
-      // repo's minimum Node), so candidates are narrowed in SQL to the write
-      // scope and compared here.
-      const candidates = this.db
-        .prepare(`SELECT * FROM contacts WHERE phone IS NOT NULL AND ${own.sql} ORDER BY rowid`)
+    if (c.handles) c = { ...c, handles: HandleSchema.array().parse(c.handles) };
+    // Compare every supplied value, preserving signal priority across rows.
+    let rows: ContactRow[] | undefined;
+    for (const signal of signals) {
+      if (existing) break;
+      const keys = identityKeys(c, signal);
+      if (!keys.size) continue;
+      rows ??= this.db.prepare(`SELECT * FROM contacts WHERE ${own.sql} ORDER BY rowid`)
         .all(...own.params) as unknown as ContactRow[];
-      existing = candidates.find((row) => normalizePhone(row.phone) === phone);
+      existing = rows.find((row) => overlaps(keys, identityKeys(rowToContact(row), signal)));
     }
     // A caller-supplied id that already exists (in the write scope —
     // checkWritable() above refused any other) is the card being updated
@@ -371,12 +377,18 @@ export class Store {
             | ContactRow
             | undefined)
         : undefined);
-    if (target && preserveUnset) {
-      const prev = rowToContact(target);
+    const prev = target && rowToContact(target);
+    // Scalar-only clients edit the primary without discarding secondary values.
+    const emails = contactValues(c.emails, c.email, prev?.emails, preserveUnset);
+    const phones = contactValues(c.phones, c.phone, prev?.phones, preserveUnset);
+    const handles = c.handles ?? prev?.handles ?? [];
+    if (prev && preserveUnset) {
       const merged: Contact = { ...prev };
       for (const [k, v] of Object.entries(c)) if (v !== undefined && v !== "") (merged as unknown as Record<string, unknown>)[k] = v;
       c = merged;
     }
+
+    if (!c.name) throw new MissingContactName("a new contact needs a name");
 
     // `|| ` (not `??`) on purpose: Contact's `id`/`createdAt` are typed as
     // required strings, so a caller that doesn't have one yet (a brand-new
@@ -393,10 +405,11 @@ export class Store {
     // `WHERE` on the UPDATE branch refuses to touch a row in another scope.
     const info = this.db
       .prepare(
-        `INSERT INTO contacts (id, name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO contacts (id, name, org, role, email, phone, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name, org = excluded.org, role = excluded.role, email = excluded.email,
+           emails = excluded.emails, phones = excluded.phones, handles = excluded.handles,
            phone = excluded.phone, met = excluded.met, what = excluded.what, angle = excluded.angle,
            verdict = excluded.verdict, nextStep = excluded.nextStep, tags = excluded.tags,
            googleResourceName = excluded.googleResourceName, googleEtag = excluded.googleEtag,
@@ -409,8 +422,11 @@ export class Store {
         c.name,
         c.org ?? null,
         c.role ?? null,
-        c.email ?? null,
-        c.phone ?? null,
+        emails[0] ?? null,
+        phones[0] ?? null,
+        JSON.stringify(emails),
+        JSON.stringify(phones),
+        JSON.stringify(handles),
         c.met ?? null,
         c.what ?? null,
         c.angle ?? null,
@@ -1152,6 +1168,9 @@ interface ContactRow extends ProvenanceRow {
   role: string | null;
   email: string | null;
   phone: string | null;
+  emails: string | null;
+  phones: string | null;
+  handles: string;
   met: string | null;
   what: string | null;
   angle: string | null;
@@ -1189,6 +1208,18 @@ function rowToInteraction(row: unknown): Interaction {
   };
 }
 
+function contactValues(values?: string[], primary?: string, previous: string[] = [], preserveUnset = false): string[] {
+  if (values) {
+    // A standalone editor may round-trip the previous array with a new scalar.
+    if (primary !== undefined && primary !== values[0] && values[0] === previous[0]) {
+      return [primary, ...values.slice(1)];
+    }
+    return values;
+  }
+  if (primary === undefined && preserveUnset) return previous;
+  return primary ? [primary, ...previous.slice(1).filter((v) => v !== primary)] : previous.slice(1);
+}
+
 function rowToContact(row: unknown): Contact {
   const r = row as ContactRow;
   return {
@@ -1199,6 +1230,9 @@ function rowToContact(row: unknown): Contact {
     role: r.role ?? undefined,
     email: r.email ?? undefined,
     phone: r.phone ?? undefined,
+    emails: r.emails ? JSON.parse(r.emails) : r.email ? [r.email] : [],
+    phones: r.phones ? JSON.parse(r.phones) : r.phone ? [r.phone] : [],
+    handles: JSON.parse(r.handles),
     met: r.met ?? undefined,
     what: r.what ?? undefined,
     angle: r.angle ?? undefined,
