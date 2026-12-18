@@ -443,3 +443,77 @@ describe("contract operations", () => {
     });
   });
 });
+
+describe("signed write provenance (PANT-2856)", () => {
+  const source = {
+    system: "cardea", install: "a", agent: "meeting", kind: "guest", ref: "session/42",
+    at: "2026-12-16T15:00:00Z", link: "https://example.org/42",
+  };
+  const caller = "cardea-a";
+  const audit = { createdBy: caller, updatedBy: caller, source };
+  const request = { caller, source, contact: { name: "Ada", createdBy: "fake", updatedBy: "fake" } };
+  const write = (op: string, body: unknown, scopes = A) => call(op, body, { scopes });
+
+  it("replays across connections without email or phone, partitions keys and preserves the first writer", async () => {
+    const first = await write("upsert", request);
+    expect(first.json).toMatchObject({ created: true, contact: audit });
+    const id = first.json.contact.id;
+    const retry = await write("upsert", request);
+    expect(retry.json).toMatchObject({ created: false, contact: { id, ...audit } });
+    const gig = { ...source, system: "gigradar", agent: "network" };
+    const other = await write("upsert", { ...request, source: gig });
+    expect(other.json.created).toBe(true);
+    expect(other.json.contact.id).not.toBe(id);
+    expect((await write("upsert", request, B)).json.created).toBe(true);
+
+    const edit = { ...gig, ref: "update/9" };
+    await write("upsert", { caller: "operator", contact: { id, name: "Lovelace", source: edit } });
+    const updated = { id, createdBy: caller, updatedBy: "operator", source: edit };
+    expect((await call("search", { query: "Lovelace" })).json.contacts).toMatchObject([updated]);
+    expect((await call("get", { id })).json.contact).toMatchObject(updated);
+    const reopened = new Store(path.join(tmp, "serve.db"));
+    const scope = { read: ["client:a"], write: "client:a" } as const;
+    expect(reopened.get(scope, id)).toMatchObject(updated);
+    expect(reopened.upsertDetailed(scope, { ...reopened.get(scope, id)!, id: "" }, {
+      writer: { caller, source },
+    })).toMatchObject({ created: false, contact: { id } });
+    expect(reopened.list(scope)).toHaveLength(2);
+  });
+
+  it("keeps one log and edge, refuses retargeting, and releases keys on delete", async () => {
+    const id = (await write("upsert", request)).json.contact.id;
+    const to = await seed(A, "Grace");
+    const interaction = { contactId: id, at: source.at, summary: "hello", channel: "meeting", source };
+    const log = await write("log", { caller, interaction });
+    expect(log.json.interaction).toMatchObject(audit);
+    expect((await write("log", { caller, interaction })).json).toEqual(log.json);
+    expect((await write("log", { caller, interaction: { ...interaction, contactId: to } })).status).toBe(409);
+    const link = { from: id, to, predicate: "knows" };
+    const edge = await write("link", { caller, source, link });
+    expect(edge.json.link).toMatchObject(audit);
+    expect((await write("link", { caller, source, link })).json).toEqual(edge.json);
+    expect((await write("link", { caller, source, link: { ...link, predicate: "introduced" } })).status).toBe(409);
+    expect((await call("get", { id })).json).toMatchObject({
+      interactions: [log.json.interaction], links: [edge.json.link],
+    });
+    await write("delete", { id });
+    expect((await write("upsert", request)).json.created).toBe(true);
+    expect((await write("log", { caller, interaction: { ...interaction, contactId: to } })).status).toBe(200);
+  });
+
+  it("does not replay a hidden endpoint and rejects malformed or ambiguous sources", async () => {
+    const from = await seed(A, "A");
+    const to = await seed(B, "B");
+    const link = { from, to, predicate: "knows" };
+    expect((await write("link", { caller, source, link }, { ...READ_AB, write: A.write })).status).toBe(200);
+    const hidden = await write("link", { caller, source, link: { from, toOrg: "Org", predicate: "works_at" } });
+    expect(hidden.status).toBe(404);
+    expect(JSON.stringify(hidden.json)).not.toContain(to);
+    for (const patch of [{ ref: " " }, { at: "yesterday" }, { system: "" }]) {
+      expect((await write("upsert", { ...request, source: { ...source, ...patch } })).status).toBe(400);
+    }
+    expect((await write("upsert", {
+      ...request, contact: { name: "A", source: { ...source, ref: "other" } },
+    })).status).toBe(400);
+  });
+});

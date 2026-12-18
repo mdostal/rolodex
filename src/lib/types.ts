@@ -1,12 +1,13 @@
 // Core domain types for the rolodex. One place; everything imports from here.
 
+import type { Provenance } from "./provenance.js";
 import type { Scope } from "./scope.js";
 
 /** How you rate a contact's partnering/relationship potential. */
 export type Verdict = "strong" | "watch" | "referral-only" | "pass" | "none";
 
 /** A person in the rolodex. */
-export interface Contact {
+export interface Contact extends Provenance {
   id: string;                 // stable id (uuid or google resourceName)
   name: string;
   org?: string;
@@ -37,7 +38,7 @@ export interface Contact {
 }
 
 /** A logged touch: call, email, note. */
-export interface Interaction {
+export interface Interaction extends Provenance {
   id: string;
   contactId: string;
   at: string;                 // ISO date of the interaction
@@ -62,7 +63,7 @@ export type LinkPredicate = "same_as" | "knows" | "introduced" | "works_at" | "r
 /** A connection between two cards (or a card and an org), possibly across
  * scopes. Visible only when the caller can read `assertedIn` AND both
  * endpoint cards' scopes; otherwise the Store omits it entirely. */
-export interface Link {
+export interface Link extends Provenance {
   id: string;
   fromContactId: string;
   /** Set for card-to-card links; exactly one of toContactId/toOrg is set. */
@@ -74,7 +75,6 @@ export interface Link {
   /** The scope this link was asserted in (`kind:id`). */
   assertedIn: Scope;
   createdAt: string;          // ISO
-  createdBy?: string;
 }
 
 /** One card reached by Store.connections(): its hop count from the start

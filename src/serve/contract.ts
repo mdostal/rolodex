@@ -1,3 +1,4 @@
+import { SourceSchema } from "../lib/provenance.js";
 import { z } from "zod";
 
 /**
@@ -7,7 +8,8 @@ import { z } from "zod";
  * imports host code; `rolodex serve` (cm-04) speaks this contract over
  * signed HTTP, one `POST /v1/<operation>` route per operation.
  *
- * Keep this file a verbatim copy of the schemas: when the host contract
+ * PANT-2856 adds optional provenance to the v1 shapes pending host sync
+ * (PANT-3008). For the base schemas, when the host contract
  * changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
@@ -60,7 +62,16 @@ const WriteScopeSetSchema = ScopeSetSchema.refine((scopes) => scopes.write !== u
   path: ["write"],
 });
 
+const caller = z.string().trim().min(1);
+const provenance = {
+  source: SourceSchema.optional(),
+  createdBy: caller.optional(),
+  updatedBy: caller.optional(),
+};
+const writers = { createdBy: true, updatedBy: true } as const;
+
 export const ContactSchema = z.object({
+  ...provenance,
   id: Id,
   name: z.string().min(1),
   emails: z.array(z.string().email()).default([]),
@@ -78,12 +89,13 @@ export type Contact = z.infer<typeof ContactSchema>;
 
 /** What a caller sends to upsert: no id creates, an id updates. Scope and times are the
  * implementation's. */
-export const ContactInputSchema = ContactSchema.omit({ id: true, scope: true, createdAt: true, updatedAt: true }).extend({
+export const ContactInputSchema = ContactSchema.omit({ ...writers, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
   id: Id.optional(),
 });
 export type ContactInput = z.infer<typeof ContactInputSchema>;
 
 export const InteractionSchema = z.object({
+  ...provenance,
   id: Id,
   contactId: Id,
   at: Timestamp,
@@ -96,7 +108,7 @@ export const InteractionSchema = z.object({
 });
 export type Interaction = z.infer<typeof InteractionSchema>;
 
-export const InteractionInputSchema = InteractionSchema.omit({ id: true, scope: true });
+export const InteractionInputSchema = InteractionSchema.omit({ ...writers, id: true, scope: true });
 export type InteractionInput = z.infer<typeof InteractionInputSchema>;
 
 export const LINK_PREDICATES = ["same_as", "knows", "introduced", "works_at", "reports_to", "colleague"] as const;
@@ -104,6 +116,7 @@ export const LinkPredicateSchema = z.enum(LINK_PREDICATES);
 export type LinkPredicate = z.infer<typeof LinkPredicateSchema>;
 
 const LinkBaseSchema = z.object({
+  ...provenance,
   id: Id,
   /** A contact id. */
   from: Id,
@@ -127,7 +140,7 @@ export const LinkSchema = LinkBaseSchema.superRefine(oneTarget);
 export type Link = z.infer<typeof LinkSchema>;
 
 /** What a caller sends to link; `assertedIn` is the call's write scope. */
-export const LinkInputSchema = LinkBaseSchema.omit({ id: true, assertedIn: true, createdAt: true }).superRefine(oneTarget);
+export const LinkInputSchema = LinkBaseSchema.omit({ ...writers, id: true, assertedIn: true, createdAt: true }).superRefine(oneTarget);
 export type LinkInput = z.infer<typeof LinkInputSchema>;
 
 export const VERDICTS = ["pending", "confirmed", "rejected"] as const;
@@ -156,7 +169,7 @@ export type Followup = z.infer<typeof FollowupSchema>;
 const Count = z.number().int().nonnegative();
 
 const read = { scopes: ScopeSetSchema };
-const write = { scopes: WriteScopeSetSchema };
+const write = { scopes: WriteScopeSetSchema, caller: caller.optional(), source: SourceSchema.optional() };
 
 export const CONTACTS_OPERATIONS = {
   search: {
