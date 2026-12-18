@@ -1,9 +1,10 @@
 import { createHash, createHmac } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadServeConfig } from "./config.js";
 import { Store } from "../lib/store.js";
 import { createServeServer, type ServeServer } from "./server.js";
 
@@ -16,6 +17,8 @@ import { createServeServer, type ServeServer } from "./server.js";
  *   hex(HMAC-SHA256(token, method \n path \n sha256(body) \n scopes \n ts))
  */
 
+const CARDEA = "test-cardea-a-token";
+const GIGRADAR = "test-gigradar-token";
 const TOKEN = "test-service-token-0123456789abcdef";
 
 type WireScopeSet = { read: Array<{ kind: string; id: string }>; write?: { kind: string; id: string } };
@@ -51,7 +54,19 @@ beforeEach(async () => {
   tmp = mkdtempSync(path.join(tmpdir(), "rolodex-serve-"));
   store = new Store(path.join(tmp, "serve.db"));
   now = Date.now();
-  server = createServeServer({ store, grants: { "trusted-one": ["client:a"], "trusted-a": ["client:a", "client:b"] }, token: TOKEN, version: "9.9.9", now: () => now, log: () => {} });
+  const file = (name: string, text: string) => {
+    const target = path.join(tmp, name);
+    writeFileSync(target, text);
+    return target;
+  };
+  const { token, callers } = loadServeConfig({
+    ROLODEX_SERVICE_TOKEN_FILE: file("root", TOKEN),
+    ROLODEX_CALLERS_FILE: file("callers.json", JSON.stringify([
+      { install: "a", tokenFile: file("cardea", CARDEA) },
+      { id: "gigradar", read: ["user:owner", "client:a"], tokenFile: file("gig", GIGRADAR) },
+    ])),
+  });
+  server = createServeServer({ store, token, callers, grants: { "trusted-one": ["client:a"], "trusted-a": ["client:a", "client:b"] }, version: "9.9.9", now: () => now, log: () => {} });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -758,5 +773,39 @@ describe("signed record review (PANT-2858)", () => {
     expect(update.json.contact.untrusted.name).toEqual({ value: "Ada", trust: "untrusted", writer: proposal.caller });
     expect((await review(update.json.contact.id, "accept")).json.item.publishedId).toBe(id);
     expect(await search()).toMatchObject([{ id, handles, emails, notes: "hello" }]);
+  });
+});
+
+describe("standalone caller grants (PANT-2864)", () => {
+  it("binds proposals to the install even with a forged operator identity", async () => {
+    const body = { caller: "operator", contact: { name: "Guest" }, autoAccept: true };
+    const submit = (scopes: WireScopeSet) => call("upsert", body, { token: CARDEA, scopes });
+    expect((await submit(B)).status).toBe(403);
+    expect((await submit({ ...A, write: B.write })).status).toBe(403);
+    expect((await submit({ ...A, read: READ_AB.read })).status).toBe(403);
+    expect((await submit(A)).json.contact).toMatchObject({ reviewState: "proposed", createdBy: "cardea-a" });
+    expect((await call("reviews", {}, { scopes: B })).json.items).toEqual([]);
+    expect((await call("search", { query: "" }, { token: GIGRADAR })).json.contacts).toEqual([]);
+    for (const op of ["review", "delete", "unlink", "search"]) {
+      expect((await call(op, body, { token: CARDEA, scopes: A })).status).toBe(403);
+    }
+  });
+
+  it("lets GigRadar read only granted operator and client records and rejects all mutations", async () => {
+    const owner = { kind: "user", id: "owner" };
+    await seed({ read: [owner], write: owner }, "Owner");
+    await seed(A, "Client");
+    await seed(B, "Private");
+    const search = (scopes: WireScopeSet) => call("search", { query: "" }, { token: GIGRADAR, scopes });
+    const result = await search({ read: [owner, ...A.read] });
+    expect(result.json.contacts.map((c: { name: string }) => c.name).sort()).toEqual(["Client", "Owner"]);
+    expect((await search(READ_AB)).status).toBe(403);
+    expect((await search(A)).status).toBe(403);
+    expect((await search({ read: [{ kind: "user", id: "other" }] })).status).toBe(403);
+    for (const op of ["upsert", "log", "link", "unlink", "delete", "review"]) {
+      for (const scopes of [READ_A, A]) {
+        expect((await call(op, { contact: { name: "Guest" } }, { token: GIGRADAR, scopes })).status).toBe(403);
+      }
+    }
   });
 });
