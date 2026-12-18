@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { EventInputSchema, type EventInput } from "../lib/events.js";
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -37,6 +38,7 @@ interface UpsertArgs {
   role?: string;
   email?: string;
   met?: string;
+  metNote?: string;
   what?: string;
   angle?: string;
   verdict?: Verdict;
@@ -75,6 +77,9 @@ interface DeleteArgs {
  * doc comment for why this shape was chosen over reaching into the SDK's
  * internal tool registry. */
 export interface RolodexMcpHandlers {
+  rolodex_upsert_event: (args: EventInput) => Promise<CallToolResult>;
+  rolodex_list_events: (args: {}) => Promise<CallToolResult>;
+  rolodex_get: (args: { contactId: string }) => Promise<CallToolResult>;
   rolodex_upsert: (args: UpsertArgs, extra?: unknown) => Promise<CallToolResult>;
   rolodex_search: (args: SearchArgs, extra?: unknown) => Promise<CallToolResult>;
   rolodex_followups: (args: FollowupsArgs, extra?: unknown) => Promise<CallToolResult>;
@@ -146,6 +151,14 @@ export function createRolodexMcpServer(
 
   const server = new McpServer({ name: "rolodex", version: "0.1.0" });
 
+  const saveEvent = withErrorHandling<EventInput>(args => textResult(store.upsertEvent(args)));
+  const listEvents = withErrorHandling<{}>(() => textResult(store.listEvents()));
+  const getContact = withErrorHandling<{ contactId: string }>(args => textResult(store.get(args.contactId) ?? null));
+  server.tool("rolodex_upsert_event", "Save a networking event and replace its full attendee list.",
+    EventInputSchema.shape, saveEvent);
+  server.tool("rolodex_list_events", "List events with attendee names, IDs and roles.", {}, listEvents);
+  server.tool("rolodex_get", "Get a contact including where you met.", { contactId: z.string() }, getContact);
+
   const upsertHandler = withErrorHandling<UpsertArgs>(async (args) => {
     // id/createdAt/updatedAt are left for Store.upsert() to fill in
     // (`c.id || randomUUID()`, `c.createdAt || now`) — same pattern as the
@@ -157,6 +170,7 @@ export function createRolodexMcpServer(
       role: args.role,
       email: args.email,
       met: args.met,
+      metNote: args.metNote,
       what: args.what,
       angle: args.angle,
       verdict: args.verdict ?? "none",
@@ -175,7 +189,8 @@ export function createRolodexMcpServer(
       org: z.string().optional(),
       role: z.string().optional(),
       email: z.string().optional(),
-      met: z.string().optional(),
+      met: z.string().optional().describe("Event ID where you met"),
+      metNote: z.string().optional().describe("Free text when no event ID is known"),
       what: z.string().optional(),
       angle: z.string().optional(),
       verdict: z.enum(["strong", "watch", "referral-only", "pass", "none"]).optional(),
@@ -277,6 +292,9 @@ export function createRolodexMcpServer(
   return {
     server,
     handlers: {
+      rolodex_upsert_event: saveEvent,
+      rolodex_list_events: listEvents,
+      rolodex_get: getContact,
       rolodex_upsert: upsertHandler,
       rolodex_search: searchHandler,
       rolodex_followups: followupsHandler,

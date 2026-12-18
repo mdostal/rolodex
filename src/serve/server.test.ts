@@ -96,7 +96,7 @@ describe("GET /v1/health", () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(body.version).toBe("9.9.9");
-    expect(body.schema).toBe("contacts-slot/1.1");
+    expect(body.schema).toBe("contacts-slot/1.2");
   });
 });
 
@@ -543,6 +543,45 @@ describe("signed write provenance (PANT-2856)", () => {
       ...request, contact: { name: "A", source: { ...source, ref: "other" } },
     })).status).toBe(400);
   });
+});
+
+it("upserts three attendees atomically, resolves met and protects other books", async () => {
+  const attendees = [];
+  for (const name of ["Ada", "Grace", "Katherine"]) {
+    const result = await call("upsert", { contact: { name } }, { scopes: A });
+    attendees.push({ contactId: result.json.contact.id, role: name === "Ada" ? "host" : "guest" });
+  }
+  const event = {
+    kind: "conference", title: "Engines", at: "2026-01-01T12:00:00Z", where: "London",
+    source: { system: "calendar", kind: "event", ref: "one", at: "2026-01-01T12:00:00Z" },
+    attendees,
+  };
+  const save = (input: unknown, scopes = A) => call("upsertEvent", { event: input }, { scopes });
+  expect((await save(event, READ_A)).status).toBe(403);
+  expect((await call("upsertEvent", { event, caller: "untrusted" }, { scopes: A })).status).toBe(403);
+  expect((await call("listEvents", {}, { scopes: A })).json.events).toEqual([]);
+  const saved = (await save(event)).json.event;
+  expect(saved.attendees).toHaveLength(3);
+  expect((await save(event)).json.event.id).toBe(saved.id);
+  const id = attendees[0]!.contactId;
+  const get = async () => (await call("get", { id }, { scopes: READ_A })).json.contact;
+  expect(await get()).toMatchObject({ met: saved.id, metAt: saved });
+  expect((await call("listEvents", {}, { scopes: B })).json.events).toEqual([]);
+  const other = (await call("upsert", { contact: { name: "Other" } }, { scopes: B })).json.contact;
+  expect((await save({ ...event, attendees: [{ contactId: other.id, role: "guest" }] },
+    { ...A, read: [...A.read, ...B.read] })).status).toBe(404);
+  expect((await save({ ...event, attendees: [...attendees, attendees[0]] })).status).toBe(400);
+  expect((await call("listEvents", {}, { scopes: READ_A })).json.events).toEqual([saved]);
+  await save({ ...event, attendees: attendees.slice(1) });
+  expect((await get()).met).toBeUndefined();
+  const fields = { met: saved.id, angle: "math", nextStep: "send notes" };
+  await call("upsert", { contact: { id, name: "Ada", ...fields } }, { scopes: A });
+  expect(await get()).toMatchObject(fields);
+  expect((await get()).metAt.attendees).toHaveLength(3);
+  await call("upsert", { contact: { id, name: "Ada", met: null, angle: "", nextStep: "" } }, { scopes: A });
+  expect(await get()).toMatchObject({ angle: "", nextStep: "" });
+  expect((await get()).met).toBeUndefined();
+  expect((await call("upsert", { contact: { ...other, met: saved.id } }, { scopes: B })).status).toBe(404);
 });
 
 describe("signed record review (PANT-2858)", () => {

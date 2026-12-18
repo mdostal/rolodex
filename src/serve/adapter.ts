@@ -29,7 +29,7 @@ import type {
  *
  * Field mapping (contract ↔ rolodex card):
  *   title ↔ role, notes ↔ what, emails[0] ↔ email, phones[0] ↔ phone.
- * Rolodex-only fields (met, angle, verdict, nextStep, Google ids) are never
+ * Rolodex-only fields (verdict, Google ids) are never
  * touched by an upsert; a field the request leaves out keeps its value.
  */
 
@@ -60,6 +60,10 @@ function contactOut(c: LocalContact, scope: string): Contact {
     createdBy: c.createdBy,
     updatedBy: c.updatedBy,
     name: c.name,
+    met: c.met || undefined,
+    metAt: c.metAt,
+    angle: c.angle,
+    nextStep: c.nextStep,
     emails: c.emails ?? [],
     phones: c.phones ?? [],
     handles: c.handles ?? [],
@@ -121,7 +125,7 @@ type Req = Record<string, any> & { scopes: ScopeSet };
 
 // The host signs the caller alongside the body. Never trust a record's
 // writer fields or infer identity from the originating agent.
-function writer(req: Req, kind: "contact" | "interaction" | "link"): Writer {
+function writer(req: Req, kind: "contact" | "interaction" | "link" | "event"): Writer {
   const nested = req[kind].source;
   if (nested && req.source && JSON.stringify(nested) !== JSON.stringify(req.source)) {
     throw new BadRequest("conflicting sources");
@@ -269,6 +273,17 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
   }
 
   const ops: Record<ContactsOperation, (req: Req, raw: Record<string, unknown>) => unknown> = {
+    listEvents(req) {
+      return { events: store.listEvents(toLocalScopeSet(req.scopes)) };
+    },
+
+    upsertEvent(req) {
+      const s = toLocalScopeSet(req.scopes);
+      // A roster replacement can unlink contacts. Require the same grant as unlink.
+      if (needsReview(req, s)) throw new ScopeDenied("immediate write required");
+      return { event: store.upsertEvent(s, req.event, writer(req, "event")) };
+    },
+
     reviews(req) {
       if (req.state !== "proposed" && req.caller !== "operator") throw new ScopeDenied("operator required");
       return { items: queue(toLocalScopeSet(req.scopes), req.state).map(itemOut) };
@@ -360,6 +375,9 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
         org: input.org,
         role: input.title,
         what: input.notes,
+        met: input.met === null ? "" : input.met,
+        angle: input.angle,
+        nextStep: input.nextStep,
         // zod defaults `tags` to []; only a tags list the caller sent replaces the card's.
         tags: "tags" in rawContact ? input.tags : undefined,
       } as unknown as LocalContact;

@@ -155,7 +155,7 @@ export async function run(
           org: flags.org,
           role: flags.role,
           email: flags.email,
-          met: flags.met,
+          metNote: flags.met,
           what: flags.what,
           angle: flags.angle,
           verdict: parseVerdict(flags.verdict),
