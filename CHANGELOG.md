@@ -34,11 +34,13 @@
 - **UI overhaul: one brand, clearer primary flows.** The app, setup wizard and Pages site share one palette (paper, ledger green, brass) and type (Fraunces headings), with light and dark themes that follow the OS. Tokens live in `.pHive/brand/tokens.json`.
   - A persistent top bar holds Contacts, Follow-ups (with a due count), Settings, Sync now and Add contact on every screen.
   - Contacts: a large search bar (`/` focuses it from anywhere), whole-row links, a Last touch column, and a phone layout without sideways scrolling.
-  - A contact page opens with the log-a-touchpoint form ready (Cmd/Ctrl+Enter saves). Verdict and next step are editable in place. The history is a timeline.
-  - Follow-ups is its own view (`/follow-ups`). Push to Google moved into Settings, and Delete moved to the edit form.
+  - A contact page opens with the log-a-touchpoint form ready (Cmd/Ctrl+Enter saves), first on phones too. Verdict and next step are editable in place, and "What the verdicts mean" explains all five. The history is a timeline.
+  - Add and Edit contact keep the essentials up front: name, organization, role, verdict and next step. Email, phone and tags fold into Contact info, and how you met, what they do and the angle fold into Context. When editing, each folded section previews what it holds. On phones, Save and Cancel stay pinned to the bottom.
+  - Follow-ups is its own view (`/follow-ups`). Push to Google moved into Settings, and Delete moved to the edit form, below it and apart from Save.
+  - Settings has a Help card with links to the docs site and the issue tracker. The desktop app opens https links like these in the system browser and never opens a second app window.
   - Screens have real paths (`/settings`, `/contact/:id`, …), so links, reloads and bookmarks land on the right screen. Older `#/…` links are rewritten to the matching path. The server serves the shell for exactly those paths; anything else is still a 404.
   - New `GET /api/contacts/last-touch` for the list's Last touch column. The shell server accepts an injected `googleSync` so tests and sandboxes can stub Google.
-- **Pages site rebuilt** (`docs/`): an interactive preview with made-up people, a how-it-works diagram, and a quickstart for the app, desktop, MCP, CLI and service mode. Fonts are self-hosted. Stale copy is fixed: sync is two-way, there are six MCP tools, and the CLI and service mode are listed.
+- **Pages site rebuilt** (`docs/`): an interactive preview with made-up people, a how-it-works diagram, a quickstart for the app, desktop, MCP, CLI and service mode, and a download link to the latest desktop release. Fonts are self-hosted. Stale copy is fixed: sync is two-way, there are six MCP tools, and the CLI and service mode are listed.
 
 ### Removed
 

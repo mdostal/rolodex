@@ -197,7 +197,7 @@
     .contacts-card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
     table.contacts { width: 100%; border-collapse: collapse; }
     table.contacts th {
-      text-align: left; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft);
+      text-align: left; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft);
       font-weight: 600; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: var(--card);
     }
     table.contacts td { padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
@@ -210,7 +210,7 @@
     .person-cell > div { min-width: 0; }
     .row-link { color: var(--ink); font-weight: 600; text-decoration: none; }
     .row-link:hover { text-decoration: underline; }
-    .row-sub { color: var(--ink-soft); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-sub { color: var(--ink-soft); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     td.c-next { color: var(--ink); max-width: 340px; }
     td.c-next .clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     td.c-touch { color: var(--ink-soft); white-space: nowrap; font-size: 0.92rem; }
@@ -231,9 +231,9 @@
       table.contacts tbody tr { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
       table.contacts td { padding: 0; border: none; }
       table.contacts td.c-person { grid-column: 1 / -1; }
-      table.contacts td.c-verdict { grid-column: 1; margin: 8px 0 0 48px; }
-      table.contacts td.c-touch { grid-column: 2; margin-top: 8px; text-align: right; }
-      table.contacts td.c-next { grid-column: 1 / -1; margin: 4px 0 0 48px; max-width: none; }
+      table.contacts td.c-verdict { grid-column: 1; grid-row: 2; margin: 8px 0 0 48px; }
+      table.contacts td.c-touch { grid-column: 2; grid-row: 2; align-self: end; margin-top: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+      table.contacts td.c-next { grid-column: 1 / -1; grid-row: 3; margin: 4px 0 0 48px; max-width: none; }
       table.contacts td.c-next:empty { display: none; }
     }
 
@@ -264,11 +264,11 @@
     }
     .area-log { grid-area: log; } .area-rel { grid-area: rel; } .area-history { grid-area: history; } .area-details { grid-area: details; }
     @media (max-width: 860px) {
-      .detail-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rel" "log" "history" "details"; }
+      .detail-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "log" "rel" "history" "details"; }
     }
     .card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); }
     .card h2, .section-title {
-      font-family: var(--font-body); font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase;
+      font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase;
       color: var(--ink-soft); font-weight: 700; margin: 0 0 12px;
     }
     .card-lede { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 12px; }
@@ -290,6 +290,12 @@
     .verdict-picker [role="radio"][aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
     .vi { width: 0.78em; height: 0.78em; flex: none; display: block; }
     .verdict-hint { color: var(--ink-soft); font-size: 0.88rem; }
+    .verdict-help { margin: 6px 0 0; font-size: 0.9rem; }
+    .verdict-help summary { cursor: pointer; color: var(--brass-text); font-weight: 600; width: fit-content; min-height: 32px; display: flex; align-items: center; }
+    .verdict-help dl { margin: 6px 0 4px; display: grid; gap: 6px; }
+    .verdict-help dl > div { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; }
+    .verdict-help dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .verdict-help dd { margin: 0; color: var(--ink-soft); }
     .next-step-field { margin-top: 10px; }
     .next-step-field label { display: block; margin-bottom: 6px; }
     #verdict-status, #next-step-status { min-height: 1.3em; }
@@ -308,7 +314,7 @@
     .log-row .form-field { margin: 0; }
     .log-row input[type="date"] { width: auto; min-width: 160px; }
     .history { padding: 4px 4px 0; }
-    .history h2 { font-family: var(--font-body); font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; margin: 0 0 8px; }
+    .history h2 { font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; margin: 0 0 8px; }
     .interaction-history { list-style: none; margin: 0; padding: 0; position: relative; }
     .interaction-history::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 2px; background: var(--rule); }
     .interaction-row { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 10px 0; }
@@ -344,10 +350,10 @@
     .form-more summary::-webkit-details-marker { display: none; }
     .form-more summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); align-self: center; margin-right: 4px; }
     .form-more[open] summary::before { transform: rotate(45deg); }
-    .form-more-title { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
+    .form-more-title { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
     .form-more-sub { color: var(--ink-soft); font-size: 0.9rem; }
     .form-more-body { padding: 0 20px 6px; }
-    .contact-form legend { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 0 6px; margin-left: -6px; }
+    .contact-form legend { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 0 6px; margin-left: -6px; }
     .form-label { font-size: 0.88rem; font-weight: 600; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
@@ -356,7 +362,7 @@
     .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--card-2); border-radius: var(--r-pill); padding: 2px 4px 2px 10px; font-size: 0.85rem; }
     .chip button { min-height: 26px; min-width: 26px; padding: 0; background: none; border: none; color: var(--ink-soft); font-size: 0.8rem; }
     .form-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 8px 0 0; flex-wrap: wrap; }
-    .form-footer .spacer { flex: 1 1 auto; }
+    .form-danger { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
 
     /* Settings */
     .settings-page { max-width: 720px; }
@@ -418,6 +424,11 @@
       .label-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       #sync-now, #add-top { min-width: 44px; min-height: 44px; padding: 8px 12px; }
       main { padding: 20px 16px 96px; }
+      .verdict-picker [role="radio"], .channel-picker label { min-height: 44px; }
+      .log-row { grid-template-columns: 1fr; }
+      .log-row input[type="date"] { width: 100%; }
+      #log-save { width: 100%; }
+      .form-footer { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 12px 16px; background: var(--paper); border-top: 1px solid var(--rule); }
       .person-head { align-items: flex-start; flex-wrap: wrap; }
       .person-id h1 { font-size: 1.5rem; }
     }
@@ -524,6 +535,10 @@
       { value: "none", icon: vIcon('<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 1.8"/>'), label: "No verdict", hint: "Not judged yet." },
     ];
     const verdictMeta = (v) => VERDICTS.find((x) => x.value === v) || VERDICTS[4];
+    const verdictHelpHtml = () =>
+      '<details class="verdict-help"><summary>What the verdicts mean</summary><dl>' +
+      VERDICTS.map((v) => "<div><dt>" + v.icon + " " + v.label + "</dt><dd>" + v.hint + "</dd></div>").join("") +
+      "</dl></details>";
 
     const CHANNELS = [
       { value: "call", icon: "☎", label: "Call" },
@@ -786,7 +801,7 @@
         "</div></div>" +
         '<div class="searchbar" role="search">' + SEARCH_ICON +
         '<label for="search-input" class="sr-only">' + (followUps ? "Search follow-ups" : "Search contacts") + "</label>" +
-        '<input id="search-input" type="search" placeholder="Search people, orgs, notes, tags" autocomplete="off" aria-keyshortcuts="/" />' +
+        '<input id="search-input" type="search" placeholder="' + (window.matchMedia && matchMedia("(max-width: 720px)").matches ? "Search people and notes" : "Search people, orgs, notes, tags") + '" autocomplete="off" aria-keyshortcuts="/" />' +
         '<kbd class="kbd-hint" aria-hidden="true">/</kbd>' +
         '<button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>&times;</button>' +
         "</div>" +
@@ -1295,6 +1310,13 @@
         "<section>" + databaseSectionHtml() + "</section>" +
         '<section id="autostart-section-body"></section>' +
         '<section id="secrets-backend-section-body"></section>' +
+        '<section class="card" aria-labelledby="help-heading">' +
+        '<h2 class="section-title" id="help-heading">Help</h2>' +
+        '<p class="card-lede">How Rolodex works, its MCP tools and the CLI are on the ' +
+        '<a href="https://mdostal.github.io/rolodex/" target="_blank" rel="noopener">Rolodex site</a>. ' +
+        'Found a bug? <a href="https://github.com/mdostal/rolodex/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>. ' +
+        'Press <kbd>?</kbd> anywhere for keyboard shortcuts.</p>' +
+        "</section>" +
         "</div>",
       );
 
@@ -1411,19 +1433,20 @@
         '<a class="button secondary" id="edit-top" href="' + contactHref(id) + '/edit">Edit</a>' +
         "</header>" +
         '<div class="detail-grid">' +
+        '<section class="card area-log" aria-labelledby="log-heading">' +
+        '<h2 id="log-heading">Log a touchpoint</h2>' +
+        logInteractionFormHtml() +
+        "</section>" +
         '<section class="card area-rel" aria-labelledby="verdict-heading">' +
         '<h2 id="verdict-heading">Verdict</h2>' +
         '<div class="verdict-picker" role="radiogroup" aria-labelledby="verdict-heading" id="verdict-picker"></div>' +
         '<div class="status-line verdict-hint" id="verdict-status" aria-live="polite"></div>' +
+        verdictHelpHtml() +
         '<div class="next-step-field">' +
         '<label for="next-step-input">Next step</label>' +
         '<input id="next-step-input" type="text" placeholder="e.g. Send the proposal by Friday" value="' + escapeHtml(contact.nextStep || "") + '" />' +
         '<div class="status-line" id="next-step-status" aria-live="polite"></div>' +
         "</div>" +
-        "</section>" +
-        '<section class="card area-log" aria-labelledby="log-heading">' +
-        '<h2 id="log-heading">Log a touchpoint</h2>' +
-        logInteractionFormHtml() +
         "</section>" +
         '<section class="history area-history" aria-labelledby="interactions-heading">' +
         '<h2 id="interactions-heading"></h2>' +
@@ -1688,6 +1711,10 @@
 
       const v = existing || {};
       const tags = v.tags || [];
+      const clip = (t) => (t.length > 60 ? t.slice(0, 59) + "\u2026" : t);
+      const contactInfoPreview = [v.email, v.phone, tags.length ? tags.length + (tags.length === 1 ? " tag" : " tags") : ""]
+        .filter(Boolean).join(" \u00b7 ");
+      const contextPreview = clip(v.met ? "Met: " + v.met : v.what || v.angle || "");
       const text = (fid, label, value, type, extra) =>
         '<div class="form-field"><label for="' + fid + '">' + label + "</label>" +
         '<input id="' + fid + '" type="' + (type || "text") + '" value="' + escapeHtml(value || "") + '"' + (extra || "") + " /></div>";
@@ -1707,36 +1734,43 @@
         '<span class="field-error" id="name-error" hidden>Name is required.</span>' +
         "</div>" +
         '<div class="form-grid">' + text("f-org", "Organization", v.org) + text("f-role", "Role", v.role) + "</div>" +
-        '<div class="form-grid">' + text("f-email", "Email", v.email, "email") + text("f-phone", "Phone", v.phone, "tel") + "</div>" +
         "</fieldset>" +
         "<fieldset><legend>Relationship</legend>" +
         '<div class="form-field">' +
         '<span id="verdict-legend" class="form-label">Verdict</span>' +
         '<div class="verdict-picker" role="radiogroup" aria-labelledby="verdict-legend" id="form-verdict"></div>' +
+        verdictHelpHtml() +
         "</div>" +
         text("f-next-step", "Next step", v.nextStep, "text", ' placeholder="What should happen next?"') +
+        "</fieldset>" +
+        // Optional groups stay folded; when editing, each summary previews what is inside.
+        '<details class="form-more" id="contact-more">' +
+        '<summary><span class="form-more-title">Contact info</span> <span class="form-more-sub">' +
+        escapeHtml(contactInfoPreview || "Email, phone and tags (optional)") + "</span></summary>" +
+        '<div class="form-more-body">' +
+        '<div class="form-grid">' + text("f-email", "Email", v.email, "email") + text("f-phone", "Phone", v.phone, "tel") + "</div>" +
         '<div class="form-field">' +
         '<label for="f-tag-input">Tags</label>' +
         '<div class="chip-input-wrap" id="chip-wrap">' +
         '<input id="f-tag-input" type="text" placeholder="Type a tag, then Enter" />' +
         "</div>" +
         "</div>" +
-        "</fieldset>" +
-        // Context is optional: folded away for a new contact, open when editing one that has it.
-        '<details class="form-more" id="context-more"' + (v.met || v.what || v.angle ? " open" : "") + ">" +
-        '<summary><span class="form-more-title">Context</span> <span class="form-more-sub">How you met, what they do, the angle (optional)</span></summary>' +
+        "</div></details>" +
+        '<details class="form-more" id="context-more">' +
+        '<summary><span class="form-more-title">Context</span> <span class="form-more-sub">' +
+        escapeHtml(contextPreview || "How you met, what they do, the angle (optional)") + "</span></summary>" +
         '<div class="form-more-body">' +
         text("f-met", "How you met", v.met, "text", ' placeholder="e.g. Intro from a mutual friend"') +
         area("f-what", "What they do", v.what, "Their work, in a sentence or two") +
         area("f-angle", "Angle", v.angle, "Why this relationship matters to you") +
         "</div></details>" +
         '<div class="form-footer">' +
-        (mode === "edit" ? '<button type="button" class="danger" id="delete-contact">Delete contact</button>' : "") +
-        '<span class="spacer"></span>' +
         '<button type="button" class="secondary" id="cancel-bottom">Cancel</button>' +
         '<button type="submit" id="save-contact">' + (mode === "edit" ? "Save changes" : "Add contact") + "</button>" +
         "</div>" +
-        "</form>",
+        "</form>" +
+        // Delete sits apart from Save, below the form.
+        (mode === "edit" ? '<div class="form-danger"><button type="button" class="danger" id="delete-contact">Delete contact</button></div>' : ""),
       );
 
       let dirty = false;

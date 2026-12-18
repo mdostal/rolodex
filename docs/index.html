@@ -107,6 +107,7 @@
   .btn-primary { background: var(--primary); color: var(--on-primary); }
   .btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--ink)); }
   .btn-secondary { background: var(--card); color: var(--ink); border-color: var(--field-edge); }
+  .hero-download { margin: 14px 0 0; color: var(--ink-soft); font-size: .95rem; }
   .btn-secondary:hover { background: var(--card-2); }
   .btn svg { width: 18px; height: 18px; }
   .site-links .btn { min-height: 40px; padding: 8px 14px; color: var(--on-primary); margin-left: 6px; }
@@ -306,6 +307,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
           View on GitHub</a>
       </div>
+      <p class="hero-download">Prefer an app? <a href="https://github.com/mdostal/rolodex/releases/latest">Download the desktop app</a> for macOS (Apple silicon), Windows or Linux.</p>
       <ul class="hero-facts" aria-label="At a glance">
         <li>One SQLite file on your disk</li>
         <li>Listens on 127.0.0.1 only</li>
@@ -461,7 +463,9 @@
       </div>
 
       <div class="panel" role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop" tabindex="0" hidden>
-        <p>Rolodex also packages as an Electron app for macOS, Windows and Linux. Tagged releases publish to <a href="https://github.com/mdostal/rolodex/releases">GitHub Releases</a>; until a packaged build is there, run or build it from source.</p>
+        <p>Rolodex also comes as a desktop app. Each tagged release has installers: a .dmg for macOS (Apple silicon), a Setup .exe for Windows, and an .AppImage or .deb for Linux.</p>
+        <p><a class="btn btn-primary" href="https://github.com/mdostal/rolodex/releases/latest">Download the desktop app</a></p>
+        <p>Or run and build it from source:</p>
         <pre class="code"><button class="copy-btn" type="button" data-copy="npm install&#10;npm run electron">Copy</button><span class="p">$ </span>npm install
 <span class="p">$ </span>npm run electron           <span class="c"># run the desktop app from source</span>
 <span class="p">$ </span>npm run electron:package   <span class="c"># build a .dmg / .exe / .AppImage locally</span></pre>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createAutostartController, createOpenBrowserHandler } from "./server-options.js";
+import { createAutostartController, createOpenBrowserHandler, createWindowOpenHandler } from "./server-options.js";
 
 describe("createAutostartController", () => {
   it("reports isSupported: true, unlike the default in RolodexServerOptions", () => {
@@ -42,5 +42,23 @@ describe("createOpenBrowserHandler", () => {
     // Let the rejected promise settle so it doesn't surface as an unhandled
     // rejection in a later test.
     await openExternal.mock.results[0]!.value.catch(() => {});
+  });
+});
+
+describe("createWindowOpenHandler", () => {
+  it("sends https links to the system browser and never opens an app window", () => {
+    const openExternal = vi.fn(() => Promise.resolve());
+    const handler = createWindowOpenHandler(openExternal);
+    expect(handler({ url: "https://mdostal.github.io/rolodex/" })).toEqual({ action: "deny" });
+    expect(openExternal).toHaveBeenCalledWith("https://mdostal.github.io/rolodex/");
+  });
+
+  it("ignores anything that is not https", () => {
+    const openExternal = vi.fn(() => Promise.resolve());
+    const handler = createWindowOpenHandler(openExternal);
+    for (const url of ["http://example.com/", "file:///etc/passwd", "javascript:alert(1)"]) {
+      expect(handler({ url })).toEqual({ action: "deny" });
+    }
+    expect(openExternal).not.toHaveBeenCalled();
   });
 });
