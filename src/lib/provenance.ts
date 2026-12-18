@@ -16,6 +16,7 @@ export const SourceSchema = z.object({
 export type Source = z.infer<typeof SourceSchema>;
 export interface Writer {
   caller: string;
+  editedBy?: string;
   source: Source;
 }
 
@@ -69,8 +70,7 @@ export function withSource<T extends { id: string }>(
 ): T {
   const actor = writer ?? { caller: "user:local", source: generatedSource(table) };
   const key = [scope.kind, scope.id, actor.source.system, actor.source.ref];
-  db.exec("BEGIN IMMEDIATE");
-  try {
+  return atomic(db, () => {
     const previous = db.prepare(`SELECT recordId FROM ${table}_refs
       WHERE scopeKind = ? AND scopeId = ? AND system = ? AND ref = ?`).get(...key);
     const result = write(actor, previous?.recordId as string | undefined);
@@ -79,11 +79,25 @@ export function withSource<T extends { id: string }>(
       db.prepare(`INSERT INTO ${table}_refs (scopeKind, scopeId, system, ref, recordId)
         VALUES (?, ?, ?, ?, ?)`).run(...key, result.id);
     }
+    return result;
+  });
+}
+
+// Reviewed writes register references and publish records in one transaction.
+const active = new WeakSet<DatabaseSync>();
+export function atomic<T>(db: DatabaseSync, work: () => T): T {
+  if (active.has(db)) return work();
+  db.exec("BEGIN IMMEDIATE");
+  active.add(db);
+  try {
+    const result = work();
     db.exec("COMMIT");
     return result;
   } catch (error) {
     db.exec("ROLLBACK");
     throw error;
+  } finally {
+    active.delete(db);
   }
 }
 

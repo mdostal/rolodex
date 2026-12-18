@@ -507,6 +507,7 @@ Other answers:
 - Rolodex's `contacts-slot/1.2` adds `upsertEvent` and `listEvents`. Send
   `event` with a title, kind, ISO timestamp `at`, location `where`, optional
   URL and source, and the complete list of `{contactId, role}` attendees.
+  Replacing a roster requires immediate write permission, like unlink.
   All attendees must belong to the write scope. Reuse the ID or source
   reference for edits. Listing returns names alongside IDs and roles.
 - A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
@@ -517,10 +518,9 @@ Other answers:
     `Store.candidates()`.
   - Score is `1 − Π(1 − w)`, with weights email 0.9, handle 0.9, phone 0.8,
     name+org 0.6.
-  - A pair joined by a visible `same_as` link is `confirmed`; every other
-    pair is `pending`.
-  - `rejected` is never produced, because rolodex has nowhere to store a
-    rejection yet.
+  - A visible `same_as` link confirms a pair. A stored rejection of a
+    proposed `same_as` link marks an otherwise unconfirmed pair `rejected`.
+    Other matches are `pending`. See [signed review](review.md).
 - `followups` lists interactions whose `followUpAt` is due. A later
   interaction on the same card closes one.
 - `summary.lastSync` is the later of a scope's Google `lastPullAt` and

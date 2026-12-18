@@ -51,7 +51,7 @@ beforeEach(async () => {
   tmp = mkdtempSync(path.join(tmpdir(), "rolodex-serve-"));
   store = new Store(path.join(tmp, "serve.db"));
   now = Date.now();
-  server = createServeServer({ store, token: TOKEN, version: "9.9.9", now: () => now, log: () => {} });
+  server = createServeServer({ store, grants: { "trusted-one": ["client:a"], "trusted-a": ["client:a", "client:b"] }, token: TOKEN, version: "9.9.9", now: () => now, log: () => {} });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -476,7 +476,7 @@ describe("signed write provenance (PANT-2856)", () => {
     system: "cardea", install: "a", agent: "meeting", kind: "guest", ref: "session/42",
     at: "2026-12-16T15:00:00Z", link: "https://example.org/42",
   };
-  const caller = "cardea-a";
+  const caller = "trusted-a";
   const audit = { createdBy: caller, updatedBy: caller, source };
   const request = { caller, source, contact: { name: "Ada", createdBy: "fake", updatedBy: "fake" } };
   const write = (op: string, body: unknown, scopes = A) => call(op, body, { scopes });
@@ -558,6 +558,8 @@ it("upserts three attendees atomically, resolves met and protects other books", 
   };
   const save = (input: unknown, scopes = A) => call("upsertEvent", { event: input }, { scopes });
   expect((await save(event, READ_A)).status).toBe(403);
+  expect((await call("upsertEvent", { event, caller: "untrusted" }, { scopes: A })).status).toBe(403);
+  expect((await call("listEvents", {}, { scopes: A })).json.events).toEqual([]);
   const saved = (await save(event)).json.event;
   expect(saved.attendees).toHaveLength(3);
   expect((await save(event)).json.event.id).toBe(saved.id);
@@ -580,4 +582,114 @@ it("upserts three attendees atomically, resolves met and protects other books", 
   expect(await get()).toMatchObject({ angle: "", nextStep: "" });
   expect((await get()).met).toBeUndefined();
   expect((await call("upsert", { contact: { ...other, met: saved.id } }, { scopes: B })).status).toBe(404);
+});
+
+describe("signed record review (PANT-2858)", () => {
+  const source = { system: "cardea", kind: "guest", ref: "meeting/1", at: "2026-12-16T00:00:00Z" };
+  const proposal = { caller: "cardea-a", source, contact: { name: "Guest", emails: ["a@example.org"] } };
+  const write = (op: string, body: unknown, scopes = A) => call(op, body, { scopes });
+  const review = (id: string, action: string, extra = {}) => write("review", { caller: "operator", id, action, ...extra });
+  const search = async (includeProposed?: boolean) =>
+    (await call("search", { caller: "gigradar", query: "", includeProposed })).json.contacts;
+
+  it("applies immediate-write grants only to the configured caller and scope", async () => {
+    const trusted = { ...proposal, caller: "trusted-one" };
+    expect((await write("upsert", trusted)).json.contact.reviewState).toBe("accepted");
+    expect((await write("upsert", trusted, B)).json.contact.reviewState).toBe("proposed");
+  });
+
+  it("queues Cardea once, isolates scopes and publishes the operator edit only on acceptance", async () => {
+    const first = await write("upsert", { ...proposal, autoAccept: true });
+    const id = first.json.contact.id;
+    expect(first.json.contact).toMatchObject({ reviewState: "proposed", createdBy: "cardea-a" });
+    expect((await write("upsert", proposal)).json).toMatchObject({ created: false, contact: { id } });
+    expect((await call("reviews", {})).json.items).toMatchObject([{ id, state: "proposed" }]);
+    expect((await write("reviews", {}, B)).json.items).toEqual([]);
+    expect((await call("get", { id })).json.contact).toBeNull();
+    expect((await call("get", { id, includeProposed: true })).json.contact.id).toBe(id);
+    expect(await search(true)).toMatchObject([{ id }]);
+    expect((await review(id, "accept", { caller: "cardea-a" })).status).toBe(403);
+    expect((await write("review", { id, action: "accept", caller: "operator" }, B)).status).toBe(404);
+    expect((await review(id, "edit", { contact: { name: "Ada" } })).status).toBe(200);
+    expect(await search()).toEqual([]);
+    expect((await review(id, "accept")).json.item.history).toMatchObject([
+      { action: "edit", by: "operator" }, { action: "accept", by: "operator" },
+    ]);
+    expect(await search()).toMatchObject([{ id, name: "Ada", createdBy: "cardea-a", updatedBy: "operator", reviewState: "accepted" }]);
+    expect((await review(id, "reject")).status).toBe(409);
+    expect((await call("reviews", {})).json.items).toEqual([]);
+  });
+
+  it("rolls back invisible merge targets and links matching cards without overwriting", async () => {
+    const target = await seed(A, "Original", { emails: proposal.contact.emails });
+    const hidden = await seed(B, "Hidden");
+    const id = (await write("upsert", proposal)).json.contact.id;
+    expect((await review(id, "merge", { target: hidden })).status).toBe(404);
+    expect(await search()).toMatchObject([{ name: "Original" }]);
+    expect((await review(id, "merge", { target })).json.item).toMatchObject({
+      state: "merged", history: [{ action: "merge", target }],
+    });
+    expect((await call("get", { id })).json.links).toMatchObject([{ predicate: "same_as", to: target }]);
+    expect((await call("get", { id: target })).json.contact.name).toBe("Original");
+  });
+
+  it("retains rejections across reopen and source replay, even for opted-in readers", async () => {
+    const id = (await write("upsert", proposal)).json.contact.id;
+    expect((await review(id, "reject")).json.item.state).toBe("rejected");
+    const reopened = new Store(path.join(tmp, "serve.db"));
+    expect(reopened.reviews.list({ read: ["client:a"] }, "rejected")).toMatchObject([
+      { record: { id }, history: [{ action: "reject", by: "operator" }] },
+    ]);
+    expect((await write("upsert", proposal)).json.created).toBe(false);
+    expect(await search(true)).toEqual([]);
+    expect((await call("reviews", { state: "rejected", caller: "gigradar" })).status).toBe(403);
+  });
+
+  it("withholds logs and same_as assertions and counts rejected candidates", async () => {
+    const from = await seed(A, "Ada");
+    const to = await seed(A, "Other");
+    const interaction = { contactId: from, summary: "hello", at: source.at, channel: "call", followUpAt: source.at };
+    const log = await write("log", { caller: proposal.caller, source, interaction });
+    const edge = await write("link", { caller: proposal.caller, source, link: { from, to, predicate: "same_as" } });
+    expect((await call("get", { id: from })).json).toMatchObject({ interactions: [], links: [] });
+    expect((await call("followups", {})).json.followups).toEqual([]);
+    expect((await review(log.json.interaction.id, "accept")).status).toBe(200);
+    expect((await call("followups", {})).json.followups).toHaveLength(1);
+    expect((await review(edge.json.link.id, "reject")).status).toBe(200);
+    expect((await call("candidates", { verdict: "rejected" })).json.candidates).toMatchObject([{ verdict: "rejected" }]);
+    expect((await call("summary", {})).json.verdicts.rejected).toBe(1);
+  });
+
+  it("preserves private fields and creation time when approving a scoped update", async () => {
+    const id = await seed(A, "Before");
+    const scope = { read: ["client:a"], write: "client:a" } as const;
+    store.setVerdict(scope, id, "strong");
+    const before = store.get(scope, id)!;
+    const draft = await write("upsert", { ...proposal, contact: { id, name: "After" } });
+    expect(store.get(scope, id)).toEqual(before);
+    expect((await review(draft.json.contact.id, "accept")).json.item.publishedId).toBe(id);
+    expect(store.get(scope, id)).toMatchObject({ name: "After", verdict: "strong", createdAt: before.createdAt });
+  });
+
+  it("restricts merge history to readers of both cards", async () => {
+    const target = await seed(B, "Other");
+    const id = (await write("upsert", proposal)).json.contact.id;
+    const scopes = { ...READ_AB, write: A.write };
+    expect((await write("review", { caller: "operator", id, action: "merge", target }, scopes)).status).toBe(200);
+    const history = { caller: "operator", state: "merged" };
+    expect((await call("reviews", history)).json.items).toEqual([]);
+    expect((await call("reviews", history, { scopes: READ_AB })).json.items).toMatchObject([{ id }]);
+  });
+
+  it("edits multiple proposed identities and keeps secondary handles on a handle-only update", async () => {
+    const handles = [{ kind: "github", value: "ada" }, { kind: "x", value: "ada" }];
+    const emails = ["a@example.org", "b@example.org"];
+    const id = (await write("upsert", { ...proposal, contact: { name: "Ada", handles } })).json.contact.id;
+    expect((await review(id, "edit", { contact: { emails } })).status).toBe(200);
+    expect((await call("search", { includeProposed: true, query: emails[1] })).json.contacts).toMatchObject([{ id, emails }]);
+    expect((await review(id, "accept")).status).toBe(200);
+    const update = await write("upsert", { caller: proposal.caller, contact: { handles: [handles[0]], notes: "hello" } });
+    expect((await review(update.json.contact.id, "accept")).json.item.publishedId).toBe(id);
+    expect(await search()).toMatchObject([{ id, handles, emails, notes: "hello" }]);
+  });
 });
