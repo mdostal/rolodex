@@ -1,3 +1,4 @@
+import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import type {
@@ -194,6 +195,7 @@ export class Store {
         phones = COALESCE(phones, CASE WHEN phone IS NULL OR phone = '' THEN '[]' ELSE json_array(phone) END)
       WHERE emails IS NULL OR phones IS NULL
     `);
+    migrateEvents(this.db);
     migrateProvenance(this.db);
 
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
@@ -398,6 +400,15 @@ export class Store {
     const id = existing?.id || c.id || randomUUID();
     const now = new Date().toISOString();
     const createdAt = existing?.createdAt || c.createdAt || now;
+    const met = c.metNote?.trim()
+      ? addMeetingNote(this.db, w, id, c.metNote)
+      : c.met ?? prev?.met;
+    if (met) {
+      if (!this.db.prepare(`SELECT 1 FROM events WHERE id=? AND ${own.sql}`).get(met, ...own.params)) {
+        throw new NotFound("event not found");
+      }
+      this.db.prepare("INSERT OR IGNORE INTO event_attendees VALUES (?,?,'attendee')").run(met, id);
+    }
     const tags = c.tags ? JSON.stringify(c.tags) : null;
 
     // INSERT .. ON CONFLICT(id) covers both the dedup-matched row above and a
@@ -428,7 +439,7 @@ export class Store {
         JSON.stringify(emails),
         JSON.stringify(phones),
         JSON.stringify(handles),
-        c.met ?? null,
+        met || null,
         c.what ?? null,
         c.angle ?? null,
         c.verdict ?? "none",
@@ -475,7 +486,18 @@ export class Store {
     const r = resolveScopeSet(scope);
     const where = scopeClause(r.readable);
     const row = this.db.prepare(`SELECT * FROM contacts WHERE id = ? AND ${where.sql}`).get(id, ...where.params);
-    return row ? rowToContact(row) : undefined;
+    if (!row) return undefined;
+    const contact = rowToContact(row);
+    if (contact.met) contact.metAt = readEvents(this.db, r.readable, contact.met)[0];
+    return contact;
+  }
+
+  listEvents(scope: ScopeSet) {
+    return readEvents(this.db, resolveScopeSet(scope).readable);
+  }
+
+  upsertEvent(scope: ScopeSet, event: EventInput, writer?: Writer) {
+    return saveEvent(this.db, this.requireWrite(resolveScopeSet(scope)), event, writer);
   }
 
   /** Deletes a card, its interaction history and every link touching it,
@@ -1077,6 +1099,12 @@ export class ScopedStore {
     return new ScopedStore(this.store, { read: [this.scope.write], write: this.scope.write });
   }
 
+  listEvents() {
+    return this.store.listEvents(this.scope);
+  }
+  upsertEvent(event: EventInput) {
+    return this.store.upsertEvent(this.scope, event);
+  }
   list(): Contact[] {
     return this.store.list(this.scope);
   }
