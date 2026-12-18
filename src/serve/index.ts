@@ -32,7 +32,7 @@ export interface StartedServe {
   server: ServeServer;
   store: Store;
   secrets: SecretsAdapter;
-  config: Omit<ServeConfig, "token">;
+  config: Omit<ServeConfig, "token" | "callers">;
   close(): Promise<void>;
 }
 
@@ -40,12 +40,12 @@ export async function startServe(
   env: NodeJS.ProcessEnv = process.env,
   log: (line: string) => void = (line) => process.stderr.write(line + "\n"),
 ): Promise<StartedServe> {
-  const { token, ...config } = loadServeConfig(env);
+  const { token, callers, ...config } = loadServeConfig(env);
   const store = new Store(config.dbPath);
   const secrets = createFileSecretsAdapter({ dir: config.secretsDir });
   const version = packageVersion();
   const grants = z.record(z.array(z.string())).parse(JSON.parse(env.ROLODEX_AUTO_ACCEPT ?? "{}"));
-  const server = createServeServer({ store, token, version, log, grants });
+  const server = createServeServer({ store, token, callers, version, log, grants });
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(config.port, config.host, () => {

@@ -5,8 +5,9 @@ import { z } from "zod";
 import { NotFound, ScopeDenied } from "../lib/scope.js";
 import { MissingContactName, type Store } from "../lib/store.js";
 import { BadRequest, createContactsAdapter } from "./adapter.js";
-import { verifyRequest } from "./auth.js";
-import { CONTACTS_OPERATIONS, CONTRACT_SCHEMA, ScopeSetSchema, type ContactsOperation, type ScopeSet } from "./contract.js";
+import type { ServiceCaller } from "./config.js";
+import { safeEqual, verifyRequest } from "./auth.js";
+import { formatScope, CONTACTS_OPERATIONS, CONTRACT_SCHEMA, ScopeSetSchema, type ContactsOperation, type ScopeSet } from "./contract.js";
 
 /**
  * `rolodex serve` (cm-04): the contacts contract over signed HTTP.
@@ -33,11 +34,21 @@ export const MAX_BODY_BYTES = 1024 * 1024;
 
 const WRITE_OPS: ReadonlySet<ContactsOperation> = new Set(["review", "upsert", "log", "link", "unlink", "delete"]);
 
+const READS = new Set(["search", "get", "connections", "candidates", "followups", "summary"]);
+const SUBMISSIONS = new Set(["upsert", "log", "link"]);
+
+function allowed(caller: ServiceCaller, op: ContactsOperation, scopes: ScopeSet): boolean {
+  if (!scopes.read.every(scope => caller.read.includes(formatScope(scope)))) return false;
+  if (scopes.write && formatScope(scopes.write) !== caller.write) return false;
+  return caller.write ? SUBMISSIONS.has(op) && !!scopes.write : READS.has(op);
+}
+
 export interface ServeServerOptions {
   store: Store;
   grants?: Record<string, string[]>;
   /** The service token. Held in memory only; never logged or echoed. */
   token: string;
+  callers?: ServiceCaller[];
   version: string;
   now?: () => number;
   log?: (line: string) => void;
@@ -118,13 +129,19 @@ export function createServeServer(opts: ServeServerOptions): ServeServer {
     if (op && req.method !== "POST") return reply(res, 405, { error: "method not allowed" });
 
     const body = await readBody(req);
+    const authorization = header(req, "authorization");
+    // Check every key. Unknown credentials still go through bearer verification.
+    let caller: ServiceCaller | undefined;
+    for (const candidate of opts.callers ?? []) {
+      if (safeEqual(authorization ?? "", `Bearer ${candidate.token}`)) caller = candidate;
+    }
     const auth = verifyRequest(
-      opts.token,
+      caller?.token ?? opts.token,
       {
         method: req.method ?? "",
         path,
         body,
-        authorization: header(req, "authorization"),
+        authorization,
         scopes: header(req, "x-rolodex-scopes"),
         ts: header(req, "x-rolodex-ts"),
         sig: header(req, "x-rolodex-sig"),
@@ -137,6 +154,8 @@ export function createServeServer(opts: ServeServerOptions): ServeServer {
     }
     if (!op) return reply(res, 404, { error: "not found" });
 
+    if (caller && !allowed(caller, op, auth.scopes)) return reply(res, 403, { error: "outside caller grant" });
+
     let raw: unknown;
     try {
       raw = body.length ? JSON.parse(body.toString("utf8")) : {};
@@ -145,6 +164,11 @@ export function createServeServer(opts: ServeServerOptions): ServeServer {
     }
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return reply(res, 400, { error: "body must be a JSON object" });
     const rawObj = raw as Record<string, unknown>;
+
+    if (caller) {
+      if (rawObj.includeProposed === true) return reply(res, 403, { error: "outside caller grant" });
+      rawObj.caller = caller.id;
+    }
 
     if ("scopes" in rawObj) {
       const bodyScopes = ScopeSetSchema.safeParse(rawObj.scopes);

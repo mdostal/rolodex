@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { readFileSync } from "node:fs";
 
 /**
@@ -27,6 +28,7 @@ export interface ServeConfig {
   port: number;
   host: string;
   token: string;
+  callers: ServiceCaller[];
   secretsDir: string;
 }
 
@@ -44,6 +46,20 @@ export function loadServeConfig(env: NodeJS.ProcessEnv = process.env): ServeConf
   }
 
   const tokenFile = env.ROLODEX_SERVICE_TOKEN_FILE?.trim() || DEFAULT_TOKEN_FILE;
+  const token = readToken(tokenFile);
+  const callers = loadCallers(env.ROLODEX_CALLERS_FILE, token);
+
+  return {
+    dbPath: env.ROLODEX_DB?.trim() || DEFAULT_DB,
+    port,
+    host: "0.0.0.0",
+    token,
+    callers,
+    secretsDir: env.ROLODEX_SECRETS_DIR?.trim() || DEFAULT_SECRETS_DIR,
+  };
+}
+
+function readToken(tokenFile: string): string {
   let token: string;
   try {
     token = readFileSync(tokenFile, "utf8").trim();
@@ -56,11 +72,46 @@ export function loadServeConfig(env: NodeJS.ProcessEnv = process.env): ServeConf
     throw new Error(`the service token in ${tokenFile} is empty or shorter than ${MIN_TOKEN_LENGTH} characters`);
   }
 
-  return {
-    dbPath: env.ROLODEX_DB?.trim() || DEFAULT_DB,
-    port,
-    host: "0.0.0.0",
-    token,
-    secretsDir: env.ROLODEX_SECRETS_DIR?.trim() || DEFAULT_SECRETS_DIR,
-  };
+  return token;
+}
+
+export interface ServiceCaller {
+  id: string;
+  token: string;
+  read: string[];
+  write?: string;
+}
+
+const tokenFile = z.string().min(1);
+const callerList = z.array(z.union([
+  z.object({ install: z.string().regex(/^[a-z0-9][a-z0-9-]*$/), tokenFile }).strict(),
+  z.object({
+    id: z.literal("gigradar"),
+    read: z.array(z.string().regex(/^(client|user):[^\s*]+$/)).min(1),
+    tokenFile,
+  }).strict(),
+]));
+
+function loadCallers(file: string | undefined, root: string): ServiceCaller[] {
+  if (file === undefined) return [];
+  let entries: z.infer<typeof callerList>;
+  try {
+    entries = callerList.parse(JSON.parse(readFileSync(file, "utf8")));
+  } catch {
+    throw new Error("invalid or unreadable ROLODEX_CALLERS_FILE");
+  }
+  const tokens = new Set([root]);
+  const ids = new Set<string>();
+  return entries.map(entry => {
+    const token = readToken(entry.tokenFile);
+    const id = "install" in entry ? `cardea-${entry.install}` : entry.id;
+    if (tokens.has(token) || ids.has(id)) throw new Error("duplicate service token or caller");
+    tokens.add(token);
+    ids.add(id);
+    if ("install" in entry) {
+      const write = `client:${entry.install}`;
+      return { id, token, read: [write], write };
+    }
+    return { id, token, read: entry.read };
+  });
 }

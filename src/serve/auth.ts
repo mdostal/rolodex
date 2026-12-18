@@ -37,7 +37,7 @@ export function signRequest(
 
 /** Constant-time string equality whatever the lengths: both sides are hashed
  * to a fixed 32 bytes first, so neither content nor length leaks. */
-function safeEqual(a: string, b: string): boolean {
+export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 }
 
