@@ -504,8 +504,14 @@ Other answers:
   without trailing slashes, query or fragment. A nameless update uses its
   handles to select a card in the write scope and retains its other handles.
   A miss returns 400. A named update may replace the handle list.
-- An upsert only changes the fields it sends. Rolodex-only fields (`met`,
-  `angle`, `verdict`, `nextStep`, Google ids) are never touched.
+- Rolodex's `contacts-slot/1.2` adds `upsertEvent` and `listEvents`. Send
+  `event` with a title, kind, ISO timestamp `at`, location `where`, optional
+  URL and source, and the complete list of `{contactId, role}` attendees.
+  All attendees must belong to the write scope. Reuse the ID or source
+  reference for edits. Listing returns names alongside IDs and roles.
+- A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
+  A detail read resolves `metAt`. Omitted fields survive edits, including
+  verdict and Google IDs. Legacy notes have null time and location.
 - `candidates`:
   - Computed from readable cards with the same rules as
     `Store.candidates()`.
