@@ -964,7 +964,7 @@ export class Store {
 
   /**
    * Possible `same_as` matches for a card, drawn only from readable scopes:
-   * same normalized email, same normalized phone, or same normalized name
+   * same normalized email, phone, typed handle, or same normalized name
    * AND org. Cards already linked to it by a visible link (any predicate)
    * are excluded. Never creates links. Empty when the card is missing or
    * unreadable.
@@ -976,16 +976,16 @@ export class Store {
     for (const l of this.links(scope, contactId)) {
       if (l.toContactId) linked.add(l.fromContactId === contactId ? l.toContactId : l.fromContactId);
     }
-    const email = normalizeEmail(me.email);
-    const phone = normalizePhone(me.phone);
+    const keys = signals.map((signal) => [signal, identityKeys(me, signal)] as const);
     const name = normalizeName(me.name);
     const org = normalizeOrg(me.org);
     const out: LinkCandidate[] = [];
     for (const c of this.list(scope)) {
       if (c.id === contactId || linked.has(c.id)) continue;
       const reasons: LinkCandidate["reasons"] = [];
-      if (email && normalizeEmail(c.email) === email) reasons.push("email");
-      if (phone && normalizePhone(c.phone) === phone) reasons.push("phone");
+      for (const [signal, mine] of keys) {
+        if (overlaps(mine, identityKeys(c, signal))) reasons.push(signal);
+      }
       if (name && org && normalizeName(c.name) === name && normalizeOrg(c.org) === org) reasons.push("name+org");
       if (reasons.length) out.push({ contact: c, reasons });
     }
@@ -994,7 +994,7 @@ export class Store {
 
   /**
    * Every possible `same_as` pair among the readable cards, by the same
-   * rules as candidates() (normalized email, phone, or name+org), each pair
+   * rules as candidates() (normalized email, phone, handle, or name+org), each pair
    * once with `a < b`. Pairs already joined by a visible `same_as` link are
    * returned with `linked: true` (a confirmed match); pairs joined by any
    * other visible link are left out, as in candidates(). Bucketed by key,
@@ -1011,14 +1011,14 @@ export class Store {
       (l.predicate === "same_as" ? sameAs : otherLink).add(pairKey(l.fromContactId, l.toContactId!));
     }
     const reasonsByPair = new Map<string, Set<LinkCandidate["reasons"][number]>>();
-    const bucket = (reason: LinkCandidate["reasons"][number], key: (c: Contact) => string | undefined) => {
+    const bucket = (reason: LinkCandidate["reasons"][number], keys: (c: Contact) => Iterable<string>) => {
       const groups = new Map<string, string[]>();
       for (const c of cards) {
-        const k = key(c);
-        if (!k) continue;
-        const g = groups.get(k);
-        if (g) g.push(c.id);
-        else groups.set(k, [c.id]);
+        for (const k of keys(c)) {
+          const g = groups.get(k);
+          if (g) g.push(c.id);
+          else groups.set(k, [c.id]);
+        }
       }
       for (const ids of groups.values()) {
         for (let i = 0; i < ids.length; i++) {
@@ -1031,15 +1031,14 @@ export class Store {
         }
       }
     };
-    bucket("email", (c) => normalizeEmail(c.email) || undefined);
-    bucket("phone", (c) => normalizePhone(c.phone) || undefined);
+    for (const signal of signals) bucket(signal, (c) => identityKeys(c, signal));
     bucket("name+org", (c) => {
       const name = normalizeName(c.name);
       const org = normalizeOrg(c.org);
-      return name && org ? `${name}\u0000${org}` : undefined;
+      return name && org ? [`${name}\u0000${org}`] : [];
     });
     const out: CandidatePair[] = [];
-    const order: LinkCandidate["reasons"] = ["email", "phone", "name+org"];
+    const order: LinkCandidate["reasons"] = [...signals, "name+org"];
     for (const [pk, reasons] of reasonsByPair) {
       if (otherLink.has(pk) && !sameAs.has(pk)) continue;
       const [a, b] = pk.split("\u0000") as [string, string];
