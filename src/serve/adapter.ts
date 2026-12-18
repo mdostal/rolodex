@@ -1,3 +1,4 @@
+import { generatedSource, type Writer } from "../lib/provenance.js";
 import type { Scope as LocalScope, ScopeSet as LocalScopeSet } from "../lib/scope.js";
 import type { Store } from "../lib/store.js";
 import type { CandidatePair, Contact as LocalContact, Interaction as LocalInteraction, Link as LocalLink } from "../lib/types.js";
@@ -52,6 +53,9 @@ export function toLocalScopeSet(s: ScopeSet): LocalScopeSet {
 function contactOut(c: LocalContact, scope: string): Contact {
   return {
     id: c.id,
+    source: c.source,
+    createdBy: c.createdBy,
+    updatedBy: c.updatedBy,
     name: c.name,
     emails: c.email ? [c.email] : [],
     phones: c.phone ? [c.phone] : [],
@@ -68,6 +72,9 @@ function contactOut(c: LocalContact, scope: string): Contact {
 function interactionOut(i: LocalInteraction, scope: string): Interaction {
   return {
     id: i.id,
+    source: i.source,
+    createdBy: i.createdBy,
+    updatedBy: i.updatedBy,
     contactId: i.contactId,
     at: i.at,
     channel: i.channel || "other",
@@ -80,6 +87,9 @@ function interactionOut(i: LocalInteraction, scope: string): Interaction {
 function linkOut(l: LocalLink): Link {
   return {
     id: l.id,
+    source: l.source,
+    createdBy: l.createdBy,
+    updatedBy: l.updatedBy,
     from: l.fromContactId,
     predicate: l.predicate,
     ...(l.toContactId ? { to: l.toContactId } : {}),
@@ -102,6 +112,19 @@ function candidateOut(p: CandidatePair): Candidate {
 /** Requests after contract validation; `raw` is the body as received (to
  * tell "field left out" from a schema default). */
 type Req = Record<string, any> & { scopes: ScopeSet };
+
+// The host signs the caller alongside the body. Never trust a record's
+// writer fields or infer identity from the originating agent.
+function writer(req: Req, kind: "contact" | "interaction" | "link"): Writer {
+  const nested = req[kind].source;
+  if (nested && req.source && JSON.stringify(nested) !== JSON.stringify(req.source)) {
+    throw new BadRequest("conflicting sources");
+  }
+  return {
+    caller: req.caller ?? "pantheon-core",
+    source: req.source ?? nested ?? generatedSource(kind, "pantheon-core"),
+  };
+}
 
 export interface AdapterDeps {
   store: Store;
@@ -193,7 +216,7 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
         // zod defaults `tags` to []; only a tags list the caller sent replaces the card's.
         tags: "tags" in rawContact ? input.tags : undefined,
       } as unknown as LocalContact;
-      const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true });
+      const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: writer(req, "contact") });
       return { contact: contactOut(contact, s.write!), created };
     },
 
@@ -208,7 +231,7 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
         note: i.summary,
         channel: i.channel,
         followUpAt: i.followUpAt,
-      });
+      }, writer(req, "interaction"));
       return { interaction: interactionOut(stored, s.write!) };
     },
 
@@ -218,7 +241,7 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
       if (l.toOrg !== undefined && l.predicate !== "works_at") throw new BadRequest("toOrg is only valid for works_at");
       if (l.toOrg !== undefined && !l.toOrg.trim()) throw new BadRequest("toOrg must not be blank");
       if (l.to !== undefined && l.to === l.from) throw new BadRequest("a contact cannot link to itself");
-      const link = store.link(s, { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, predicate: l.predicate });
+      const link = store.link(s, { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, predicate: l.predicate }, writer(req, "link"));
       return { link: linkOut(link) };
     },
 

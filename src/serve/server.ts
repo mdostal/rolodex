@@ -1,3 +1,4 @@
+import { SourceConflict } from "../lib/provenance.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { z } from "zod";
 import { NotFound, ScopeDenied } from "../lib/scope.js";
@@ -178,6 +179,7 @@ export function createServeServer(opts: ServeServerOptions): ServeServer {
       .catch((err: unknown) => {
         if (res.headersSent) return 0;
         if (err instanceof HttpError) return reply(res, err.status, { error: err.message });
+        if (err instanceof SourceConflict) return reply(res, 409, { error: err.message });
         if (err instanceof BadRequest) return reply(res, 400, { error: err.message });
         if (err instanceof z.ZodError) return reply(res, 400, { error: "invalid request" });
         if (err instanceof ScopeDenied) return reply(res, 403, { error: err.message });
