@@ -66,6 +66,12 @@ export function contactText(plain: Partial<Contact>, guest?: GuestFields) {
     if (values[key] !== undefined && plain[key] !== undefined) return undefined;
     values[key] ??= plain[key];
   }
-  if (!values.name?.trim()) return undefined;
+  if (typeof values.name !== "string" || !values.name.trim()) return undefined;
   return { ...values, name: values.name };
+}
+
+// Deletion receipts and Google push failures echo only the display name.
+export function publicName(card: Contact) {
+  const label = card.fieldTrust?.name;
+  return label ? { untrusted: { name: { value: card.name, ...label } } } : { name: card.name };
 }
