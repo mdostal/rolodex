@@ -53,9 +53,11 @@ export function migrateEvents(db: DatabaseSync) {
           PRIMARY KEY(eventId,contactId));
         CREATE INDEX attendee_contact ON event_attendees(contactId);
         CREATE TRIGGER forget_attendance AFTER DELETE ON contacts BEGIN
+          -- Include earlier notes after a contact has been linked to another event.
+          DELETE FROM events WHERE id IN (SELECT eventId FROM event_attendees WHERE contactId=OLD.id)
+            AND json_extract(details,'$.at') IS NULL
+            AND NOT EXISTS (SELECT 1 FROM event_attendees WHERE eventId=events.id AND contactId<>OLD.id);
           DELETE FROM event_attendees WHERE contactId=OLD.id;
-          DELETE FROM events WHERE id=OLD.met AND json_extract(source,'$.kind')='meeting-note'
-            AND NOT EXISTS (SELECT 1 FROM event_attendees WHERE eventId=OLD.met);
         END;
       `);
       for (const row of db.prepare("SELECT id,met,scopeKind,scopeId FROM contacts WHERE met IS NOT NULL").all()) {

@@ -224,7 +224,7 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
         org: input.org,
         role: input.title,
         what: input.notes,
-        met: input.met,
+        met: input.met === null ? "" : input.met,
         angle: input.angle,
         nextStep: input.nextStep,
         // zod defaults `tags` to []; only a tags list the caller sent replaces the card's.

@@ -576,5 +576,8 @@ it("upserts three attendees atomically, resolves met and protects other books", 
   await call("upsert", { contact: { id, name: "Ada", ...fields } }, { scopes: A });
   expect(await get()).toMatchObject(fields);
   expect((await get()).metAt.attendees).toHaveLength(3);
+  await call("upsert", { contact: { id, name: "Ada", met: null, angle: "", nextStep: "" } }, { scopes: A });
+  expect(await get()).toMatchObject({ angle: "", nextStep: "" });
+  expect((await get()).met).toBeUndefined();
   expect((await call("upsert", { contact: { ...other, met: saved.id } }, { scopes: B })).status).toBe(404);
 });

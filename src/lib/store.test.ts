@@ -552,3 +552,16 @@ describe("Store.logInteraction() / Store.listInteractions()", () => {
     ).toThrow(/note is required/);
   });
 });
+
+it("deleting a contact removes past meeting notes but keeps the conference", () => {
+  const store = new Store(dbPath).scoped(L);
+  const ada = store.upsert(baseContact({ name: "Ada", metNote: "Intro" }));
+  const event = store.upsertEvent({
+    kind: "conference", title: "Engines", at: "2026-01-01T12:00:00Z", where: "London",
+    attendees: [{ contactId: ada.id, role: "speaker" }],
+  });
+  expect(store.get(ada.id)?.met).toBe(ada.met);
+  store.upsert({ ...ada, met: event.id });
+  store.delete(ada.id);
+  expect(store.listEvents()).toEqual([{ ...event, attendees: [] }]);
+});

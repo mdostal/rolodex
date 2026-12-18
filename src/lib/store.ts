@@ -327,7 +327,7 @@ export class Store {
    * card was updated, by id or by a dedup match). With `preserveUnset`,
    * every field `c` leaves undefined keeps the existing card's value instead
    * of being cleared — the service mode (cm-04) uses this so a contract
-   * upsert, which carries no verdict/met/angle/nextStep/Google ids, never
+   * upsert, which carries no verdict or Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
   upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer }): { contact: Contact; created: boolean } {
@@ -387,7 +387,10 @@ export class Store {
     const handles = !c.name && prev ? prev.handles : c.handles ?? prev?.handles ?? [];
     if (prev && preserveUnset) {
       const merged: Contact = { ...prev };
-      for (const [k, v] of Object.entries(c)) if (v !== undefined && v !== "") (merged as unknown as Record<string, unknown>)[k] = v;
+      for (const [k, v] of Object.entries(c)) {
+        const clearable = k === "angle" || k === "nextStep" || k === "met";
+        if (v !== undefined && (v !== "" || clearable)) (merged as unknown as Record<string, unknown>)[k] = v;
+      }
       c = merged;
     }
 

@@ -98,6 +98,7 @@ export type Contact = z.infer<typeof ContactSchema>;
 export const ContactInputSchema = ContactSchema.omit({ ...writers, metAt: true, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
   id: Id.optional(),
   name: ContactSchema.shape.name.optional(),
+  met: Id.nullable().optional(),
 }).refine((c) => c.name !== undefined || !!c.handles?.length, { message: "name or handle required" });
 export type ContactInput = z.infer<typeof ContactInputSchema>;
 
