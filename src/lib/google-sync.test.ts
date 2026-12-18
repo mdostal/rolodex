@@ -692,6 +692,15 @@ describe("applyPullToStore (integration with a real Store)", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
+  it("keeps local fields and primary address when Google matches a secondary email", () => {
+    const emails = ["alice@home.test", "alice@work.test"];
+    const original = store.upsert(baseContact({ id: "", emails, verdict: "strong", what: "local notes" }));
+    applyPullToStore([baseContact({ id: "", email: "ALICE@work.test", googleResourceName: "people/2" })], store);
+    expect(store.list()).toEqual([expect.objectContaining({
+      id: original.id, emails, verdict: "strong", what: "local notes", googleResourceName: "people/2",
+    })]);
+  });
+
   it("dedups a pulled contact against an existing manually-added one by googleResourceName, ending with one row not two", () => {
     const manual = store.upsert(
       baseContact({

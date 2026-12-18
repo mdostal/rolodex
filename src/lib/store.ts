@@ -14,7 +14,7 @@ import type {
 import { generatedSource, migrateProvenance, provenance, SourceConflict, withSource, type ProvenanceRow, type Writer } from "./provenance.js";
 import { LOCAL_SCOPE } from "./local-scope.js";
 import { HandleSchema } from "./handle.js";
-import { identityKeys, normalizeName, normalizeOrg, overlaps, signals } from "./dedupe.js";
+import { identityKeys, normalizeEmail, normalizeName, normalizeOrg, normalizePhone, overlaps, signals } from "./dedupe.js";
 import {
   NotFound,
   ScopeDenied,
@@ -379,8 +379,8 @@ export class Store {
         : undefined);
     const prev = target && rowToContact(target);
     // Scalar-only clients edit the primary without discarding secondary values.
-    const emails = contactValues(c.emails, c.email, prev?.emails, preserveUnset);
-    const phones = contactValues(c.phones, c.phone, prev?.phones, preserveUnset);
+    const emails = contactValues(normalizeEmail, c.emails, c.email, prev?.emails, preserveUnset);
+    const phones = contactValues(normalizePhone, c.phones, c.phone, prev?.phones, preserveUnset);
     const handles = c.handles ?? prev?.handles ?? [];
     if (prev && preserveUnset) {
       const merged: Contact = { ...prev };
@@ -1207,7 +1207,10 @@ function rowToInteraction(row: unknown): Interaction {
   };
 }
 
-function contactValues(values?: string[], primary?: string, previous: string[] = [], preserveUnset = false): string[] {
+function contactValues(
+  normalize: (value: string) => string | undefined,
+  values?: string[], primary?: string, previous: string[] = [], preserveUnset = false,
+): string[] {
   if (values) {
     // A standalone editor may round-trip the previous array with a new scalar.
     if (primary !== undefined && primary !== values[0] && values[0] === previous[0]) {
@@ -1216,7 +1219,9 @@ function contactValues(values?: string[], primary?: string, previous: string[] =
     return values;
   }
   if (primary === undefined && preserveUnset) return previous;
-  return primary ? [primary, ...previous.slice(1).filter((v) => v !== primary)] : previous.slice(1);
+  const key = primary && normalize(primary);
+  if (key && previous.slice(1).some((v) => normalize(v) === key)) return previous;
+  return primary ? [primary, ...previous.slice(1)] : previous.slice(1);
 }
 
 function rowToContact(row: unknown): Contact {
