@@ -65,12 +65,13 @@ export function publicContact(card: Contact) {
 }
 
 // Translate the public names once, before any dedup or persistence.
-export function contactText(plain: Partial<Contact>, guest?: GuestFields) {
+export function contactText(plain: Partial<Contact>, guest?: GuestFields, allowHandleOnly = false) {
   const values = guestValues(guest);
   for (const key of fields) {
     if (values[key] !== undefined && plain[key] !== undefined) return undefined;
     values[key] ??= plain[key];
   }
+  if (allowHandleOnly && values.name === undefined) return values;
   if (typeof values.name !== "string" || !values.name.trim()) return undefined;
   return { ...values, name: values.name };
 }

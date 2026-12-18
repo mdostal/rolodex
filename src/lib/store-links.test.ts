@@ -236,6 +236,18 @@ describe("visibility (acceptance)", () => {
 });
 
 describe("candidates()", () => {
+  it("counts each shared identity signal once across all values", () => {
+    const store = new Store(path.join(dir, "identities.db"));
+    const handles = [{ kind: "github" as const, value: "alice" }];
+    const a = store.upsert(rw("client:a"), card({ name: "A", emails: ["a@test.com", "b@test.com"],
+      phones: ["1111111", "2222222"], handles: [...handles, ...handles] }));
+    store.upsert(rw("client:b"), card({ name: "B", email: "B@test.com", phone: "222-2222", handles }));
+    const both = rw("client:a", "client:b");
+    const match = expect.objectContaining({ reasons: ["email", "phone", "handle"] });
+    expect(store.candidates(both, a.id)).toEqual([match]);
+    expect(store.allCandidates(both)).toEqual([match]);
+  });
+
   it("matches normalized email, phone, or name+org from readable scopes, excluding linked pairs; never links", () => {
     const dbPath = path.join(dir, "c.db");
     const store = new Store(dbPath);
