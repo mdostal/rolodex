@@ -4,369 +4,515 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rolodex — a relationship rolodex you actually own</title>
-<meta name="description" content="Local-first relationship tracking. Your contacts live in your own SQLite file, not someone else's server. Open source, MCP-ready.">
-<meta property="og:title" content="rolodex">
-<meta property="og:description" content="Local-first relationship tracking. Your contacts live in your own SQLite file, not someone else's server.">
+<meta name="description" content="A local-first relationship rolodex. Contacts, verdicts, next steps and every touchpoint live in one SQLite file on your machine, with two-way Google Contacts sync, an MCP server and a CLI. Free and open source.">
+<meta property="og:title" content="rolodex — a relationship rolodex you actually own">
+<meta property="og:description" content="Contacts, verdicts, next steps and every touchpoint in one SQLite file you own. Two-way Google Contacts sync, an MCP server and a CLI.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://mdostal.github.io/rolodex/assets/icon-512.png">
+<meta name="theme-color" content="#E8EAE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A211D" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Self-hosted fonts (latin subset): no third-party requests from this page. */
+  @font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; font-display: swap; src: url("assets/fonts/fraunces-600.woff2") format("woff2"); }
+  @font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-style: normal; font-display: swap; src: url("assets/fonts/source-sans-3.woff2") format("woff2"); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; font-display: swap; src: url("assets/fonts/jetbrains-mono.woff2") format("woff2"); }
+
+  /* Brand tokens: .pHive/brand/tokens.json (the same palette as the app). */
   :root {
-    --bg: #E8EAE3;
-    --surface: #F4F5EF;
-    --surface-2: #DEE1D6;
+    color-scheme: light dark;
+    --paper: #E8EAE3;
+    --card: #F4F5EF;
+    --card-2: #DEE1D6;
     --ink: #1C2420;
-    --ink-soft: #55605A;
-    --border: #C7C2AC;
+    --ink-soft: #4F5A54;
+    --rule: #C7C2AC;
+    --field-edge: #8A8672;
+    --primary: #3F4E40;
+    --on-primary: #F4F5EF;
     --brass: #92651E;
-    --brass-soft: rgba(146, 101, 30, 0.12);
-    --shadow: rgba(28, 36, 32, 0.16);
-
-    --font-display: "Fraunces", Georgia, serif;
-    --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --brass-text: #7E5617;
+    --strong: #1F6B32;
+    --watch: #7A5A0C;
+    --referral: #2F5AA8;
+    --code-bg: #1C2420;
+    --code-ink: #E9EAE3;
+    --code-soft: #A6B0A7;
+    --code-accent: #D9A65A;
+    --shadow: 0 1px 0 rgba(28, 36, 32, 0.06), 0 18px 40px -20px rgba(28, 36, 32, 0.35);
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --r: 12px; --r-sm: 8px; --r-pill: 999px;
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
-
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1A211D;
-      --surface: #212B24;
-      --surface-2: #29342C;
+      --paper: #1A211D;
+      --card: #212B24;
+      --card-2: #29342C;
       --ink: #E9EAE3;
       --ink-soft: #A6B0A7;
-      --border: #3A483E;
+      --rule: #3A483E;
+      --field-edge: #6E7F72;
+      --primary: #A9C2A5;
+      --on-primary: #1A211D;
       --brass: #D19B4C;
-      --brass-soft: rgba(209, 155, 76, 0.16);
-      --shadow: rgba(0, 0, 0, 0.4);
+      --brass-text: #D9A65A;
+      --strong: #6FCB8A;
+      --watch: #E2B65A;
+      --referral: #8DB0F2;
+      --code-bg: #121815;
+      --shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
     }
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: var(--brass-text); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--brass-text); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; margin: 0; }
+  h2 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+  h3 { font-size: 1.2rem; }
+  p { margin: 0; }
+  code { font-family: var(--font-mono); font-size: 0.88em; background: var(--card-2); padding: 1px 6px; border-radius: 5px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .skip-link { position: absolute; left: 12px; top: -60px; background: var(--primary); color: var(--on-primary); padding: 8px 14px; border-radius: var(--r-sm); z-index: 100; }
+  .skip-link:focus { top: 12px; }
+  .eyebrow { display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass-text); margin-bottom: 12px; }
+  .section { padding: 88px 0; }
+  .section-head { max-width: 680px; margin-bottom: 40px; }
+  .section-head p { color: var(--ink-soft); margin-top: 14px; font-size: 1.1rem; }
+
+  /* Header */
+  header.site { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid var(--rule); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; }
+  .wordmark img { width: 30px; height: 30px; border-radius: 7px; }
+  .site-links { display: flex; align-items: center; gap: 4px; }
+  .site-links a { color: var(--ink-soft); text-decoration: none; font-weight: 600; font-size: 0.98rem; padding: 8px 12px; border-radius: var(--r-sm); }
+  .site-links a:hover { color: var(--ink); background: var(--card-2); }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 20px; border-radius: var(--r-sm); font-weight: 700; font-size: 1rem; text-decoration: none; border: 1px solid transparent; transition: transform 140ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease); }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--ink)); }
+  .btn-secondary { background: var(--card); color: var(--ink); border-color: var(--field-edge); }
+  .hero-download { margin: 14px 0 0; color: var(--ink-soft); font-size: .95rem; }
+  .btn-secondary:hover { background: var(--card-2); }
+  .btn svg { width: 18px; height: 18px; }
+  .site-links .btn { min-height: 40px; padding: 8px 14px; color: var(--on-primary); margin-left: 6px; }
+  .site-links .btn:hover { color: var(--on-primary); background: color-mix(in srgb, var(--primary) 88%, var(--ink)); }
+
+  /* Hero */
+  .hero { padding: 72px 0 40px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hero h1 { font-size: clamp(2.4rem, 5.6vw, 4.1rem); max-width: 15ch; }
+  .lede { font-size: clamp(1.1rem, 1.6vw, 1.28rem); color: var(--ink-soft); max-width: 60ch; margin-top: 20px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hero-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 26px 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 0.98rem; }
+  .hero-facts li { display: inline-flex; align-items: center; gap: 8px; }
+  .hero-facts li::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--brass); transform: rotate(45deg); }
+
+  /* Interactive preview: a working miniature of the app, fictional data only. */
+  .preview { margin-top: 48px; background: var(--card); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .preview-bar { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--card-2); }
+  .preview-bar .dots { display: flex; gap: 6px; }
+  .preview-bar .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); }
+  .preview-bar .addr { flex: 1; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); }
+  .preview-bar .demo-tag { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+  .preview-body { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); min-height: 440px; }
+  .pv-list { border-right: 1px solid var(--rule); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .pv-search { position: relative; }
+  .pv-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink-soft); }
+  .pv-search input { width: 100%; min-height: 44px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--field-edge); border-radius: 10px; padding: 8px 12px 8px 36px; }
+  .pv-search input:focus-visible { outline: none; border-color: var(--brass-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass-text) 28%, transparent); }
+  .pv-meta { font-size: 0.88rem; color: var(--ink-soft); min-height: 1.4em; }
+  .pv-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .pv-row { width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 140ms var(--ease), border-color 140ms var(--ease); }
+  .pv-row:hover { background: var(--card-2); }
+  .pv-row[aria-pressed="true"] { background: var(--paper); border-color: var(--rule); box-shadow: inset 3px 0 0 var(--brass); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; background: var(--card-2); color: var(--ink); border: 1px solid var(--rule); }
+  .pv-name { font-weight: 700; display: block; }
+  .pv-sub { font-size: 0.88rem; color: var(--ink-soft); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .verdict { font-size: 0.85rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .vi { width: 0.85em; height: 0.85em; flex: none; }
+  .pv-status { margin: -6px 0 0; min-height: 1.3em; font-size: 0.9rem; color: var(--strong); font-weight: 600; }
+  .verdict.strong { color: var(--strong); }
+  .verdict.watch { color: var(--watch); }
+  .verdict.referral { color: var(--referral); }
+  .pv-empty { color: var(--ink-soft); padding: 18px 10px; }
+  .pv-detail { padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .pv-head { display: flex; align-items: center; gap: 14px; }
+  .pv-head .avatar { width: 48px; height: 48px; font-size: 1rem; }
+  .pv-head h3 { font-size: 1.5rem; }
+  .pv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pv-chip { font-size: 0.88rem; padding: 4px 10px; border-radius: var(--r-pill); background: var(--paper); border: 1px solid var(--rule); color: var(--ink); }
+  .pv-chip b { color: var(--ink-soft); font-weight: 600; margin-right: 4px; }
+  .pv-log { display: flex; gap: 8px; }
+  .pv-log input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--field-edge); border-radius: 10px; padding: 8px 12px; }
+  .pv-log input:focus-visible { outline: none; border-color: var(--brass-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass-text) 28%, transparent); }
+  .pv-log button { min-height: 44px; font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary); cursor: pointer; white-space: nowrap; }
+  .pv-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .pv-history { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
+  .pv-history li { position: relative; }
+  .pv-history li::before { content: ""; position: absolute; left: -24px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--card); border: 2px solid var(--brass); }
+  .pv-history .when { font-size: 0.85rem; color: var(--ink-soft); }
+  .pv-history li.fresh { animation: fresh 360ms var(--ease) both; }
+  @keyframes fresh { from { transform: translateY(-6px); background: color-mix(in srgb, var(--brass) 18%, transparent); } to { transform: none; background: transparent; } }
+  .preview-note { font-size: 0.92rem; color: var(--ink-soft); margin-top: 14px; }
+
+  /* Capabilities */
+  .cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .cap { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .cap .icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--card-2); color: var(--ink); }
+  .cap .icon svg { width: 22px; height: 22px; }
+  .cap p { color: var(--ink-soft); }
+  .shots { display: grid; gap: 28px; margin-top: 48px; }
+  .shot { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px; box-shadow: var(--shadow); }
+  .shot img { border-radius: 6px; border: 1px solid var(--rule); width: 100%; height: auto; }
+  .shot figcaption { font-size: 1rem; color: var(--ink-soft); padding: 12px 4px 2px; }
+  .shot figcaption strong { color: var(--ink); }
+  .setup-shot { margin: 22px 0 0; max-width: 560px; }
+  .setup-shot img { border-radius: var(--r); border: 1px solid var(--rule); width: 100%; height: auto; }
+  .setup-shot figcaption { font-size: 0.95rem; color: var(--ink-soft); padding-top: 8px; }
+
+  /* How it works */
+  .how { background: var(--card-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .diagram { margin: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) 56px minmax(0, 1fr) 56px minmax(0, 0.9fr); align-items: center; gap: 0; }
+  .d-col { display: flex; flex-direction: column; gap: 10px; }
+  .d-box { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 14px 16px; }
+  .d-box strong { display: block; font-size: 1.02rem; }
+  .d-box span { display: block; font-size: 0.92rem; color: var(--ink-soft); }
+  .d-core { border: 2px solid var(--primary); padding: 22px; text-align: center; }
+  .d-core .db { font-family: var(--font-mono); font-size: 0.9rem; margin-top: 10px; display: inline-block; padding: 4px 10px; border-radius: var(--r-pill); background: var(--card-2); color: var(--ink); }
+  .d-arrow { display: flex; align-items: center; justify-content: center; color: var(--brass); }
+  .d-arrow svg { width: 44px; height: 24px; }
+  .d-google { border-style: dashed; border-color: var(--field-edge); }
+  .d-note { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .d-note div { border-left: 3px solid var(--brass); padding: 2px 0 2px 14px; color: var(--ink-soft); }
+  .d-note strong { color: var(--ink); display: block; }
+
+  /* Quickstart */
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px 6px; border-bottom: 1px solid var(--rule); margin-bottom: 0; }
+  .tabs button { font: inherit; font-weight: 700; font-size: 1rem; color: var(--ink-soft); background: none; border: none; border-bottom: 3px solid transparent; padding: 12px 16px; min-height: 48px; cursor: pointer; margin-bottom: -1px; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--brass); }
+  .panel { padding-top: 24px; }
+  .panel[hidden] { display: none; }
+  .panel > p { color: var(--ink-soft); max-width: 70ch; margin-bottom: 16px; }
+  .code { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: var(--r); padding: 50px 22px 20px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.92rem; line-height: 1.7; margin: 0; }
+  .code .c { color: var(--code-soft); }
+  .code .p { color: var(--code-accent); user-select: none; }
+  .copy-btn { position: absolute; top: 10px; right: 10px; font: inherit; font-family: var(--font-body); font-size: 0.85rem; font-weight: 700; color: var(--code-ink); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
+  .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .tool-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 0.98rem; }
+  .tool-table th, .tool-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .tool-table th { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .tool-table td:first-child { font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; }
+  .callout { margin-top: 18px; background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--brass); border-radius: var(--r-sm); padding: 14px 16px; color: var(--ink-soft); }
+  .callout strong { color: var(--ink); }
+
+  /* Footer */
+  footer.site { border-top: 1px solid var(--rule); padding: 72px 0 40px; }
+  .footer-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; padding-bottom: 40px; border-bottom: 1px solid var(--rule); }
+  .footer-cta p { color: var(--ink-soft); margin-top: 8px; }
+  .footer-row { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; padding: 24px 0; color: var(--ink-soft); }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .support h3 { font-size: 1.05rem; margin-bottom: 10px; }
+  .support ul { margin: 0; padding-left: 20px; color: var(--ink-soft); }
+  .support li { margin: 4px 0; }
+
+  /* Scroll reveal: transform-only, so text never renders at partial opacity. */
+  .reveal { transform: translateY(14px); transition: transform 520ms var(--ease); }
+  .reveal.in { transform: none; }
+
+  @media (max-width: 920px) {
+    .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .diagram { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .d-arrow { height: 44px; }
+    .d-arrow svg { transform: rotate(90deg); }
+    .d-note { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    body { font-size: 1rem; }
+    .section { padding: 64px 0; }
+    .wrap { padding: 0 18px; }
+    header.site .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 6px; }
+    .site-links { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin: 0 -6px; }
+    .site-links a { min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .site-links .btn { display: none; }
+    .hero { padding-top: 44px; }
+    .preview-body { grid-template-columns: minmax(0, 1fr); }
+    .pv-list { border-right: none; border-bottom: 1px solid var(--rule); }
+    .pv-detail { padding: 18px 16px; }
+    .pv-log { flex-direction: column; }
+    .cap-grid { grid-template-columns: minmax(0, 1fr); }
+    .tool-table td:first-child { white-space: normal; word-break: break-word; }
+    .code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.86rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .tabs button { flex: none; padding: 12px 12px; }
+    .copy-btn { min-height: 44px; min-width: 64px; }
+    .d-note { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    * { animation: none !important; transition: none !important; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { transform: none; }
   }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  a { color: var(--brass); }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 2px; }
-
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-  header.site {
-    position: sticky; top: 0; z-index: 10;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-  }
-  header.site .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
-  .wordmark { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; text-decoration: none; color: var(--ink); }
-  .wordmark img { width: 28px; height: 28px; }
-  nav.site-links { display: flex; gap: 24px; font-family: var(--font-mono); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  nav.site-links a { text-decoration: none; color: var(--ink-soft); }
-  nav.site-links a:hover { color: var(--brass); }
-
-  .eyebrow {
-    font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--brass); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px;
-  }
-  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); display: inline-block; }
-
-  section.hero { padding: 88px 0 40px; }
-  h1 {
-    font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 5vw, 3.6rem);
-    line-height: 1.06; margin: 0 0 22px; text-wrap: balance; max-width: 15ch;
-  }
-  .lede { font-size: 1.2rem; color: var(--ink-soft); max-width: 52ch; margin: 0 0 34px; text-wrap: pretty; }
-
-  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 64px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 8px;
-    font-family: var(--font-body); font-weight: 600; font-size: 0.98rem; text-decoration: none;
-    border: 1px solid transparent; transition: transform 120ms ease, box-shadow 120ms ease;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn-primary { background: var(--brass); color: #F4F1E6; box-shadow: 0 2px 0 var(--shadow); }
-  .btn-secondary { background: transparent; color: var(--ink); border-color: var(--border); }
-  .btn-secondary:hover { border-color: var(--brass); color: var(--brass); }
-
-  .card-frame {
-    position: relative; margin: 0 auto; max-width: 920px;
-    border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
-    box-shadow: 0 24px 60px -20px var(--shadow); overflow: hidden;
-    transform: rotate(-0.6deg);
-  }
-  .card-frame .chrome {
-    display: flex; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2);
-  }
-  .card-frame .chrome span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
-  .card-frame img { display: block; width: 100%; height: auto; }
-
-  section.stats { padding: 0 0 88px; }
-  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-  @media (max-width: 700px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
-  .stat-cell { background: var(--surface); padding: 22px 18px; text-align: center; }
-  .stat-cell .num { display: block; font-family: var(--font-mono); font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 600; color: var(--brass); line-height: 1.1; margin-bottom: 6px; }
-  .stat-cell .label { font-size: 0.82rem; color: var(--ink-soft); }
-
-  section.features { padding: 88px 0; }
-  .section-head { max-width: 60ch; margin-bottom: 48px; }
-  .section-head .eyebrow { margin-bottom: 12px; }
-  h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 3.2vw, 2.4rem); margin: 0 0 14px; text-wrap: balance; }
-  .section-head p { color: var(--ink-soft); font-size: 1.05rem; margin: 0; }
-
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-
-  .index-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 22px 20px; position: relative;
-  }
-  .index-card::before {
-    content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 2px; background: var(--brass);
-    border-radius: 0 0 2px 2px;
-  }
-  .index-card .tag {
-    font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
-    color: var(--brass); background: var(--brass-soft); display: inline-block; padding: 3px 8px; border-radius: 5px; margin-bottom: 12px;
-  }
-  .index-card h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 0 0 8px; }
-  .index-card p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
-
-  section.detail { padding: 40px 0 96px; }
-  .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-  @media (max-width: 860px) { .detail-layout { grid-template-columns: 1fr; } }
-  .detail-layout .copy p { color: var(--ink-soft); font-size: 1.02rem; }
-  .detail-layout ul { padding-left: 0; list-style: none; margin: 20px 0 0; display: flex; flex-direction: column; gap: 10px; }
-  .detail-layout li { padding-left: 22px; position: relative; font-size: 0.98rem; }
-  .detail-layout li::before { content: "◆"; position: absolute; left: 0; top: 1px; color: var(--brass); font-size: 0.7rem; }
-  .detail-layout .card-frame { transform: rotate(0.6deg); max-width: 100%; }
-
-  section.agents {
-    padding: 72px 0; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-  }
-  .agents-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
-  @media (max-width: 860px) { .agents-grid { grid-template-columns: 1fr; } }
-  .tool-list { display: flex; flex-direction: column; gap: 12px; font-family: var(--font-mono); font-size: 0.88rem; }
-  .tool-list div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
-  .tool-list strong { color: var(--brass); }
-
-  .tech-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
-  .tech-chips span {
-    font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
-    padding: 6px 12px;
-  }
-
-  section.start { padding: 88px 0; }
-  pre {
-    background: var(--ink); color: var(--bg); border-radius: 10px; padding: 24px 26px;
-    font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.8; overflow-x: auto; margin: 0;
-    box-shadow: 0 20px 44px -24px var(--shadow);
-  }
-  @media (prefers-color-scheme: dark) { pre { background: #0F1310; } }
-  pre .comment { color: #8A9A8C; }
-  pre .prompt { color: var(--brass); }
-
-  footer.site { border-top: 1px solid var(--border); padding: 56px 0; }
-  .footer-cta { text-align: center; margin-bottom: 48px; }
-  .footer-cta h2 { margin-bottom: 10px; }
-  .footer-cta p { color: var(--ink-soft); margin: 0 0 26px; }
-  .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 32px; border-top: 1px solid var(--border); }
-  .footer-row p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
-  .footer-links { display: flex; gap: 20px; font-size: 0.9rem; }
-  .footer-links a { text-decoration: none; }
-  .footer-links a:hover { text-decoration: underline; }
-
-  .support { padding: 20px 0 40px; border-top: 1px solid var(--border); margin-top: 40px; }
-  .support h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin: 0 0 16px; }
-  .support ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .support li { font-size: 0.92rem; color: var(--ink-soft); }
-  .support li strong { color: var(--ink); font-weight: 600; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site">
   <div class="wrap">
-    <a class="wordmark" href="#top">
-      <img src="assets/favicon-32.png" alt="" width="28" height="28">
+    <a class="wordmark" href="#top" aria-label="rolodex, back to top">
+      <img src="assets/favicon.svg" alt="" width="30" height="30">
       rolodex
     </a>
-    <nav class="site-links">
-      <a href="https://github.com/mdostal/rolodex">GitHub</a>
-      <a href="https://github.com/mdostal/rolodex/releases">Releases</a>
-      <a href="https://github.com/mdostal/rolodex#readme">Docs</a>
+    <nav class="site-links" aria-label="Site">
+      <a href="#preview">Preview</a>
+      <a href="#how">How it works</a>
+      <a href="#quickstart">Quickstart</a>
+      <a class="gh-mobile" href="https://github.com/mdostal/rolodex">GitHub</a>
+      <a class="btn btn-primary" href="#quickstart">Get started</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero" id="top">
     <div class="wrap">
       <span class="eyebrow">Open source · Local-first · MIT</span>
       <h1>Your rolodex. Your machine. Your rules.</h1>
       <p class="lede">
-        A relationship tracker that runs on your computer, not someone else's
-        server. Contacts, verdicts, next steps, and touch history live in
-        one SQLite file you own — with an optional pull from Google
-        Contacts, and an MCP surface if you want an AI agent to read and
-        update it too.
+        Rolodex is a relationship tracker that runs on your computer, not someone else's server. Contacts,
+        verdicts, next steps and every touchpoint live in one SQLite file you own. It syncs both ways with
+        Google Contacts, and AI assistants can read and update it through an MCP server (the standard way they call tools) or a plain CLI.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/mdostal/rolodex">View on GitHub</a>
-        <a class="btn btn-secondary" href="https://github.com/mdostal/rolodex#readme">Read the docs</a>
+        <a class="btn btn-primary" href="#quickstart">Get started
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-secondary" href="https://github.com/mdostal/rolodex">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          View on GitHub</a>
       </div>
-      <div class="card-frame">
-        <div class="chrome"><span></span><span></span><span></span></div>
-        <img src="assets/screenshot-list.png" alt="rolodex contacts list, showing four contacts with verdict and next-step columns" loading="lazy">
+      <p class="hero-download">Prefer an app? <a href="https://github.com/mdostal/rolodex/releases/latest">Download the desktop app</a> for macOS (Apple silicon), Windows or Linux.</p>
+      <ul class="hero-facts" aria-label="At a glance">
+        <li>One SQLite file on your disk</li>
+        <li>Listens on 127.0.0.1 only</li>
+        <li>No account to create</li>
+        <li>6 MCP tools and a CLI</li>
+      </ul>
+
+      <div class="preview" id="preview" aria-labelledby="preview-title">
+        <div class="preview-bar">
+          <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="addr" aria-hidden="true">127.0.0.1:4173</span>
+          <span class="demo-tag" id="preview-title">Try it: a live miniature with made-up people</span>
+        </div>
+        <div class="preview-body">
+          <div class="pv-list">
+            <div class="pv-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <label for="pv-q" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search the demo contacts</label>
+              <input id="pv-q" type="search" placeholder="Search people, orgs, tags" autocomplete="off">
+            </div>
+            <p class="pv-meta" id="pv-meta" aria-live="polite"></p>
+            <ul class="pv-rows" id="pv-rows"></ul>
+          </div>
+          <div class="pv-detail" id="pv-detail" aria-live="polite"></div>
+        </div>
       </div>
+      <p class="preview-note">Search, open a person and log a touchpoint. Everything here runs in your browser and nothing is saved; the real app keeps it in your SQLite file.</p>
     </div>
   </section>
 
-  <section class="stats">
+  <section class="section" id="features">
     <div class="wrap">
-      <div class="stat-grid">
-        <div class="stat-cell"><span class="num">5</span><span class="label">MCP tools</span></div>
-        <div class="stat-cell"><span class="num">169</span><span class="label">tests passing</span></div>
-        <div class="stat-cell"><span class="num">127.0.0.1</span><span class="label">only — never on the network</span></div>
-        <div class="stat-cell"><span class="num">0</span><span class="label">accounts required to start</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="features">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">What it actually does</span>
+      <div class="section-head reveal">
+        <span class="eyebrow">What it does</span>
         <h2>Not a CRM. A rolodex with judgment built in.</h2>
-        <p>Every install is one person's own data. No accounts, no team seats, no server to trust.</p>
+        <p>Every install is one person's own data. There are no accounts, no team seats and no server to trust.</p>
       </div>
-      <div class="grid">
-        <div class="index-card">
-          <span class="tag">Storage</span>
-          <h3>Local SQLite, full stop</h3>
-          <p>Your contacts live in one file on your own disk. No hosted database, no vendor to go out of business.</p>
-        </div>
-        <div class="index-card">
-          <span class="tag">Judgment</span>
-          <h3>Verdict &amp; next step</h3>
-          <p>Every contact carries a real read on the relationship — strong, watch, referral-only, pass — plus what to do next.</p>
-        </div>
-        <div class="index-card">
-          <span class="tag">Follow-up</span>
-          <h3>Who's gone cold</h3>
-          <p>A configurable follow-up window surfaces contacts with an open next step and no recent touch.</p>
-        </div>
-        <div class="index-card">
-          <span class="tag">Sync</span>
-          <h3>Google Contacts, one-way</h3>
-          <p>Pull from Google Contacts without losing your own notes — verdict, angle, and next step always survive a sync.</p>
-        </div>
-        <div class="index-card">
-          <span class="tag">Secrets</span>
-          <h3>OS Keychain, not a .env</h3>
-          <p>OAuth credentials live in your operating system's keychain through a pluggable adapter — never a file, env var, or log.</p>
-        </div>
-        <div class="index-card">
-          <span class="tag">Agents</span>
-          <h3>MCP-ready</h3>
-          <p>Add rolodex to Claude or any MCP host and an agent can search, log, and update your rolodex directly.</p>
-        </div>
+      <div class="cap-grid">
+        <article class="cap reveal">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+          <h3>Find anyone fast</h3>
+          <p>Full-text search across names, orgs, notes and tags. Press <code>/</code> from anywhere in the app.</p>
+        </article>
+        <article class="cap reveal">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <h3>Log a touchpoint in seconds</h3>
+          <p>Every contact page opens with the log form ready: pick call, meeting, email or DM, write what happened, save.</p>
+        </article>
+        <article class="cap reveal">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <h3>A verdict and a next step</h3>
+          <p>Each person carries your read on the relationship (strong, watch, referral only, pass) plus what to do next.</p>
+        </article>
+        <article class="cap reveal">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <h3>See who's gone cold</h3>
+          <p>Follow-ups lists everyone with an open next step and no touch inside your window. You set the window and the grace period.</p>
+        </article>
+        <article class="cap reveal">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
+          <h3>Two-way Google Contacts sync</h3>
+          <p>Pull, push or both, on your own OAuth credentials. Your verdicts, angles and next steps stay local and survive every sync.</p>
+        </article>
+        <article class="cap reveal">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          <h3>Secrets in your keychain</h3>
+          <p>OAuth credentials live in the OS keychain (or Portunus, if you run it), never in a file, an env var or a log.</p>
+        </article>
+      </div>
+
+      <div class="shots">
+        <figure class="shot reveal">
+          <picture>
+            <source srcset="assets/shot-list-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/shot-list-light.png" width="1650" height="960" alt="The rolodex contact list: a search bar and a table of made-up people with their verdict, next step and when you last spoke.">
+          </picture>
+          <figcaption><strong>Contacts.</strong> Search everything, see each verdict and next step, and when you last spoke.</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <picture>
+            <source srcset="assets/shot-person-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/shot-person-light.png" width="1650" height="960" alt="A made-up contact's page: the log-a-touchpoint form, verdict pills with a one-line meaning, next step, history and details.">
+          </picture>
+          <figcaption><strong>A person.</strong> Log a touchpoint straight away, set the verdict, and read the history.</figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <section class="detail">
+  <section class="section how" id="how">
     <div class="wrap">
-      <div class="detail-layout">
-        <div class="card-frame">
-          <div class="chrome"><span></span><span></span><span></span></div>
-          <img src="assets/screenshot-detail.png" alt="A contact detail screen showing organization, role, verdict, next step, tags, and interaction history" loading="lazy">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>Four ways in, one store, one file.</h2>
+        <p>The app, the MCP server, the CLI and service mode all call the same store, so a contact logged by an agent shows up in the app straight away.</p>
+      </div>
+      <figure class="diagram reveal" aria-label="Diagram: the desktop app, MCP server, CLI and service mode all use one shared store, which writes a single SQLite file and syncs both ways with Google Contacts.">
+        <div class="d-col">
+          <div class="d-box"><strong>Desktop app &amp; browser UI</strong><span>Electron, or <code>npm run shell</code></span></div>
+          <div class="d-box"><strong>MCP server</strong><span>Claude, or any MCP host, over stdio</span></div>
+          <div class="d-box"><strong>CLI</strong><span><code>rolodex search</code>, <code>log</code>, <code>followups</code>…</span></div>
+          <div class="d-box"><strong>Service mode</strong><span><code>rolodex serve</code>, signed HTTP for a host</span></div>
         </div>
-        <div class="copy">
-          <span class="eyebrow">Beyond a name and email</span>
-          <h2>Every contact carries the whole relationship</h2>
-          <p>
-            How you met, what they do, the angle of the partnership, and a
-            running log of every call, email, and meeting — searchable,
-            and never silently overwritten by a sync.
-          </p>
-          <ul>
-            <li>Org, role, and how you met</li>
-            <li>Full-text search across every field</li>
-            <li>Interaction history with timestamps and channel</li>
-            <li>Tags for your own categorization</li>
-          </ul>
+        <div class="d-arrow" aria-hidden="true"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h38M32 5l8 7-8 7"/></svg></div>
+        <div class="d-box d-core">
+          <strong>One shared store</strong>
+          <span>Contacts, verdicts, next steps, touchpoints, follow-up rules</span>
+          <span class="db">rolodex.db (SQLite)</span>
         </div>
+        <div class="d-arrow" aria-hidden="true"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 2 12l8 7M34 5l8 7-8 7M2 12h40"/></svg></div>
+        <div class="d-box d-google"><strong>Google Contacts</strong><span>Optional. Pull, push or both, on your own OAuth client.</span></div>
+      </figure>
+      <div class="d-note">
+        <div class="reveal"><strong>Local by default</strong>The server binds to 127.0.0.1, so nothing on your network can reach it.</div>
+        <div class="reveal"><strong>Your notes stay yours</strong>Verdict, angle and next step never go to Google. A sync can't overwrite them.</div>
+        <div class="reveal"><strong>One Google scope</strong>Sync asks for Google Contacts only (read and write), on an OAuth client you create. The token stays in your keychain.</div>
+        <div class="reveal"><strong>No login screen</strong>It's single-user: your OS account is the access control. Agents get exactly the six MCP tools, nothing more.</div>
       </div>
     </div>
   </section>
 
-  <section class="agents">
+  <section class="section" id="quickstart">
     <div class="wrap">
-      <div class="agents-grid">
-        <div>
-          <span class="eyebrow">Secondary surface</span>
-          <h2>Let your AI agents use it too</h2>
-          <p style="color: var(--ink-soft); max-width: 52ch;">
-            The standalone app is the primary way to use rolodex — but a
-            stdio MCP server ships alongside it, wired to the exact same
-            store. Add it to Claude Code or any MCP host, and a
-            <a href="https://github.com/mdostal/rolodex/blob/main/.claude/skills/rolodex/SKILL.md">bundled skill</a>
-            teaches the agent how to use it well: search before creating,
-            never fabricate a match, respect the verdict enum.
-          </p>
-        </div>
-        <div class="tool-list">
-          <div><strong>rolodex_upsert</strong> — add or update a contact</div>
-          <div><strong>rolodex_search</strong> — full-text search</div>
-          <div><strong>rolodex_followups</strong> — who's gone cold</div>
-          <div><strong>rolodex_log_interaction</strong> — log a touch</div>
-          <div><strong>rolodex_sync_google</strong> — one-way pull from Google Contacts</div>
-        </div>
+      <div class="section-head reveal">
+        <span class="eyebrow">Quickstart</span>
+        <h2>Running locally takes a minute.</h2>
+        <p>You need Node 22 or newer. There's no account, no signup and no install script phoning home.</p>
       </div>
-    </div>
-  </section>
 
-  <section class="start">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Get started</span>
-        <h2>Running locally takes a minute</h2>
-        <p>Requires Node ≥ 22. No account, no signup, no install script phoning home.</p>
+      <div class="tabs" role="tablist" aria-label="Ways to run rolodex">
+        <button type="button" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="true">Install</button>
+        <button type="button" role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="false" tabindex="-1">Desktop</button>
+        <button type="button" role="tab" id="tab-mcp" aria-controls="panel-mcp" aria-selected="false" tabindex="-1">MCP server</button>
+        <button type="button" role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">CLI</button>
+        <button type="button" role="tab" id="tab-serve" aria-controls="panel-serve" aria-selected="false" tabindex="-1">Service mode</button>
       </div>
-      <pre><span class="comment"># clone and install</span>
-<span class="prompt">$</span> git clone https://github.com/mdostal/rolodex.git
-<span class="prompt">$</span> cd rolodex &amp;&amp; npm install
 
-<span class="comment"># run the app</span>
-<span class="prompt">$</span> npm run shell
-<span class="comment"># → http://127.0.0.1:PORT, first-run wizard walks you through the rest</span></pre>
-      <div class="tech-chips">
-        <span>TypeScript</span>
-        <span>Node.js 22+</span>
-        <span>node:sqlite (FTS5)</span>
-        <span>@modelcontextprotocol/sdk</span>
-        <span>googleapis</span>
-        <span>zod</span>
-        <span>no framework, no bundler</span>
+      <div class="panel" role="tabpanel" id="panel-app" aria-labelledby="tab-app" tabindex="0">
+        <p>Clone, install and start the app. It opens in your browser, and a five-step setup picks where your database lives and, if you like, connects Google.</p>
+        <pre class="code"><button class="copy-btn" type="button" data-copy="git clone https://github.com/mdostal/rolodex.git&#10;cd rolodex &amp;&amp; npm install&#10;npm run shell">Copy</button><span class="c"># clone and install</span>
+<span class="p">$ </span>git clone https://github.com/mdostal/rolodex.git
+<span class="p">$ </span>cd rolodex &amp;&amp; npm install
+
+<span class="c"># start the app (http://localhost:4173, loopback only)</span>
+<span class="p">$ </span>npm run shell</pre>
+        <figure class="setup-shot">
+          <picture>
+            <source srcset="assets/shot-setup-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/shot-setup-light.png" width="1116" height="920" alt="The first screen you see: rolodex setup, welcome step, with five steps (Welcome, Database, Secrets, Google, Finish).">
+          </picture>
+          <figcaption>What you see first: a five-step setup. Google is optional; skip it and you land in an empty contact list.</figcaption>
+        </figure>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop" tabindex="0" hidden>
+        <p>Rolodex also comes as a desktop app. Each tagged release has installers: a .dmg for macOS (Apple silicon), a Setup .exe for Windows, and an .AppImage or .deb for Linux.</p>
+        <p><a class="btn btn-primary" href="https://github.com/mdostal/rolodex/releases/latest">Download the desktop app</a></p>
+        <p>Or run and build it from source:</p>
+        <pre class="code"><button class="copy-btn" type="button" data-copy="npm install&#10;npm run electron">Copy</button><span class="p">$ </span>npm install
+<span class="p">$ </span>npm run electron           <span class="c"># run the desktop app from source</span>
+<span class="p">$ </span>npm run electron:package   <span class="c"># build a .dmg / .exe / .AppImage locally</span></pre>
+        <p class="callout"><strong>Builds are unsigned for now.</strong> On macOS, right-click the app and choose Open the first time. On Windows, choose More info, then Run anyway. macOS is the platform tested end to end so far.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" tabindex="0" hidden>
+        <p>Add the stdio MCP server to Claude Desktop, Claude Code or any MCP host. Each tool's description carries its own guardrails: search before creating, never invent a match, and delete is permanent.</p>
+        <pre class="code"><button class="copy-btn" type="button" data-copy='{&#10;  "mcpServers": {&#10;    "rolodex": {&#10;      "command": "node",&#10;      "args": ["--experimental-sqlite", "/path/to/rolodex/dist/mcp/server.js"],&#10;      "env": { "ROLODEX_DB": "/path/to/your/rolodex.db" }&#10;    }&#10;  }&#10;}'>Copy</button>{
+  "mcpServers": {
+    "rolodex": {
+      "command": "node",
+      "args": ["--experimental-sqlite", "/path/to/rolodex/dist/mcp/server.js"],
+      "env": { "ROLODEX_DB": "/path/to/your/rolodex.db" }
+    }
+  }
+}</pre>
+        <table class="tool-table">
+          <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td>rolodex_search</td><td>Full-text search across every field</td></tr>
+            <tr><td>rolodex_upsert</td><td>Add a contact, or update one you found</td></tr>
+            <tr><td>rolodex_log_interaction</td><td>Log a call, meeting, email or DM</td></tr>
+            <tr><td>rolodex_followups</td><td>List who's due a follow-up</td></tr>
+            <tr><td>rolodex_sync_google</td><td>Sync with Google Contacts: pull, push or both</td></tr>
+            <tr><td>rolodex_delete</td><td>Delete a contact (permanent)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" tabindex="0" hidden>
+        <p>The same handlers as a plain, scriptable command, for tooling that doesn't speak MCP.</p>
+        <pre class="code"><button class="copy-btn" type="button" data-copy='rolodex search "Fieldnote"'>Copy</button><span class="p">$ </span>rolodex upsert --name "Ezra Cohen" --org "Fieldnote Labs" --role Founder --verdict strong
+<span class="p">$ </span>rolodex search "Fieldnote"
+<span class="p">$ </span>rolodex log &lt;contactId&gt; "Intro call, wants the Q1 review." --channel call
+<span class="p">$ </span>rolodex followups
+<span class="p">$ </span>rolodex sync-google --direction both
+<span class="p">$ </span>rolodex --help</pre>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-serve" aria-labelledby="tab-serve" tabindex="0" hidden>
+        <p><code>rolodex serve</code> runs headless as a backend for a host such as Pantheon: signed HTTP on <code>POST /v1/&lt;operation&gt;</code>, an open <code>GET /v1/health</code>, no UI and no MCP. Every call needs a bearer service token and an HMAC signature.</p>
+        <pre class="code"><button class="copy-btn" type="button" data-copy="podman build -t rolodex .">Copy</button><span class="p">$ </span>podman build -t rolodex .
+<span class="p">$ </span>podman run --rm -p 4180:4180 --read-only --tmpfs /tmp \
+    -v rolodex-data:/data -v ./secrets:/pantheon-secrets/rolodex:ro rolodex
+<span class="p">$ </span>curl localhost:4180/v1/health</pre>
+        <p class="callout">See <a href="https://github.com/mdostal/rolodex/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a> for the signature scheme, status codes and field mapping.</p>
       </div>
     </div>
   </section>
@@ -375,16 +521,23 @@
 <footer class="site">
   <div class="wrap">
     <div class="footer-cta">
-      <h2>Own your rolodex.</h2>
-      <p>Clone it, run it, and it's yours — no account required.</p>
-      <a class="btn btn-primary" href="https://github.com/mdostal/rolodex/releases/latest">Get rolodex</a>
+      <div>
+        <h2>Own your rolodex.</h2>
+        <p>Clone it, run it, and it's yours. No account required.</p>
+      </div>
+      <div class="cta-row" style="margin-top:0">
+        <a class="btn btn-primary" href="#quickstart">Get started</a>
+        <a class="btn btn-secondary" href="https://github.com/mdostal/rolodex">View on GitHub</a>
+      </div>
     </div>
     <div class="footer-row">
-      <p>MIT licensed. Built by Mathew Dostal.</p>
+      <p>MIT licensed. Built by <a href="https://mdostal.com">Mathew Dostal</a>.</p>
       <div class="footer-links">
-        <a href="https://github.com/mdostal/rolodex/blob/main/LICENSE">License</a>
+        <a href="https://github.com/mdostal/rolodex#readme">README</a>
+        <a href="https://github.com/mdostal/rolodex/blob/main/docs/ARCHITECTURE.md">Architecture</a>
         <a href="https://github.com/mdostal/rolodex/blob/main/CHANGELOG.md">Changelog</a>
-        <a href="https://github.com/mdostal/rolodex/releases/latest">Latest release</a>
+        <a href="https://github.com/mdostal/rolodex/releases">Releases</a>
+        <a href="https://github.com/mdostal/rolodex/blob/main/LICENSE">License</a>
       </div>
     </div>
     <div class="support">
@@ -399,5 +552,124 @@
   </div>
 </footer>
 
+<script>
+  "use strict";
+  // Interactive preview. Every person below is made up.
+  const PEOPLE = [
+    { id: "ada", name: "Ada Fenwick", org: "Lattice Works", role: "CTO", verdict: "strong", next: "Send the migration write-up", tags: ["data", "austin"],
+      history: [{ ch: "Email", when: "Nov 3", note: "Sent the case study; she forwarded it to her VP." }, { ch: "Meeting", when: "Oct 9", note: "Coffee at the conference. Interested in a Q1 review." }] },
+    { id: "bruno", name: "Bruno Okafor", org: "Harbor & Pine", role: "Head of Product", verdict: "watch", next: "Check in after their funding round", tags: ["product"],
+      history: [{ ch: "Call", when: "Oct 21", note: "Raising in January. Revisit after." }] },
+    { id: "chloe", name: "Chloe Marchetti", org: "Brightwell Health", role: "VP Engineering", verdict: "strong", next: "Draft proposal for HIPAA audit", tags: ["health", "security"],
+      history: [{ ch: "Meeting", when: "Dec 12", note: "Scoped the audit. Wants a proposal by Friday." }, { ch: "DM", when: "Nov 28", note: "Asked about compliance tooling." }] },
+    { id: "dmitri", name: "Dmitri Vasquez", org: "Northstar Freight", role: "Founder", verdict: "referral", next: "", tags: ["logistics"],
+      history: [{ ch: "Call", when: "Jul 14", note: "Not a fit himself; happy to refer peers." }] },
+    { id: "elena", name: "Elena Sato", org: "Quiet Pixel", role: "Design Director", verdict: "watch", next: "Share the joint pitch deck", tags: ["design", "agency"],
+      history: [{ ch: "Email", when: "Oct 30", note: "Open to a joint pitch for a fintech client." }] },
+    { id: "priya", name: "Priya Nair", org: "Tidewater Labs", role: "Staff Engineer", verdict: "strong", next: "Introduce to Ada", tags: ["data", "platform"],
+      history: [{ ch: "Meeting", when: "Dec 2", note: "Pairing session on the ingest pipeline." }] },
+  ];
+  const vIcon = (body) => '<svg class="vi" viewBox="0 0 12 12" aria-hidden="true" focusable="false">' + body + "</svg>";
+  const VERDICT = { strong: "Strong", watch: "Watch", referral: "Referral only" };
+  const VICON = {
+    strong: vIcon('<circle cx="6" cy="6" r="4.5" fill="currentColor"/>'),
+    watch: vIcon('<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.8a4.2 4.2 0 0 1 0 8.4z" fill="currentColor"/>'),
+    referral: vIcon('<path d="M6 1.4 10.6 6 6 10.6 1.4 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'),
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const initials = (n) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
+  const rowsEl = document.getElementById("pv-rows");
+  const metaEl = document.getElementById("pv-meta");
+  const detailEl = document.getElementById("pv-detail");
+  const q = document.getElementById("pv-q");
+  let selected = "ada";
+
+  function renderRows() {
+    const term = q.value.trim().toLowerCase();
+    const hits = PEOPLE.filter((p) => !term || [p.name, p.org, p.role, p.next, p.tags.join(" ")].join(" ").toLowerCase().includes(term));
+    metaEl.textContent = term ? hits.length + " of " + PEOPLE.length + " match “" + q.value.trim() + "”" : PEOPLE.length + " people";
+    rowsEl.replaceChildren();
+    if (!hits.length) {
+      const li = document.createElement("li"); li.className = "pv-empty"; li.textContent = "Nobody matches. Try “data” or “Harbor”.";
+      rowsEl.append(li); return;
+    }
+    for (const p of hits) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pv-row"; b.setAttribute("aria-pressed", String(p.id === selected));
+      b.insertAdjacentHTML("beforeend",
+        '<span class="avatar" aria-hidden="true">' + esc(initials(p.name)) + "</span>" +
+        '<span><span class="pv-name">' + esc(p.name) + '</span><span class="pv-sub">' + esc(p.role + " · " + p.org) + "</span></span>" +
+        '<span class="verdict ' + p.verdict + '">' + VICON[p.verdict] + esc(VERDICT[p.verdict]) + "</span>");
+      b.addEventListener("click", () => { selected = p.id; renderRows(); renderDetail(); });
+      li.append(b); rowsEl.append(li);
+    }
+  }
+
+  function renderDetail(freshIndex) {
+    const p = PEOPLE.find((x) => x.id === selected);
+    detailEl.replaceChildren();
+    detailEl.insertAdjacentHTML("beforeend",
+      '<div class="pv-head"><span class="avatar" aria-hidden="true">' + esc(initials(p.name)) + "</span>" +
+      "<div><h3>" + esc(p.name) + '</h3><span class="pv-sub">' + esc(p.role + " · " + p.org) + "</span></div></div>" +
+      '<div class="pv-chips"><span class="pv-chip"><b>Verdict</b><span class="verdict ' + p.verdict + '">' + VICON[p.verdict] + esc(VERDICT[p.verdict]) + "</span></span>" +
+      (p.next ? '<span class="pv-chip"><b>Next</b>' + esc(p.next) + "</span>" : "") + "</div>" +
+      '<form class="pv-log" id="pv-log"><label for="pv-note" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">What happened?</label>' +
+      '<input id="pv-note" placeholder="What happened? e.g. Quick call, send the deck" autocomplete="off" required>' +
+      '<button type="submit">Log touchpoint</button></form>' +
+      '<p class="pv-status" id="pv-status" role="status">' + (freshIndex === 0 ? "Logged. (Demo only: nothing is saved.)" : "") + "</p>" +
+      '<span class="pv-label">History (' + p.history.length + ")</span>" +
+      '<ol class="pv-history">' + p.history.map((h, i) =>
+        "<li" + (i === freshIndex ? ' class="fresh"' : "") + '><span class="when">' + esc(h.ch + " · " + h.when) + "</span><br>" + esc(h.note) + "</li>").join("") + "</ol>");
+    document.getElementById("pv-log").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("pv-note");
+      const note = input.value.trim(); if (!note) return;
+      p.history.unshift({ ch: "Call", when: "Today", note });
+      renderDetail(0);
+      document.getElementById("pv-note").focus();
+    });
+  }
+  q.addEventListener("input", renderRows);
+  renderRows(); renderDetail();
+
+  // Quickstart tabs (WAI-ARIA tabs pattern: arrow keys move between tabs).
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  function selectTab(tab, focus) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    }
+    if (focus) tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t, false));
+    t.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (e.key === "Home") { e.preventDefault(); selectTab(tabs[0], true); }
+      else if (e.key === "End") { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
+      else if (d) { e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
+
+  // Copy buttons.
+  document.querySelectorAll(".copy-btn").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
+    catch { b.textContent = "Select and copy"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1600);
+  }));
+
+  // Scroll reveal (transform only; skipped entirely under reduced motion).
+  const reveals = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    reveals.forEach((el) => el.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    reveals.forEach((el) => io.observe(el));
+  }
+</script>
 </body>
 </html>

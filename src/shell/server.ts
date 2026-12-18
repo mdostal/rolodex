@@ -11,7 +11,7 @@ import { localStore } from "../lib/local-scope.js";
 import type { Contact, Interaction } from "../lib/types.js";
 import { createSecretsAdapter, isPortunusAvailable as defaultIsPortunusAvailable, type CreateSecretsAdapterOptions, type SecretsAdapter } from "../lib/secrets-adapter.js";
 import { checkSecretsCapability } from "../lib/secrets-check.js";
-import { applyPullToStore, createGoogleSync, deleteContactEverywhere, pushAllToGoogle, GOOGLE_OAUTH_TOKEN_KEY } from "../lib/google-sync.js";
+import { applyPullToStore, createGoogleSync, deleteContactEverywhere, pushAllToGoogle, GOOGLE_OAUTH_TOKEN_KEY, type GoogleSync } from "../lib/google-sync.js";
 import { connectGoogleAccount as defaultConnectGoogleAccount, type ConnectGoogleAccountOptions } from "../lib/google-oauth-flow.js";
 import {
   checkDbPathWritable,
@@ -62,6 +62,9 @@ import {
  * detection; the timestamp is just useful metadata if it's ever inspected. */
 const WIZARD_COMPLETED_KEY = "wizard.completed";
 
+/** Paths the single-page shell routes itself (see parseRoute() in index.html). */
+const APP_ROUTE = /^\/(?:follow-ups|settings|new|contact\/[^/]+(?:\/edit)?)\/?$/;
+
 /** SecretsAdapter key for the pasted Google OAuth client credentials, stored
  * as `JSON.stringify({ clientId, clientSecret })`. Matches the key name the
  * setup-wizard design brief documents. A future story adds
@@ -111,6 +114,11 @@ export interface RolodexServerOptions {
    * Defaults to the real `connectGoogleAccount`. Injectable so tests can
    * substitute a fake and never open a real browser tab or talk to Google. */
   connectGoogleAccount?: (opts: ConnectGoogleAccountOptions) => Promise<void>;
+  /** Google Contacts sync used by the pull/push/delete routes. Defaults to
+   * the real People-API-backed `createGoogleSync({ secrets })`. Injectable
+   * so tests and the UI sandbox can run sync against a stub, never a real
+   * Google account. */
+  googleSync?: GoogleSync;
   /** Probes whether the real `portunus` CLI is available (src/lib/secrets-
    * adapter.ts's isPortunusAvailable), used only by the wizard's Secrets
    * screen to decide whether to show a Keychain/Portunus choice at all.
@@ -196,7 +204,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
   const secretsCapabilityFactory = opts.secretsCapabilityFactory ?? createSecretsAdapter;
   // Shares this server's `secrets` adapter so a one-shot sync reads the same
   // OAuth client credentials the wizard's Google-connect step wrote.
-  const googleSync = createGoogleSync({ secrets });
+  const googleSync = opts.googleSync ?? createGoogleSync({ secrets });
   const connectGoogleAccount = opts.connectGoogleAccount ?? defaultConnectGoogleAccount;
   const isPortunusAvailable = opts.isPortunusAvailable ?? (() => defaultIsPortunusAvailable());
 
@@ -425,7 +433,14 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
       // the Settings screen's account-status line needs that distinction.
       const googleSignedIn = (await secrets.get(GOOGLE_OAUTH_TOKEN_KEY)) !== undefined;
       const secretsResult = await checkSecretsCapability(secretsCapabilityFactory);
-      sendJson(res, 200, { dbPath, googleConfigured, googleSignedIn, secrets: secretsResult });
+      // When the last pull/push happened, for the Settings account line. Only
+      // after setup: before it, opening the store would create the database.
+      let googleSync: { lastPullAt?: string; lastPushAt?: string } | undefined;
+      if (googleSignedIn && (await isWizardCompleted())) {
+        const state = (await getStore()).getGoogleSyncState();
+        googleSync = { lastPullAt: state.lastPullAt, lastPushAt: state.lastPushAt };
+      }
+      sendJson(res, 200, { dbPath, googleConfigured, googleSignedIn, googleSync, secrets: secretsResult });
       return;
     }
 
@@ -468,6 +483,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
           ".svg": "image/svg+xml",
           ".png": "image/png",
           ".ico": "image/x-icon",
+          ".woff2": "font/woff2",
         };
         let assetName: string;
         try {
@@ -605,38 +621,6 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         }
       }
 
-      // GET/PUT /api/settings/appearance — persisted {theme, iconId}, read by
-      // GET / to server-side-inject the active theme attribute and favicon
-      // links into index.html on every request (see below). Same
-      // wizard-completion gate and validate-then-persist shape as
-      // /api/settings/follow-up above.
-      if (parts[0] === "api" && parts[1] === "settings" && parts.length === 3 && parts[2] === "appearance") {
-        if (!(await isWizardCompleted())) {
-          sendJson(res, 409, { error: "setup not complete" });
-          return;
-        }
-        const s = await getStore();
-
-        if (req.method === "GET") {
-          sendJson(res, 200, s.getAppearance());
-          return;
-        }
-
-        if (req.method === "PUT") {
-          const body = (await readJsonBody(req)) as { theme?: unknown; iconId?: unknown };
-          const isValidTheme = (v: unknown): v is "default" | "brass" => v === "default" || v === "brass";
-          const isValidIconId = (v: unknown): v is number =>
-            typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10;
-          if (!isValidTheme(body.theme) || !isValidIconId(body.iconId)) {
-            sendJson(res, 400, { error: "theme must be 'default' or 'brass', iconId must be an integer 1-10" });
-            return;
-          }
-          s.setAppearance({ theme: body.theme, iconId: body.iconId });
-          sendJson(res, 200, s.getAppearance());
-          return;
-        }
-      }
-
       if (parts[0] === "api" && parts[1] === "contacts") {
         // Main app routes are only meaningful once setup has resolved a real
         // DB location — refuse rather than silently constructing Store
@@ -697,6 +681,21 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
             if (Number.isFinite(n) && n > 0) searchOpts.limit = n;
           }
           sendJson(res, 200, s.search(q, searchOpts));
+          return;
+        }
+
+        // GET /api/contacts/last-touch — { [contactId]: latest interaction
+        // date } for every readable contact with at least one touchpoint. The
+        // list view shows it as "Last touch"; one request instead of one per
+        // row. Checked ahead of the :id block, like search.
+        if (req.method === "GET" && parts.length === 3 && parts[2] === "last-touch") {
+          const latest: Record<string, string> = {};
+          for (const c of s.list()) {
+            for (const i of s.listInteractions(c.id)) {
+              if (!latest[c.id] || i.at > latest[c.id]!) latest[c.id] = i.at;
+            }
+          }
+          sendJson(res, 200, latest);
           return;
         }
 
@@ -850,28 +849,14 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         }
       }
 
-      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+      // The shell's own client-side routes (/follow-ups, /settings, /new,
+      // /contact/:id, /contact/:id/edit) are real paths, so a reload or a
+      // pasted link lands on the right screen. An explicit list, not a
+      // catch-all: every other path is still a 404.
+      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || APP_ROUTE.test(url.pathname))) {
         const completed = await isWizardCompleted();
         const htmlPath = completed ? indexHtmlPath : wizardHtmlPath;
-        let html = await readFile(htmlPath, "utf8");
-        // index.html is read fresh off disk on every request (no caching),
-        // so the active appearance settings are injected here rather than
-        // hydrated client-side — no flash-of-wrong-theme/icon is possible.
-        // wizard.html never gets this treatment: appearance settings live in
-        // the settings table, which doesn't exist meaningfully before the
-        // wizard itself has run.
-        if (completed) {
-          const s = await getStore();
-          const { theme, iconId } = s.getAppearance();
-          if (theme === "brass") {
-            html = html.replace('<html lang="en">', '<html lang="en" data-theme="brass">');
-          }
-          html = html
-            .replace("/assets/favicon.ico", `/assets/icon-c${iconId}.ico`)
-            .replace("/assets/favicon-32.png", `/assets/icon-c${iconId}-32.png`)
-            .replace("/assets/favicon-16.png", `/assets/icon-c${iconId}-16.png`)
-            .replace("/assets/apple-touch-icon.png", `/assets/icon-c${iconId}-180.png`);
-        }
+        const html = await readFile(htmlPath, "utf8");
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         res.end(html);
         return;

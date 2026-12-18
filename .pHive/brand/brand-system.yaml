@@ -1,0 +1,229 @@
+# Rolodex brand system
+# Produced for the ui-overhaul-1218 Ariadne pass. Conforms to
+# hive/references/brand-system-schema.yaml (colors / typography / spacing /
+# radius / personality), with additive blocks for the two themes, verdicts,
+# shadow, motion, logo, contrast, assumptions and concept_directions.
+# Consumed by /design-system -> .pHive/brand/tokens.json
+brand:
+  name: "Rolodex"
+  repo: "github.com/mdostal/rolodex"
+  product: "Local-first relationship rolodex: contacts in a local SQLite file, Google Contacts two-way sync, search, verdicts, next steps and a logged history of touchpoints. Ships as an Electron desktop app, a local web UI, an MCP server, a CLI and a headless service."
+
+# ---------------------------------------------------------------------------
+# Schema core: four canonical roles (light theme values; dark theme below)
+# ---------------------------------------------------------------------------
+colors:
+  primary:
+    name: "Ledger Green"
+    hex: "#3F4E40"
+    rgb: "rgb(63, 78, 64)"
+    cmyk: "cmyk(19, 0, 18, 69)"
+    pms: "TBD (screen-only; no print match commissioned)"
+    usage: "Primary buttons, brand surfaces, selected states. Text on it uses on-primary #F4F5EF (8.06:1)."
+  secondary:
+    name: "Brass"
+    hex: "#92651E"
+    rgb: "rgb(146, 101, 30)"
+    cmyk: "cmyk(0, 31, 79, 43)"
+    pms: "TBD (screen-only; no print match commissioned)"
+    usage: "Marks, fills, card-file corners, focus accents, decorative rules. Not for body text: use brass-text #7E5617 when brass is set as text."
+  neutral:
+    name: "Ink"
+    hex: "#1C2420"
+    rgb: "rgb(28, 36, 32)"
+    cmyk: "cmyk(22, 0, 11, 86)"
+    pms: "TBD (screen-only; no print match commissioned)"
+    usage: "Body text and headings. Secondary text uses ink-soft #4F5A54."
+  surface:
+    name: "Paper"
+    hex: "#E8EAE3"
+    rgb: "rgb(232, 234, 227)"
+    cmyk: "cmyk(1, 0, 3, 8)"
+    pms: "TBD (screen-only; no print match commissioned)"
+    usage: "Page background. Cards sit on card #F4F5EF; sunken areas and hover use card-2 #DEE1D6."
+
+# ---------------------------------------------------------------------------
+# Full semantic palette per theme. Keys match the app's CSS custom properties:
+# --paper --card --card-2 --ink --ink-soft --rule --primary --on-primary
+# --brass --brass-text --danger --ok --verdict-strong --verdict-watch
+# --verdict-referral
+# ---------------------------------------------------------------------------
+themes:
+  light:
+    paper:            { hex: "#E8EAE3", rgb: "rgb(232, 234, 227)", cmyk: "cmyk(1, 0, 3, 8)",    usage: "Page background" }
+    card:             { hex: "#F4F5EF", rgb: "rgb(244, 245, 239)", cmyk: "cmyk(0, 0, 2, 4)",    usage: "Raised surface: cards, panels, toasts, inputs" }
+    card-2:           { hex: "#DEE1D6", rgb: "rgb(222, 225, 214)", cmyk: "cmyk(1, 0, 5, 12)",   usage: "Sunken surface, row hover, avatar wells" }
+    ink:              { hex: "#1C2420", rgb: "rgb(28, 36, 32)",    cmyk: "cmyk(22, 0, 11, 86)", usage: "Primary text" }
+    ink-soft:         { hex: "#4F5A54", rgb: "rgb(79, 90, 84)",    cmyk: "cmyk(12, 0, 7, 65)",  usage: "Secondary text, metadata, pass/none verdicts" }
+    rule:             { hex: "#C7C2AC", rgb: "rgb(199, 194, 172)", cmyk: "cmyk(0, 3, 14, 22)",  usage: "Hairline borders and dividers (decorative; not a control boundary)" }
+    primary:          { hex: "#3F4E40", rgb: "rgb(63, 78, 64)",    cmyk: "cmyk(19, 0, 18, 69)", usage: "Ledger green: primary buttons, brand" }
+    on-primary:       { hex: "#F4F5EF", rgb: "rgb(244, 245, 239)", cmyk: "cmyk(0, 0, 2, 4)",    usage: "Text and icons on primary" }
+    brass:            { hex: "#92651E", rgb: "rgb(146, 101, 30)",  cmyk: "cmyk(0, 31, 79, 43)", usage: "Marks, fills, decorative accents (non-text)" }
+    brass-text:       { hex: "#7E5617", rgb: "rgb(126, 86, 23)",   cmyk: "cmyk(0, 32, 82, 51)", usage: "Links and accent text" }
+    danger:           { hex: "#A32A1F", rgb: "rgb(163, 42, 31)",   cmyk: "cmyk(0, 74, 81, 36)", usage: "Destructive actions, errors" }
+    ok:               { hex: "#1F6B32", rgb: "rgb(31, 107, 50)",   cmyk: "cmyk(71, 0, 53, 58)", usage: "Success, sync complete" }
+    verdict-strong:   { hex: "#1F6B32", rgb: "rgb(31, 107, 50)",   cmyk: "cmyk(71, 0, 53, 58)", usage: "Verdict: strong" }
+    verdict-watch:    { hex: "#7A5A0C", rgb: "rgb(122, 90, 12)",   cmyk: "cmyk(0, 26, 90, 52)", usage: "Verdict: watch" }
+    verdict-referral: { hex: "#2F5AA8", rgb: "rgb(47, 90, 168)",   cmyk: "cmyk(72, 46, 0, 34)", usage: "Verdict: referral-only" }
+    verdict-pass:     { ref: "ink-soft", usage: "Verdict: pass (same as ink-soft)" }
+    verdict-none:     { ref: "ink-soft", usage: "Verdict: none (same as ink-soft)" }
+  dark:
+    paper:            { hex: "#1A211D", rgb: "rgb(26, 33, 29)",    cmyk: "cmyk(21, 0, 12, 87)", usage: "Page background" }
+    card:             { hex: "#212B24", rgb: "rgb(33, 43, 36)",    cmyk: "cmyk(23, 0, 16, 83)", usage: "Raised surface" }
+    card-2:           { hex: "#29342C", rgb: "rgb(41, 52, 44)",    cmyk: "cmyk(21, 0, 15, 80)", usage: "Sunken surface, row hover" }
+    ink:              { hex: "#E9EAE3", rgb: "rgb(233, 234, 227)", cmyk: "cmyk(0, 0, 3, 8)",    usage: "Primary text" }
+    ink-soft:         { hex: "#A6B0A7", rgb: "rgb(166, 176, 167)", cmyk: "cmyk(6, 0, 5, 31)",   usage: "Secondary text, pass/none verdicts" }
+    rule:             { hex: "#3A483E", rgb: "rgb(58, 72, 62)",    cmyk: "cmyk(19, 0, 14, 72)", usage: "Hairline borders (decorative)" }
+    primary:          { hex: "#A9C2A5", rgb: "rgb(169, 194, 165)", cmyk: "cmyk(13, 0, 15, 24)", usage: "Sage: primary buttons, brand" }
+    on-primary:       { hex: "#1A211D", rgb: "rgb(26, 33, 29)",    cmyk: "cmyk(21, 0, 12, 87)", usage: "Text and icons on primary" }
+    brass:            { hex: "#D19B4C", rgb: "rgb(209, 155, 76)",  cmyk: "cmyk(0, 26, 64, 18)", usage: "Marks, fills, decorative accents" }
+    brass-text:       { hex: "#D9A65A", rgb: "rgb(217, 166, 90)",  cmyk: "cmyk(0, 24, 59, 15)", usage: "Links and accent text" }
+    danger:           { hex: "#F08C7E", rgb: "rgb(240, 140, 126)", cmyk: "cmyk(0, 42, 48, 6)",  usage: "Destructive actions, errors" }
+    ok:               { hex: "#6FCB8A", rgb: "rgb(111, 203, 138)", cmyk: "cmyk(45, 0, 32, 20)", usage: "Success" }
+    verdict-strong:   { hex: "#6FCB8A", rgb: "rgb(111, 203, 138)", cmyk: "cmyk(45, 0, 32, 20)", usage: "Verdict: strong" }
+    verdict-watch:    { hex: "#E2B65A", rgb: "rgb(226, 182, 90)",  cmyk: "cmyk(0, 19, 60, 11)", usage: "Verdict: watch" }
+    verdict-referral: { hex: "#8DB0F2", rgb: "rgb(141, 176, 242)", cmyk: "cmyk(42, 27, 0, 5)",  usage: "Verdict: referral-only" }
+    verdict-pass:     { ref: "ink-soft", usage: "Verdict: pass" }
+    verdict-none:     { ref: "ink-soft", usage: "Verdict: none" }
+
+brand_marks:
+  logo_green: { hex: "#4A594A", rgb: "rgb(74, 89, 74)", cmyk: "cmyk(17, 0, 17, 65)", usage: "Mark colour of the card-file box in the logo. Not a UI token for text or buttons." }
+
+logo:
+  status: "existing, kept"
+  description: "Deep-green card-file box with brass corners, on paper"
+  file: "src/shell/assets/icon-512.png"
+  guide_relative_path: "../../src/shell/assets/icon-512.png"
+  colours: ["#4A594A (logo green)", "#92651E-family brass corners", "#E8EAE3 paper ground"]
+
+# ---------------------------------------------------------------------------
+# WCAG 2.x contrast, computed with the relative-luminance formula (python3).
+# Text pairs need 4.5:1 (AA normal text). Non-text marks need 3:1 (1.4.11).
+# ---------------------------------------------------------------------------
+contrast:
+  method: "WCAG 2.x relative luminance, (L1 + 0.05) / (L2 + 0.05), sRGB threshold 0.03928"
+  light:
+    #                 paper  card  card-2
+    ink:              [13.09, 14.48, 11.98]
+    ink-soft:         [5.92, 6.55, 5.42]
+    primary:          [7.29, 8.06, 6.67]
+    brass-text:       [5.36, 5.93, 4.91]
+    danger:           [5.95, 6.59, 5.45]
+    ok:               [5.40, 5.97, 4.94]
+    verdict-strong:   [5.40, 5.97, 4.94]
+    verdict-watch:    [5.25, 5.81, 4.81]
+    verdict-referral: [5.50, 6.08, 5.03]
+    on-primary_on_primary: 8.06
+    brass_non_text:   [4.22, 4.67, 3.86]   # below 4.5: never use as text; passes 3:1 for marks
+    logo_green_mark:  [6.14, 6.79, 5.62]
+    rule_decorative:  [1.47, 1.63, 1.35]   # decorative hairline only
+  dark:
+    ink:              [13.56, 12.08, 10.69]
+    ink-soft:         [7.34, 6.54, 5.79]
+    primary:          [8.56, 7.62, 6.75]
+    brass-text:       [7.47, 6.65, 5.89]
+    danger:           [6.85, 6.10, 5.40]
+    ok:               [8.27, 7.37, 6.53]
+    verdict-strong:   [8.27, 7.37, 6.53]
+    verdict-watch:    [8.66, 7.71, 6.83]
+    verdict-referral: [7.52, 6.70, 5.93]
+    on-primary_on_primary: 8.56
+    brass_non_text:   [6.65, 5.92, 5.24]
+    rule_decorative:  [1.70, 1.52, 1.34]
+  flags:
+    - "Light brass #92651E is 4.22 on paper and 3.86 on card-2: below 4.5, so it is a fill/mark colour only. Set accent text in brass-text #7E5617 (4.91 or better)."
+    - "rule (both themes) is 1.3-1.7:1. Use it only for decorative dividers. Input and control boundaries must also be marked by surface change or ink-soft."
+
+typography:
+  heading_font: "Fraunces"
+  body_font: "Source Sans 3"
+  body_font_app: "-apple-system, \"Segoe UI\", system-ui, sans-serif"
+  mono_font: "JetBrains Mono"
+  stacks:
+    display: "\"Fraunces\", Georgia, \"Times New Roman\", serif"
+    body_web: "\"Source Sans 3\", -apple-system, \"Segoe UI\", system-ui, sans-serif"
+    body_app: "-apple-system, \"Segoe UI\", system-ui, sans-serif"
+    mono: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  offline_note: "The desktop app self-hosts Fraunces only (headings). Body text uses the system UI stack and mono falls back to the system monospace stack, so the app makes no network font requests and stays fully offline. Source Sans 3 and JetBrains Mono load from Google Fonts on the marketing site only."
+  scale_unit: "rem"
+  scale: [0.78, 0.88, 1, 1.15, 1.5, 2.25, 3.4]
+  scale_px_at_16: [12.48, 14.08, 16, 18.4, 24, 36, 54.4]
+  scale_roles:
+    eyebrow: 0.78   # eyebrow labels and captions (mono, uppercase)
+    small: 0.88
+    body: 1
+    h3: 1.15
+    h2: 1.5         # also the app page title
+    h1: 2.25        # marketing
+    hero: 3.4       # marketing hero
+  weights:
+    - weight: 400
+      name: "Regular"
+      usage: "Body text (Source Sans 3 / system), captions, mono paths and code"
+    - weight: 600
+      name: "SemiBold"
+      usage: "Fraunces display and headings; Source Sans 3 / system for labels, names, buttons"
+  usage_guidance: "Fraunces 600 for headings and the wordmark. Body text in Source Sans 3 on the web and the system stack in the app. JetBrains Mono for file paths, code, CLI and MCP snippets, and eyebrow labels."
+
+spacing:
+  base: 4
+  scale: [4, 8, 12, 16, 24, 32, 48, 64]
+
+radius:
+  small: 6     # controls: buttons, inputs, menus
+  medium: 10   # cards, panels, toasts
+  full: 999    # pills: verdicts, tags
+  roles:
+    control: 6
+    card: 10
+    pill: 999
+
+shadow:
+  card_light: "0 1px 0 rgba(28,36,32,.06), 0 8px 24px -12px rgba(28,36,32,.18)"
+  card_dark: "0 8px 24px -12px rgba(0,0,0,.5)"
+
+motion:
+  duration:
+    fast: "120ms"   # hover, press, colour changes
+    base: "180ms"   # toasts, menus, row expand
+    slow: "260ms"   # panel and view transitions
+  easing:
+    standard: "cubic-bezier(.2,.7,.2,1)"
+    emphasized: "cubic-bezier(.3,1.3,.5,1)"   # slight overshoot; use sparingly
+  reduced_motion: "Under prefers-reduced-motion: reduce, every transition and animation is turned off (duration 0, no transforms). State changes still happen, instantly."
+
+personality:
+  statement: "A rolodex with judgment: calm, paper-and-brass, private by default."
+  tone: "warm, precise, unhurried; an index card on a wooden desk, not a sales CRM"
+  keywords: ["local-first", "owned", "quiet", "trustworthy"]
+  voice_principles:
+    - "Say what happened, plainly: \"Logged a call with Ana, 3 days ago.\" No exclamation marks, no growth-hacking verbs."
+    - "Suggest, don't nag: next steps are notes to yourself, never overdue alarms or streaks."
+    - "Name where the data lives: a file on this machine, synced only where you said so."
+    - "Judgment is yours: verdicts are short labels (strong, watch, referral-only, pass), never scores."
+
+assumptions:
+  - "Schema roles mapped as primary = ledger green #3F4E40, secondary = brass #92651E, neutral = ink #1C2420, surface = paper #E8EAE3 (light theme). The full two-theme palette lives under themes:."
+  - "PMS values are not given and no print match was made, so every pms field reads TBD. CMYK values are a naive sRGB-to-CMYK conversion for reference only, not a press profile."
+  - "verdict-pass and verdict-none are aliases of ink-soft in each theme (per brief), so they add no new contrast pairs."
+  - "Logo green #4A594A is kept as a brand-mark colour only (brand_marks), not a UI theme token. Its dark-theme counterpart is not specified, so the logo stays on its own paper ground in dark contexts."
+  - "Contrast ratios are computed against paper, card and card-2 in the same theme. Colour cards in the guide also show ratios against pure white and black, as the hive format asks."
+  - "Brass (non-text) is judged against the 3:1 non-text threshold (WCAG 1.4.11). Light brass is under 4.5 on paper and card-2, so it is flagged as never-for-text."
+  - "rule is a decorative hairline (1.3-1.7:1). Control boundaries are assumed to be carried by surface change or ink-soft, not by rule alone."
+  - "Type scale is kept in rem as given. The schema's px scale is satisfied by scale_px_at_16 (16px root). Tokens use rem strings, not px, overriding the hive token spec's px-only rule."
+  - "Only weights 400 and 600 are used. Fraunces loads at 600 only, Source Sans 3 at 400 and 600, and JetBrains Mono at 400 (mono weight not given in the brief)."
+  - "Font fallbacks are assumed: Fraunces -> Georgia, serif; JetBrains Mono -> ui-monospace, SFMono-Regular, Menlo, Consolas, monospace. In the offline app, mono uses the system monospace stack because only Fraunces is self-hosted."
+  - "Eyebrow labels are assumed to be uppercase with 0.08em letter-spacing, set in JetBrains Mono at 0.78rem."
+  - "The schema's radius.large step does not exist in this brand; only small (6), medium (10) and full (999) are defined."
+  - "Focus indication (not in the brief) is assumed to be a 2px outline in primary with 2px offset. It is used in the previews only and is not a token."
+  - "Voice principles were derived from the given personality and tone; they are not founder-approved copy."
+  - "Shadow tokens carry a structured W3C value (colours as 8-digit hex, so alpha rounds to 0F/2E/80) plus the exact CSS string in $extensions."
+  - "tokens.json follows the current W3C DTCG draft keys ($value/$type/$description) as the brief asks, not the hive spec's older value/type keys. Dimensions and durations are strings with units (\"0.78rem\", \"120ms\") for broad tool support."
+  - "icon-512.png is an opaque RGB image with the paper ground (#E8EAE3) baked in; there is no transparent version. On dark surfaces it is shown as a paper tile with card radius (10px)."
+  - "Mockup copy (hero line, sample contacts, CLI lines, the ~/.local/share/rolodex/rolodex.db path) is illustrative; CLI commands and the db path are taken from the README."
+  - "Logo section in the guide shows the existing mark and keeps the LOGO_SECTION_PLACEHOLDER marker for a later /logo-exploration run. No new logo artwork is generated."
+
+concept_directions:
+  - "card-file emblem (refine the existing box mark)"
+  - "index-card monogram R with a brass tab"
+  - "rotary card wheel, geometric minimal"

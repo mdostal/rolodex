@@ -99,10 +99,10 @@ decision, not a gap.
 - **Launch at login** — the packaged app (not the dev server) has a native
   "start at login" toggle in Settings, backed by the OS's own login-item
   mechanism, not a launchd/systemd script bolted on from outside.
-- **A real Settings screen** — follow-up window, appearance, autostart,
-  Google account status, database location, and secrets backend (Keychain
-  vs Portunus, when available) all live in one place, reachable any time
-  from the gear icon — not just during first-run setup.
+- **A real Settings screen** — follow-up window, autostart, Google account
+  status (and push-to-Google), database location, and secrets backend
+  (Keychain vs Portunus, when available) all live in one place, reachable
+  any time from the top bar — not just during first-run setup.
 - **Real loading/error feedback** — a shared toast for one-off events
   (sync/push results, delete failures, save confirmations) and real
   loading states on every view.

@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, shell } from "electron";
 import { createRolodexServer } from "../shell/server.js";
 import { connectGoogleAccount as realConnectGoogleAccount } from "../lib/google-oauth-flow.js";
-import { createAutostartController, createOpenBrowserHandler } from "./server-options.js";
+import { createAutostartController, createOpenBrowserHandler, createWindowOpenHandler } from "./server-options.js";
 
 /**
  * Electron main process — a thin host around the existing standalone-app
@@ -60,6 +60,7 @@ function createWindow(): void {
     height: 800,
     title: "rolodex",
   });
+  mainWindow.webContents.setWindowOpenHandler(createWindowOpenHandler(shell.openExternal));
   mainWindow.loadURL(`http://localhost:${PORT}/`);
   mainWindow.on("closed", () => {
     mainWindow = null;
