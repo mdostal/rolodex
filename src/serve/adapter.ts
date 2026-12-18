@@ -1,3 +1,4 @@
+import { identityKeys, overlaps } from "../lib/dedupe.js";
 import { randomUUID } from "node:crypto";
 import { ReviewConflict, type Proposal } from "../lib/review.js";
 import { ScopeDenied, NotFound } from "../lib/scope.js";
@@ -28,8 +29,6 @@ import type {
  *
  * Field mapping (contract ↔ rolodex card):
  *   title ↔ role, notes ↔ what, emails[0] ↔ email, phones[0] ↔ phone.
- * A rolodex card holds one email and one phone, so an upsert with more than
- * one of either is refused (400) rather than silently dropping data.
  * Rolodex-only fields (met, angle, verdict, nextStep, Google ids) are never
  * touched by an upsert; a field the request leaves out keeps its value.
  */
@@ -61,8 +60,9 @@ function contactOut(c: LocalContact, scope: string): Contact {
     createdBy: c.createdBy,
     updatedBy: c.updatedBy,
     name: c.name,
-    emails: c.email ? [c.email] : [],
-    phones: c.phone ? [c.phone] : [],
+    emails: c.emails ?? [],
+    phones: c.phones ?? [],
+    handles: c.handles ?? [],
     ...(c.org ? { org: c.org } : {}),
     ...(c.role ? { title: c.role } : {}),
     ...(c.what !== undefined && c.what !== null ? { notes: c.what } : {}),
@@ -106,7 +106,7 @@ function linkOut(l: LocalLink): Link {
 }
 
 /** Per-signal weights for a candidate's score: 1 - Π(1 - w). */
-const REASON_WEIGHT = { email: 0.9, phone: 0.8, "name+org": 0.6 } as const;
+const REASON_WEIGHT = { email: 0.9, phone: 0.8, handle: 0.9, "name+org": 0.6 } as const;
 
 function candidateOut(p: CandidatePair): Candidate {
   const verdict: Verdict = p.linked ? "confirmed" : "pending";
@@ -194,11 +194,11 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     const patch = req[p.kind];
     if (!patch || !Object.keys(patch).length) throw new BadRequest("missing edit");
     if (p.kind === "contact") {
-      if (patch.emails?.length > 1 || patch.phones?.length > 1) throw new BadRequest("only one email and phone");
       const c = p.record;
       c.name = patch.name ?? c.name;
-      if (patch.emails) c.email = patch.emails[0];
-      if (patch.phones) c.phone = patch.phones[0];
+      c.emails = patch.emails ?? c.emails;
+      c.phones = patch.phones ?? c.phones;
+      c.handles = patch.handles ?? c.handles;
       c.org = patch.org ?? c.org;
       c.role = patch.title ?? c.role;
       c.what = patch.notes ?? c.what;
@@ -286,7 +286,8 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
         for (const p of queue(s)) {
           if (p.kind !== "contact") continue;
           const c = p.record;
-          if ([c.name, c.email, c.phone, c.org, c.role, c.what, ...(c.tags ?? [])].some(v => v?.toLowerCase().includes(q)))
+          if ([c.name, c.org, c.role, c.what, ...(c.emails ?? []), ...(c.phones ?? []),
+            ...(c.handles ?? []).map(h => h.value), ...(c.tags ?? [])].some(v => v?.toLowerCase().includes(q)))
             contacts.push(recordOut(p).contact!);
           if (contacts.length === limit) break;
         }
@@ -349,13 +350,13 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       const s = toLocalScopeSet(req.scopes);
       const input = req.contact;
       const rawContact = (raw.contact ?? {}) as Record<string, unknown>;
-      if (input.emails.length > 1) throw new BadRequest("a rolodex card holds one email");
-      if (input.phones.length > 1) throw new BadRequest("a rolodex card holds one phone");
       const card = {
         id: input.id ?? "",
         name: input.name,
-        email: input.emails[0],
-        phone: input.phones[0],
+        // A v1 host may materialize schema defaults for absent fields.
+        emails: input.emails.length ? input.emails : undefined,
+        phones: input.phones.length ? input.phones : undefined,
+        handles: input.handles,
         org: input.org,
         role: input.title,
         what: input.notes,
@@ -364,7 +365,18 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       } as unknown as LocalContact;
       if (needsReview(req, s)) {
         const at = new Date(now()).toISOString();
-        return submit(s, { ...proposed(s, req, "contact"), kind: "contact", updateId: input.id,
+        if (!card.name) {
+          // Handle-only requests select an existing card. Do not replace
+          // its other identities with the selector.
+          const keys = identityKeys(card, "handle");
+          const matches = store.list({ read: [s.write!] }).filter(c =>
+            (!card.id || card.id === c.id) && overlaps(keys, identityKeys(c, "handle")));
+          if (matches.length !== 1) throw new BadRequest("a handle must identify one existing card");
+          card.id = matches[0]!.id;
+          card.name = matches[0]!.name;
+          card.handles = undefined;
+        }
+        return submit(s, { ...proposed(s, req, "contact"), kind: "contact", updateId: card.id || undefined,
           record: { ...card, id: randomUUID(), createdAt: at, updatedAt: at, verdict: "none" } });
       }
       const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: writer(req, "contact") });

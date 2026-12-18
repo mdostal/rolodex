@@ -109,13 +109,14 @@ describe("googleEtag column", () => {
       );
     `);
     raw.prepare(
-      "INSERT INTO contacts (id, name, verdict, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?)",
-    ).run("pre-existing-id", "Grace Hopper", "strong", "2020-01-01T00:00:00.000Z", "2020-01-01T00:00:00.000Z");
+      "INSERT INTO contacts (id, name, email, phone, verdict, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).run("pre-existing-id", "Grace Hopper", "g@example.com", "5551234", "strong", "2020-01-01T00:00:00.000Z", "2020-01-01T00:00:00.000Z");
     raw.close();
 
     const store = new Store(dbPath);
     const existing = store.get(L, "pre-existing-id");
     expect(existing).toMatchObject({ name: "Grace Hopper", verdict: "strong" });
+    expect(existing).toMatchObject({ emails: ["g@example.com"], phones: ["5551234"], handles: [] });
     expect(existing?.googleEtag).toBeUndefined();
 
     // The column actually works post-migration, not just "didn't crash".

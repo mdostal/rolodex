@@ -3,7 +3,7 @@ import { SourceConflict } from "../lib/provenance.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { z } from "zod";
 import { NotFound, ScopeDenied } from "../lib/scope.js";
-import type { Store } from "../lib/store.js";
+import { MissingContactName, type Store } from "../lib/store.js";
 import { BadRequest, createContactsAdapter } from "./adapter.js";
 import { verifyRequest } from "./auth.js";
 import { CONTACTS_OPERATIONS, CONTRACT_SCHEMA, ScopeSetSchema, type ContactsOperation, type ScopeSet } from "./contract.js";
@@ -182,7 +182,7 @@ export function createServeServer(opts: ServeServerOptions): ServeServer {
         if (res.headersSent) return 0;
         if (err instanceof HttpError) return reply(res, err.status, { error: err.message });
         if (err instanceof SourceConflict || err instanceof ReviewConflict) return reply(res, 409, { error: err.message });
-        if (err instanceof BadRequest) return reply(res, 400, { error: err.message });
+        if (err instanceof BadRequest || err instanceof MissingContactName) return reply(res, 400, { error: err.message });
         if (err instanceof z.ZodError) return reply(res, 400, { error: "invalid request" });
         if (err instanceof ScopeDenied) return reply(res, 403, { error: err.message });
         if (err instanceof NotFound) return reply(res, 404, { error: err.message });

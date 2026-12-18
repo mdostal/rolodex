@@ -77,7 +77,7 @@ wizard, the DB-path resolver, and `SecretsAdapter`, never hardcoded or
 tracked in source.
 
 ## Data model (`src/lib/types.ts`)
-- **Contact** — `name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, timestamps`. `verdict` = strong / watch / referral-only / pass / none. `googleResourceName` links to Google People for idempotent sync. `met`/`what`/`angle`/`nextStep`/`tags`/`verdict` are **local-only** — Google has no equivalent fields for any of them.
+- **Contact** — `name, org, role, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, timestamps`. `verdict` = strong / watch / referral-only / pass / none. `googleResourceName` links to Google People for idempotent sync. `met`/`what`/`angle`/`nextStep`/`tags`/`verdict` are **local-only** — Google has no equivalent fields for any of them.
 - **Interaction** — `contactId, at, note, channel` — the touch log that (eventually) powers follow-up detection.
 
 ## Desktop shell + local server (`src/shell/server.ts`)
@@ -211,7 +211,7 @@ the Node-version caveat below. DB defaults to
 `~/.local/share/rolodex/rolodex.db` (outside the repo); override with
 `ROLODEX_DB`, or let the wizard's Database screen resolve/persist a
 different path. All access goes through the `Store` class — nothing else
-writes SQL. `upsert` dedups by `googleResourceName` then email, and preserves
+writes SQL. `upsert` dedups by `googleResourceName`, email, phone and handle, and preserves
 `createdAt`.
 
 **Node-version caveat:** `node:sqlite`'s bundled SQLite build on Node 22.x
@@ -430,7 +430,7 @@ endpoint cards' scopes.** Otherwise it is omitted — no stub, no count, no
 the three conditions in SQL (`scopeClause()` again, pointed at the link's
 `assertedInKind`/`assertedInId` columns). `connections(depth ≤ 2)` walks
 only visible links, so it can never pass through an unreadable card;
-`candidates()` suggests possible `same_as` matches (normalized email, phone,
+`candidates()` suggests possible `same_as` matches (normalized email, phone, typed handle,
 or name+org) from readable scopes only and never creates links. An endpoint
 that is missing and one that is unreadable fail identically (`NotFound`,
 same message). Deleting a card deletes every link touching it, wherever the
@@ -496,14 +496,20 @@ Other answers:
 **Contract ↔ card mapping** (`src/serve/adapter.ts`):
 
 - Field pairs are `title ↔ role`, `notes ↔ what` and `emails[0]/phones[0] ↔
-  email/phone`. A card holds one email and one phone, so an upsert with
-  more than one gets a 400 rather than losing data.
+  email/phone`. The SQLite migration backfills ordered lists from the
+  standalone primary fields. Nonempty email and phone lists replace the
+  corresponding list. Empty lists retain the v1 omission behavior.
+- `contacts-slot/1.1` adds optional handles (linkedin, github, x, site,
+  other). LinkedIn URLs use HTTPS, www.linkedin.com and a lowercase path
+  without trailing slashes, query or fragment. A nameless update uses its
+  handles to select a card in the write scope and retains its other handles.
+  A miss returns 400. A named update may replace the handle list.
 - An upsert only changes the fields it sends. Rolodex-only fields (`met`,
   `angle`, `verdict`, `nextStep`, Google ids) are never touched.
 - `candidates`:
   - Computed from readable cards with the same rules as
     `Store.candidates()`.
-  - Score is `1 − Π(1 − w)`, with weights email 0.9, phone 0.8,
+  - Score is `1 − Π(1 − w)`, with weights email 0.9, handle 0.9, phone 0.8,
     name+org 0.6.
   - A visible `same_as` link confirms a pair. A stored rejection of a
     proposed `same_as` link marks an otherwise unconfirmed pair `rejected`.

@@ -1,3 +1,5 @@
+import type { Contact } from "./types.js";
+
 // Dedup keys shared by Store.upsert() and the Google pull merge
 // (findExistingMatch), so both agree on which existing card a contact matches.
 
@@ -26,3 +28,23 @@ export function normalizeOrg(org: string | null | undefined): string | undefined
 
 /** Name key for name+org candidate matching, same normalization as orgs. */
 export const normalizeName = normalizeOrg;
+
+export const signals = ["email", "phone", "handle"] as const;
+export type Signal = typeof signals[number];
+
+export function identityKeys(c: Pick<Contact, "emails" | "phones" | "handles" | "email" | "phone">, signal: Signal): Set<string> {
+  if (signal === "handle") {
+    return new Set(c.handles?.map(({ kind, value }) => {
+      const key = kind === "github" || kind === "x" ? value.toLowerCase().replace(/^@/, "") : value;
+      return kind + ":" + key;
+    }));
+  }
+  const values = signal === "email" ? c.emails ?? [c.email] : c.phones ?? [c.phone];
+  const normalize = signal === "email" ? normalizeEmail : normalizePhone;
+  return new Set(values.map(normalize).filter((key): key is string => !!key));
+}
+
+export function overlaps(a: Set<string>, b: Set<string>): boolean {
+  for (const key of a) if (b.has(key)) return true;
+  return false;
+}

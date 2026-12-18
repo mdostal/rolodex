@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { google } from "googleapis";
 import type { Contact } from "./types.js";
-import { normalizeEmail, normalizePhone } from "./dedupe.js";
+import { identityKeys, overlaps, signals } from "./dedupe.js";
 import { createSecretsAdapter, type SecretsAdapter } from "./secrets-adapter.js";
 
 /**
@@ -437,14 +437,11 @@ export function findExistingMatch(pulled: Contact, existingContacts: readonly Co
     const byResourceName = existingContacts.find((c) => c.googleResourceName === pulled.googleResourceName);
     if (byResourceName) return byResourceName;
   }
-  const email = normalizeEmail(pulled.email);
-  if (email) {
-    const byEmail = existingContacts.find((c) => normalizeEmail(c.email) === email);
-    if (byEmail) return byEmail;
-  }
-  const phone = normalizePhone(pulled.phone);
-  if (phone) {
-    return existingContacts.find((c) => normalizePhone(c.phone) === phone);
+  for (const signal of signals) {
+    const keys = identityKeys(pulled, signal);
+    if (!keys.size) continue;
+    const match = existingContacts.find((c) => overlaps(keys, identityKeys(c, signal)));
+    if (match) return match;
   }
   return undefined;
 }
