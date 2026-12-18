@@ -28,11 +28,16 @@ export function labelsFor(card: Contact, previous: Contact | undefined, guest: G
   const labels: Labels = {};
   const supplied = guestValues(guest);
   for (const key of fields) {
-    if (card[key] == null) continue;
+    const value = card[key];
+    if (value == null) continue;
     if (supplied[key] !== undefined) {
       labels[key] = { trust: "untrusted", writer };
-    } else if (previous?.fieldTrust?.[key] && previous[key] === card[key]) {
-      labels[key] = previous.fieldTrust[key];
+    } else if (previous?.fieldTrust?.[key]) {
+      // Plain updates are not a declassification mechanism. Form controls
+      // trim whitespace and normalize line breaks even without user edits.
+      labels[key] = previous[key]?.trim() === value.trim()
+        ? previous.fieldTrust[key]
+        : { trust: "untrusted", writer };
     }
   }
   return Object.keys(labels).length ? JSON.stringify(labels) : null;

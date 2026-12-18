@@ -389,12 +389,14 @@ it("returns hostile names only as labelled data over the MCP protocol after reop
   try {
     await server.connect(right);
     await client.connect(left);
-    const result = await client.callTool({ name: "contacts_get", arguments: { id: saved.id } });
+    const { CallToolResultSchema } = await import("@modelcontextprotocol/sdk/types.js");
+    const result = CallToolResultSchema.parse(await client.callTool({ name: "contacts_get", arguments: { id: saved.id } }));
     const expected = { untrusted: { name: { ...label, value: name } } };
     expect(result.structuredContent).toMatchObject({ contact: expected });
     expect(result.content).toEqual([{ type: "text", text: JSON.stringify(result.structuredContent) }]);
     const search = parseResult(await handlers.rolodex_search({ query: "Ignore" })) as { contact: unknown }[];
-    for (const card of [saved, result.structuredContent?.contact, search[0]?.contact]) {
+    const deleted = parseResult(await handlers.rolodex_delete({ contactId: saved.id }));
+    for (const card of [saved, result.structuredContent?.contact, search[0]?.contact, deleted]) {
       expect(card).toMatchObject(expected);
       expect(card).not.toHaveProperty("name");
     }

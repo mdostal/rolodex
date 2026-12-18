@@ -56,3 +56,10 @@ Checks for this change
   through the real shell and a temporary database.
 - Keep existing unlabelled cards readable. Host contract rollout, guest
   detection outside Rolodex and changes to permissions are separate work.
+
+The signed endpoint also accepts a single request-level `untrusted`
+block. With `source.kind` set to `guest`, the service labels ordinary
+name, org, title and notes inputs too. A plain edit cannot remove a
+label. Changed text gets the current writer, and unchanged values keep
+their writer. The standalone MCP tool `contacts_get` takes `{ "id": "…" }`
+and returns `{ "contact": … }` within the local user's scope.
