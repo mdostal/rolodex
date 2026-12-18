@@ -63,12 +63,14 @@ const WriteScopeSetSchema = ScopeSetSchema.refine((scopes) => scopes.write !== u
 });
 
 const caller = z.string().trim().min(1);
+const ReviewState = z.enum(["proposed", "accepted", "merged", "rejected"]);
 const provenance = {
+  reviewState: ReviewState.optional(),
   source: SourceSchema.optional(),
   createdBy: caller.optional(),
   updatedBy: caller.optional(),
 };
-const writers = { createdBy: true, updatedBy: true } as const;
+const writers = { reviewState: true, createdBy: true, updatedBy: true } as const;
 
 export const ContactSchema = z.object({
   ...provenance,
@@ -168,10 +170,34 @@ export type Followup = z.infer<typeof FollowupSchema>;
 
 const Count = z.number().int().nonnegative();
 
-const read = { scopes: ScopeSetSchema };
+const read = { scopes: ScopeSetSchema, includeProposed: z.boolean().optional() };
+const ReviewItem = z.object({
+  state: ReviewState,
+  id: Id,
+  contact: ContactSchema.optional(),
+  updateId: Id.optional(),
+  interaction: InteractionSchema.optional(),
+  link: LinkSchema.optional(),
+  history: z.array(z.object({ action: Id, by: Id, at: Timestamp, target: Id.optional() })),
+});
 const write = { scopes: WriteScopeSetSchema, caller: caller.optional(), source: SourceSchema.optional() };
 
 export const CONTACTS_OPERATIONS = {
+  reviews: {
+    request: z.object({ scopes: ScopeSetSchema, state: ReviewState.default("proposed"), caller: caller.optional() }),
+    response: z.object({ items: z.array(ReviewItem) }),
+  },
+  review: {
+    request: z.object({
+      scopes: WriteScopeSetSchema, caller, id: Id,
+      action: z.enum(["accept", "merge", "reject", "edit"]),
+      target: Id.optional(),
+      contact: ContactInputSchema.omit({ id: true, source: true }).partial().strict().optional(),
+      interaction: InteractionInputSchema.omit({ contactId: true, source: true }).partial().strict().optional(),
+      link: z.object({ predicate: LinkPredicateSchema }).strict().optional(),
+    }).strict(),
+    response: z.object({ item: ReviewItem }),
+  },
   search: {
     request: z.object({ ...read, query: z.string(), limit: z.number().int().positive().max(500).optional() }),
     response: z.object({ contacts: z.array(ContactSchema) }),
