@@ -1,11 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
 import { atomic, SourceConflict, type Writer } from "./provenance.js";
-import { NotFound, resolveScopeSet, scopeClause, type Scope, type ScopeSet } from "./scope.js";
+import { NotFound, parseScope, resolveScopeSet, scopeClause, type Scope, type ScopeSet } from "./scope.js";
 import type { Contact, Interaction, Link } from "./types.js";
 
 export type Proposal = {
   scope: Scope;
   writer: Writer;
+  publishedId?: string;
   state: "proposed" | "accepted" | "merged" | "rejected";
   history: { action: string; by: string; at: string; target?: string }[];
 } & (
@@ -14,8 +15,8 @@ export type Proposal = {
   | { kind: "link"; record: Link }
 );
 
-function decode(row: { payload: unknown }): Proposal {
-  return JSON.parse(String(row.payload));
+function decode(payload: unknown): Proposal {
+  return JSON.parse(String(payload));
 }
 
 /** Keep drafts out of sync, FTS, graph traversal and reminder calculations. */
@@ -33,17 +34,17 @@ export class Reviews {
   list(scope: ScopeSet, state: Proposal["state"] = "proposed"): Proposal[] {
     const where = scopeClause(resolveScopeSet(scope).readable);
     return this.db.prepare(`SELECT payload FROM reviews WHERE state = ? AND ${where.sql} ORDER BY rowid`)
-      .all(state, ...where.params).map(row => decode({ payload: row.payload }));
+      .all(state, ...where.params).map(row => decode(row.payload));
   }
 
   submit(p: Proposal, visible: (item: Proposal) => boolean) {
     return atomic(this.db, () => {
-      const { kind, id } = resolveScopeSet({ read: [], write: p.scope }).write!;
+      const { kind, id } = parseScope(p.scope);
       const key = [kind, id, p.kind, p.writer.source.system, p.writer.source.ref];
       const row = this.db.prepare(`SELECT payload FROM reviews WHERE scopeKind=? AND scopeId=?
         AND kind=? AND system=? AND ref=?`).get(...key);
       if (row) {
-        const old = decode({ payload: row.payload });
+        const old = decode(row.payload);
         if (!visible(old)) throw new NotFound("proposal not found");
         if (old.writer.caller !== p.writer.caller ||
             (old.kind === "contact" && p.kind === "contact" && old.updateId !== p.updateId) ||
@@ -62,10 +63,10 @@ export class Reviews {
 
   decide(scope: Scope, id: string, change: (item: Proposal) => void) {
     return atomic(this.db, () => {
-      const where = scopeClause(resolveScopeSet({ read: [scope] }).readable);
+      const where = scopeClause([parseScope(scope)]);
       const row = this.db.prepare(`SELECT payload FROM reviews WHERE id=? AND ${where.sql}`).get(id, ...where.params);
       if (!row) throw new NotFound("proposal not found");
-      const item = decode({ payload: row.payload });
+      const item = decode(row.payload);
       if (item.state !== "proposed") throw new ReviewConflict("proposal already reviewed");
       change(item);
       this.db.prepare("UPDATE reviews SET state=?, payload=? WHERE id=?").run(item.state, JSON.stringify(item), id);

@@ -170,12 +170,13 @@ export type Followup = z.infer<typeof FollowupSchema>;
 
 const Count = z.number().int().nonnegative();
 
-const read = { scopes: ScopeSetSchema, includeProposed: z.boolean().optional() };
+const read = { scopes: ScopeSetSchema };
 const ReviewItem = z.object({
   state: ReviewState,
   id: Id,
   contact: ContactSchema.optional(),
   updateId: Id.optional(),
+  publishedId: Id.optional(),
   interaction: InteractionSchema.optional(),
   link: LinkSchema.optional(),
   history: z.array(z.object({ action: Id, by: Id, at: Timestamp, target: Id.optional() })),
@@ -199,11 +200,11 @@ export const CONTACTS_OPERATIONS = {
     response: z.object({ item: ReviewItem }),
   },
   search: {
-    request: z.object({ ...read, query: z.string(), limit: z.number().int().positive().max(500).optional() }),
+    request: z.object({ ...read, includeProposed: z.boolean().optional(), query: z.string(), limit: z.number().int().positive().max(500).optional() }),
     response: z.object({ contacts: z.array(ContactSchema) }),
   },
   get: {
-    request: z.object({ ...read, id: Id }),
+    request: z.object({ ...read, includeProposed: z.boolean().optional(), id: Id }),
     response: z.union([
       z.object({ contact: ContactSchema, interactions: z.array(InteractionSchema), links: z.array(LinkSchema) }),
       z.object({ contact: z.null() }).strict(),

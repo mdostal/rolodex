@@ -156,6 +156,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
 
   function visible(s: LocalScopeSet, p: Proposal) {
     const readable = (id: string) => !!store.get(s, id);
+    if (p.history.some(h => h.target && !readable(h.target))) return false;
     if (p.kind === "link") return readable(p.record.fromContactId) && (!p.record.toContactId || readable(p.record.toContactId));
     const id = p.kind === "interaction" ? p.record.contactId : p.updateId;
     return !id || store.scopesOf(s, [id]).get(id) === p.scope;
@@ -174,7 +175,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
   }
 
   function itemOut(p: Proposal) {
-    return { ...recordOut(p), id: p.record.id, state: p.state, history: p.history };
+    return { ...recordOut(p), id: p.record.id, state: p.state, publishedId: p.publishedId, history: p.history };
   }
 
   function proposed(s: LocalScopeSet, req: Req, kind: Proposal["kind"]) {
@@ -226,12 +227,18 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
           throw new BadRequest("merge requires a new contact and another card");
         if (p.kind === "contact") {
           const card = { ...p.record, id: p.updateId ?? p.record.id };
+          if (p.updateId) {
+            const current = store.get(s, card.id)!;
+            card.createdAt = current.createdAt;
+            card.verdict = current.verdict;
+          }
           if (!p.updateId && store.get(s, card.id)) throw new ReviewConflict("contact id already taken");
+          p.publishedId = card.id;
           store.upsertDetailed(s, card, { writer: p.writer, preserveUnset: true, reviewed: true });
           if (req.target) store.link(s, { fromContactId: card.id, toContactId: req.target, predicate: "same_as" },
             { caller: req.caller, source: generatedSource("review") });
-        } else if (p.kind === "interaction") store.logInteraction(s, p.record, p.writer);
-        else store.link(s, p.record, p.writer);
+        } else if (p.kind === "interaction") p.publishedId = store.logInteraction(s, p.record, p.writer).id;
+        else p.publishedId = store.link(s, p.record, p.writer).id;
         p.state = req.target ? "merged" : "accepted";
       }
       p.history.push({ action: req.action, by: req.caller, at: new Date(now()).toISOString(), target: req.target });

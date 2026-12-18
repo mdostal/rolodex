@@ -587,4 +587,25 @@ describe("signed record review (PANT-2858)", () => {
     expect((await call("candidates", { verdict: "rejected" })).json.candidates).toMatchObject([{ verdict: "rejected" }]);
     expect((await call("summary", {})).json.verdicts.rejected).toBe(1);
   });
+
+  it("preserves private fields and creation time when approving a scoped update", async () => {
+    const id = await seed(A, "Before");
+    const scope = { read: ["client:a"], write: "client:a" } as const;
+    store.setVerdict(scope, id, "strong");
+    const before = store.get(scope, id)!;
+    const draft = await write("upsert", { ...proposal, contact: { id, name: "After" } });
+    expect(store.get(scope, id)).toEqual(before);
+    expect((await review(draft.json.contact.id, "accept")).json.item.publishedId).toBe(id);
+    expect(store.get(scope, id)).toMatchObject({ name: "After", verdict: "strong", createdAt: before.createdAt });
+  });
+
+  it("restricts merge history to readers of both cards", async () => {
+    const target = await seed(B, "Other");
+    const id = (await write("upsert", proposal)).json.contact.id;
+    const scopes = { ...READ_AB, write: A.write };
+    expect((await write("review", { caller: "operator", id, action: "merge", target }, scopes)).status).toBe(200);
+    const history = { caller: "operator", state: "merged" };
+    expect((await call("reviews", history)).json.items).toEqual([]);
+    expect((await call("reviews", history, { scopes: READ_AB })).json.items).toMatchObject([{ id }]);
+  });
 });
