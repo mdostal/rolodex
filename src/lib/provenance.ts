@@ -16,6 +16,7 @@ export const SourceSchema = z.object({
 export type Source = z.infer<typeof SourceSchema>;
 export interface Writer {
   caller: string;
+  editedBy?: string;
   source: Source;
 }
 

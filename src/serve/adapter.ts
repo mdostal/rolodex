@@ -56,6 +56,7 @@ export function toLocalScopeSet(s: ScopeSet): LocalScopeSet {
 function contactOut(c: LocalContact, scope: string): Contact {
   return {
     id: c.id,
+    reviewState: "accepted",
     source: c.source,
     createdBy: c.createdBy,
     updatedBy: c.updatedBy,
@@ -75,6 +76,7 @@ function contactOut(c: LocalContact, scope: string): Contact {
 function interactionOut(i: LocalInteraction, scope: string): Interaction {
   return {
     id: i.id,
+    reviewState: "accepted",
     source: i.source,
     createdBy: i.createdBy,
     updatedBy: i.updatedBy,
@@ -90,6 +92,7 @@ function interactionOut(i: LocalInteraction, scope: string): Interaction {
 function linkOut(l: LocalLink): Link {
   return {
     id: l.id,
+    reviewState: "accepted",
     source: l.source,
     createdBy: l.createdBy,
     updatedBy: l.updatedBy,
@@ -168,7 +171,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
 
   function recordOut(p: Proposal) {
     const audit = { reviewState: p.state, createdBy: p.writer.caller, source: p.writer.source,
-      updatedBy: p.history.some(h => h.action === "edit") ? "operator" : p.writer.caller };
+      updatedBy: p.writer.editedBy ?? p.writer.caller };
     if (p.kind === "contact") return { contact: { ...contactOut(p.record, p.scope), ...audit }, updateId: p.updateId };
     if (p.kind === "interaction") return { interaction: { ...interactionOut(p.record, p.scope), ...audit } };
     return { link: { ...linkOut(p.record), ...audit } };
@@ -220,8 +223,10 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       if (!visible(s, p)) throw new NotFound("proposal not found");
       if ((req.action === "merge") !== !!req.target) throw new BadRequest("only merge requires a target");
       if (req.action !== "edit" && (req.contact || req.interaction || req.link)) throw new BadRequest("use edit first");
-      if (req.action === "edit") edit(p, req);
-      else if (req.action === "reject") p.state = "rejected";
+      if (req.action === "edit") {
+        edit(p, req);
+        p.writer.editedBy = req.caller;
+      } else if (req.action === "reject") p.state = "rejected";
       else {
         if (req.action === "merge" && (p.kind !== "contact" || p.updateId || req.target === p.record.id))
           throw new BadRequest("merge requires a new contact and another card");

@@ -51,7 +51,7 @@ beforeEach(async () => {
   tmp = mkdtempSync(path.join(tmpdir(), "rolodex-serve-"));
   store = new Store(path.join(tmp, "serve.db"));
   now = Date.now();
-  server = createServeServer({ store, grants: { "trusted-a": ["client:a", "client:b"] }, token: TOKEN, version: "9.9.9", now: () => now, log: () => {} });
+  server = createServeServer({ store, grants: { "trusted-one": ["client:a"], "trusted-a": ["client:a", "client:b"] }, token: TOKEN, version: "9.9.9", now: () => now, log: () => {} });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -523,8 +523,14 @@ describe("signed record review (PANT-2858)", () => {
   const proposal = { caller: "cardea-a", source, contact: { name: "Guest", emails: ["a@example.org"] } };
   const write = (op: string, body: unknown, scopes = A) => call(op, body, { scopes });
   const review = (id: string, action: string, extra = {}) => write("review", { caller: "operator", id, action, ...extra });
-  const search = async (includeProposed = false) =>
+  const search = async (includeProposed?: boolean) =>
     (await call("search", { caller: "gigradar", query: "", includeProposed })).json.contacts;
+
+  it("applies immediate-write grants only to the configured caller and scope", async () => {
+    const trusted = { ...proposal, caller: "trusted-one" };
+    expect((await write("upsert", trusted)).json.contact.reviewState).toBe("accepted");
+    expect((await write("upsert", trusted, B)).json.contact.reviewState).toBe("proposed");
+  });
 
   it("queues Cardea once, isolates scopes and publishes the operator edit only on acceptance", async () => {
     const first = await write("upsert", { ...proposal, autoAccept: true });
@@ -543,7 +549,7 @@ describe("signed record review (PANT-2858)", () => {
     expect((await review(id, "accept")).json.item.history).toMatchObject([
       { action: "edit", by: "operator" }, { action: "accept", by: "operator" },
     ]);
-    expect(await search()).toMatchObject([{ id, name: "Ada", createdBy: "cardea-a" }]);
+    expect(await search()).toMatchObject([{ id, name: "Ada", createdBy: "cardea-a", updatedBy: "operator", reviewState: "accepted" }]);
     expect((await review(id, "reject")).status).toBe(409);
     expect((await call("reviews", {})).json.items).toEqual([]);
   });

@@ -426,7 +426,7 @@ export class Store {
         now,
         w.kind,
         w.id,
-        JSON.stringify(writer.source), writer.caller, writer.caller,
+        JSON.stringify(writer.source), writer.caller, writer.editedBy ?? writer.caller,
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
 
@@ -737,9 +737,9 @@ export class Store {
     this.db
       .prepare(`INSERT INTO interactions (id, contactId, at, note, channel, followUpAt, source, createdBy, updatedBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, i.contactId, at, note, i.channel ?? null, i.followUpAt ?? null,
-        JSON.stringify(writer.source), writer.caller, writer.caller);
+        JSON.stringify(writer.source), writer.caller, writer.editedBy ?? writer.caller);
     return { id, contactId: i.contactId, at, note, channel: i.channel, followUpAt: i.followUpAt,
-      source: writer.source, createdBy: writer.caller, updatedBy: writer.caller };
+      source: writer.source, createdBy: writer.caller, updatedBy: writer.editedBy ?? writer.caller };
   }
 
   /**
@@ -881,7 +881,7 @@ export class Store {
         w.kind,
         w.id,
         new Date().toISOString(),
-        writer.caller, writer.caller, JSON.stringify(writer.source),
+        writer.caller, writer.editedBy ?? writer.caller, JSON.stringify(writer.source),
       );
     return this.visibleLinks(r, "l.id = ?", [id])[0]!;
   }
