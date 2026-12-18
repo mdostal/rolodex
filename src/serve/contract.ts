@@ -1,3 +1,4 @@
+import { GuestInput, GuestOutput } from "../lib/untrusted.js";
 import { SourceSchema } from "../lib/provenance.js";
 import { z } from "zod";
 
@@ -73,7 +74,8 @@ const writers = { createdBy: true, updatedBy: true } as const;
 export const ContactSchema = z.object({
   ...provenance,
   id: Id,
-  name: z.string().min(1),
+  name: z.string().min(1).optional(),
+  untrusted: GuestOutput.optional(),
   emails: z.array(z.string().email()).default([]),
   phones: z.array(z.string().min(1)).default([]),
   org: z.string().min(1).optional(),
@@ -91,6 +93,7 @@ export type Contact = z.infer<typeof ContactSchema>;
  * implementation's. */
 export const ContactInputSchema = ContactSchema.omit({ ...writers, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
   id: Id.optional(),
+  untrusted: GuestInput.optional(),
 });
 export type ContactInput = z.infer<typeof ContactInputSchema>;
 
@@ -205,7 +208,7 @@ export const CONTACTS_OPERATIONS = {
     }),
   },
   upsert: {
-    request: z.object({ ...write, contact: ContactInputSchema }),
+    request: z.object({ ...write, contact: ContactInputSchema, untrusted: GuestInput.optional() }),
     response: z.object({ contact: ContactSchema, created: z.boolean() }),
   },
   log: {

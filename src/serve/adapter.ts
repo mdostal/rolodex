@@ -1,3 +1,4 @@
+import { contactText, publicContact } from "../lib/untrusted.js";
 import { generatedSource, type Writer } from "../lib/provenance.js";
 import type { Scope as LocalScope, ScopeSet as LocalScopeSet } from "../lib/scope.js";
 import type { Store } from "../lib/store.js";
@@ -50,13 +51,15 @@ export function toLocalScopeSet(s: ScopeSet): LocalScopeSet {
   return { read: s.read.map(toLocalScope), ...(s.write ? { write: toLocalScope(s.write) } : {}) };
 }
 
-function contactOut(c: LocalContact, scope: string): Contact {
+function contactOut(card: LocalContact, scope: string): Contact {
+  const c = publicContact(card);
   return {
     id: c.id,
     source: c.source,
     createdBy: c.createdBy,
     updatedBy: c.updatedBy,
-    name: c.name,
+    ...(c.name && { name: c.name }),
+    ...("untrusted" in c && { untrusted: c.untrusted }),
     emails: c.email ? [c.email] : [],
     phones: c.phone ? [c.phone] : [],
     ...(c.org ? { org: c.org } : {}),
@@ -205,18 +208,23 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
       const rawContact = (raw.contact ?? {}) as Record<string, unknown>;
       if (input.emails.length > 1) throw new BadRequest("a rolodex card holds one email");
       if (input.phones.length > 1) throw new BadRequest("a rolodex card holds one phone");
+      const actor = writer(req, "contact");
+      if (input.untrusted && req.untrusted) throw new BadRequest("send one untrusted block");
+      const block = input.untrusted ?? req.untrusted;
+      const values = contactText({ name: input.name, role: input.title, org: input.org, what: input.notes }, block);
+      if (!values) throw new BadRequest("provide a name and supply each field only once");
+      const guest = actor.source.kind === "guest"
+        ? { name: values.name, org: values.org, title: values.role, summary: values.what, met: block?.met }
+        : block;
       const card = {
         id: input.id ?? "",
-        name: input.name,
+        ...values,
         email: input.emails[0],
         phone: input.phones[0],
-        org: input.org,
-        role: input.title,
-        what: input.notes,
         // zod defaults `tags` to []; only a tags list the caller sent replaces the card's.
         tags: "tags" in rawContact ? input.tags : undefined,
       } as unknown as LocalContact;
-      const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: writer(req, "contact") });
+      const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: actor, guest });
       return { contact: contactOut(contact, s.write!), created };
     },
 
