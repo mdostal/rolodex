@@ -33,6 +33,14 @@ const CAPTURE = process.env.ROLODEX_CAPTURE_FIXTURES === "1";
  * and CLI call it: bound to the local ScopeSet, no scope argument in sight. */
 type StandaloneStore = ReturnType<typeof localStore>;
 
+// Derive the additive fields from the original fixture, never the migrated DB.
+function expectedTranscript() {
+  return JSON.parse(readFileSync(TRANSCRIPT_FIXTURE, "utf8"), (_key, value) => {
+    if (!value || typeof value !== "object" || !("verdict" in value && "id" in value)) return value;
+    return { ...value, emails: value.email ? [value.email] : [], phones: value.phone ? [value.phone] : [], handles: [] };
+  });
+}
+
 function openStandalone(dbPath: string): StandaloneStore {
   return localStore(new Store(dbPath));
 }
@@ -251,7 +259,7 @@ describe("standalone regression (v0.5 fixtures)", () => {
       copyFileSync(dbPath, DB_FIXTURE);
       return;
     }
-    const expected = JSON.parse(readFileSync(TRANSCRIPT_FIXTURE, "utf8"));
+    const expected = expectedTranscript();
     expect(transcript).toEqual(expected);
   });
 
@@ -261,7 +269,7 @@ describe("standalone regression (v0.5 fixtures)", () => {
     const dbPath = path.join(dir, "v05.db");
     copyFileSync(DB_FIXTURE, dbPath);
     const s = openStandalone(dbPath);
-    const expected = JSON.parse(readFileSync(TRANSCRIPT_FIXTURE, "utf8")) as Record<string, unknown>;
+    const expected = expectedTranscript() as Record<string, unknown>;
     // The fixture db's timestamps were "now" when it was captured, so
     // compare with timestamps masked rather than with the time-relative
     // normalizer.

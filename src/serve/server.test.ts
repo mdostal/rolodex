@@ -96,7 +96,7 @@ describe("GET /v1/health", () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(body.version).toBe("9.9.9");
-    expect(typeof body.schema).toBe("string");
+    expect(body.schema).toBe("contacts-slot/1.1");
   });
 });
 
@@ -284,9 +284,36 @@ describe("contract operations", () => {
     expect(other.json.contact.id).not.toBe(first);
   });
 
-  it("upsert refuses more than one email or phone rather than dropping data", async () => {
-    const r = await call("upsert", { contact: { name: "Two", emails: ["a@x.test", "b@x.test"] } }, { scopes: A });
-    expect(r.status).toBe(400);
+  it("retains multiple values on a handle-only update and scopes candidate matches", async () => {
+    const emails = ["a@x.test", "b@x.test"];
+    const phones = ["12345678", "+44 1234 56789"];
+    const handles = [{ kind: "linkedin", value: "https://www.linkedin.com/in/ada" }];
+    const github = { kind: "github", value: "ada" };
+    const id = await seed(A, "Ada", { emails, phones, handles: [
+      github,
+      { kind: "linkedin", value: "http://uk.linkedin.com/in/ADA/?trk=test#about" },
+    ] });
+    const retry = await call("upsert", { contact: { handles } }, { scopes: A });
+    expect(retry.json).toMatchObject({ created: false, contact: { id, name: "Ada", emails, phones, handles: [github, ...handles] } });
+    expect((await call("upsert", { contact: { handles } }, { scopes: B })).status).toBe(400);
+    const other = await seed(B, "Other", { handles });
+    expect(other).not.toBe(id);
+    expect((await call("candidates", {}, { scopes: READ_A })).json.candidates).toEqual([]);
+    expect((await call("candidates", {}, { scopes: READ_AB })).json.candidates)
+      .toEqual([expect.objectContaining({ reason: "same handle", score: 0.9 })]);
+    for (const fields of [{ emails: ["c@x.test", "B@x.test"] }, { phones: ["7777777", "0044123456789"] }]) {
+      const edit = await call("upsert", { contact: { name: "Updated", ...fields } }, { scopes: A });
+      expect(edit.json).toMatchObject({ created: false, contact: { id, handles: [github, ...handles], ...fields } });
+    }
+  });
+
+  it("rejects invalid handles and keeps different kinds separate", async () => {
+    for (const kind of ["linkedin", "unknown"]) {
+      const contact = { name: "Bad", handles: [{ kind, value: "linkedin.com.fake/in/ada" }] };
+      expect((await call("upsert", { contact }, { scopes: A })).status).toBe(400);
+    }
+    const x = await seed(A, "X", { handles: [{ kind: "x", value: "ada" }] });
+    expect(await seed(A, "Github", { handles: [{ kind: "github", value: "ada" }] })).not.toBe(x);
   });
 
   it("upsert rejects an invalid body with 400", async () => {

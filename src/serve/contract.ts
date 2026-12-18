@@ -1,3 +1,4 @@
+import { HandleSchema } from "../lib/handle.js";
 import { SourceSchema } from "../lib/provenance.js";
 import { z } from "zod";
 
@@ -8,14 +9,13 @@ import { z } from "zod";
  * imports host code; `rolodex serve` (cm-04) speaks this contract over
  * signed HTTP, one `POST /v1/<operation>` route per operation.
  *
- * PANT-2856 adds optional provenance to the v1 shapes pending host sync
- * (PANT-3008). For the base schemas, when the host contract
- * changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
+ * PANT-2855 aligns contact identities with contacts-slot/1.1.
+ * When the host contract changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
 
 /** What `GET /v1/health` reports as `schema`: the contract this server speaks. */
-export const CONTRACT_SCHEMA = "contacts-slot/1";
+export const CONTRACT_SCHEMA = "contacts-slot/1.1";
 
 export const CONTACTS_SLOT = "contacts";
 
@@ -75,6 +75,7 @@ export const ContactSchema = z.object({
   id: Id,
   name: z.string().min(1),
   emails: z.array(z.string().email()).default([]),
+  handles: z.array(HandleSchema).optional(),
   phones: z.array(z.string().min(1)).default([]),
   org: z.string().min(1).optional(),
   title: z.string().min(1).optional(),
@@ -87,11 +88,11 @@ export const ContactSchema = z.object({
 });
 export type Contact = z.infer<typeof ContactSchema>;
 
-/** What a caller sends to upsert: no id creates, an id updates. Scope and times are the
- * implementation's. */
+/** A handle alone can identify an existing card. Creation always needs a name. */
 export const ContactInputSchema = ContactSchema.omit({ ...writers, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
   id: Id.optional(),
-});
+  name: ContactSchema.shape.name.optional(),
+}).refine((c) => c.name !== undefined || !!c.handles?.length, { message: "name or handle required" });
 export type ContactInput = z.infer<typeof ContactInputSchema>;
 
 export const InteractionSchema = z.object({

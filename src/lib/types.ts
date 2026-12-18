@@ -1,3 +1,4 @@
+import type { Handle } from "./handle.js";
 // Core domain types for the rolodex. One place; everything imports from here.
 
 import type { Provenance } from "./provenance.js";
@@ -14,6 +15,9 @@ export interface Contact extends Provenance {
   role?: string;
   email?: string;
   phone?: string;
+  emails?: string[];
+  phones?: string[];
+  handles?: Handle[];
   /** how + when you met them */
   met?: string;
   /** what they do / capability */
@@ -88,7 +92,7 @@ export interface ConnectionHit {
 /** A possible same_as match from Store.candidates(), with why it matched. */
 export interface LinkCandidate {
   contact: Contact;
-  reasons: Array<"email" | "phone" | "name+org">;
+  reasons: Array<"email" | "phone" | "handle" | "name+org">;
 }
 
 /** A possible same_as pair among the readable cards (Store.allCandidates).
