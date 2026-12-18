@@ -1289,6 +1289,31 @@ describe("GET / — static favicon links", () => {
   });
 });
 
+describe("GET app routes — the shell's client-side paths", () => {
+  it("serves the app shell for /settings, /follow-ups, /new and /contact/:id[/edit] once set up, and the wizard before", async () => {
+    const { baseUrl, secrets } = await start();
+    const before = await fetch(baseUrl + "/contact/abc");
+    expect(before.status).toBe(200);
+    expect(await before.text()).toContain("Rolodex Setup");
+
+    await secrets.set("wizard.completed", new Date().toISOString());
+    for (const p of ["/settings", "/follow-ups", "/new", "/contact/abc", "/contact/abc/edit", "/settings/"]) {
+      const res = await fetch(baseUrl + p);
+      expect(res.status, p).toBe(200);
+      expect(res.headers.get("content-type")).toContain("text/html");
+      expect(await res.text(), p).toContain('id="content"');
+    }
+  });
+
+  it("still 404s paths that are not app routes", async () => {
+    const { baseUrl, secrets } = await start();
+    await secrets.set("wizard.completed", new Date().toISOString());
+    for (const p of ["/nope", "/contact", "/contact/a/b/c", "/settings/x", "/.env"]) {
+      expect((await fetch(baseUrl + p)).status, p).toBe(404);
+    }
+  });
+});
+
 describe("GET /api/contacts/last-touch", () => {
   it("returns 409 before the wizard is complete", async () => {
     const { baseUrl } = await start();

@@ -35,7 +35,8 @@
   - A persistent top bar holds Contacts, Follow-ups (with a due count), Settings, Sync now and Add contact on every screen.
   - Contacts: a large search bar (`/` focuses it from anywhere), whole-row links, a Last touch column, and a phone layout without sideways scrolling.
   - A contact page opens with the log-a-touchpoint form ready (Cmd/Ctrl+Enter saves). Verdict and next step are editable in place. The history is a timeline.
-  - Follow-ups is its own view (`#/follow-ups`). Push to Google moved into Settings, and Delete moved to the edit form.
+  - Follow-ups is its own view (`/follow-ups`). Push to Google moved into Settings, and Delete moved to the edit form.
+  - Screens have real paths (`/settings`, `/contact/:id`, …), so links, reloads and bookmarks land on the right screen. Older `#/…` links are rewritten to the matching path. The server serves the shell for exactly those paths; anything else is still a 404.
   - New `GET /api/contacts/last-touch` for the list's Last touch column. The shell server accepts an injected `googleSync` so tests and sandboxes can stub Google.
 - **Pages site rebuilt** (`docs/`): an interactive preview with made-up people, a how-it-works diagram, and a quickstart for the app, desktop, MCP, CLI and service mode. Fonts are self-hosted. Stale copy is fixed: sync is two-way, there are six MCP tools, and the CLI and service mode are listed.
 

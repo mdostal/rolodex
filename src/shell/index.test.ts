@@ -176,7 +176,17 @@ async function waitForSettingsScreen(dom: JSDOM): Promise<void> {
 }
 
 describe("Settings screen — navigation", () => {
-  it("the Settings nav link opens #/settings and marks itself current; the Contacts link returns to the list", async () => {
+  it("an old #/settings link is rewritten to the /settings path and opens Settings", async () => {
+    const baseUrl = await start();
+    const dom = await loadApp(baseUrl);
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "list view rendered");
+    dom.window.location.hash = "#/settings";
+    await waitFor(() => dom.window.location.pathname === "/settings" && !!dom.window.document.getElementById("follow-up-section-body"), "legacy hash adopted");
+    expect(dom.window.location.hash).toBe("");
+    expect(dom.window.document.getElementById("settings-toggle")!.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("the Settings nav link opens /settings and marks itself current; the Contacts link returns to the list", async () => {
     const baseUrl = await start();
     const dom = await loadApp(baseUrl);
     await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "list view rendered");
@@ -185,12 +195,12 @@ describe("Settings screen — navigation", () => {
     // needs to follow an href.
     byId(dom, "settings-toggle").click();
     await waitForSettingsScreen(dom);
-    expect(dom.window.location.hash).toBe("#/settings");
+    expect(dom.window.location.pathname).toBe("/settings");
     expect(byId(dom, "settings-toggle").getAttribute("aria-current")).toBe("page");
 
     (dom.window.document.querySelector('.topnav a[data-nav="list"]') as HTMLElement).click();
     await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "back to list");
-    expect(dom.window.location.hash).toBe("#/");
+    expect(dom.window.location.pathname).toBe("/");
     expect(byId(dom, "settings-toggle").hasAttribute("aria-current")).toBe(false);
   });
 
@@ -483,7 +493,7 @@ describe("Contact detail/edit — loading state and not-found fix", () => {
     );
     // The old bug auto-navigated away before this could ever be observed —
     // asserting the hash is unchanged is the regression check.
-    expect(dom.window.location.hash).toBe("#/contact/does-not-exist");
+    expect(dom.window.location.pathname).toBe("/contact/does-not-exist");
 
     byId(dom, "back-link").dispatchEvent(new dom.window.Event("click", { bubbles: true }));
     await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "back to list");
@@ -498,7 +508,7 @@ describe("Contact detail/edit — loading state and not-found fix", () => {
       () => dom.window.document.querySelector(".not-found-banner")?.textContent === "Contact not found — it may have been removed.",
       "not-found banner rendered",
     );
-    expect(dom.window.location.hash).toBe("#/contact/does-not-exist/edit");
+    expect(dom.window.location.pathname).toBe("/contact/does-not-exist/edit");
   });
 });
 
@@ -521,7 +531,7 @@ describe("Primary flows — find, history, log, follow-ups", () => {
     const dom = await loadApp(baseUrl);
     await waitFor(() => dom.window.document.querySelectorAll("table.contacts tbody tr").length === 2, "rows rendered");
 
-    const link = dom.window.document.querySelector('a.row-link[href="#/contact/' + ada.id + '"]') as HTMLElement;
+    const link = dom.window.document.querySelector('a.row-link[href="/contact/' + ada.id + '"]') as HTMLElement;
     expect(link.textContent).toBe("Ada Fenwick");
     const adaRow = dom.window.document.querySelector('tr[data-id="' + ada.id + '"]')!;
     expect(adaRow.textContent).toContain("CTO · Lattice Works");
@@ -587,6 +597,6 @@ describe("Primary flows — find, history, log, follow-ups", () => {
     await waitForSettingsScreen(dom);
     dom.window.document.body.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "/", bubbles: true }));
     await waitFor(() => dom.window.document.activeElement?.id === "search-input", "search focused");
-    expect(dom.window.location.hash).toBe("#/");
+    expect(dom.window.location.pathname).toBe("/");
   });
 });

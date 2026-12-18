@@ -433,18 +433,18 @@
   <a class="skip-link" href="#content" id="skip-link">Skip to content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#/" aria-label="rolodex, all contacts">
+      <a class="brand" href="/" aria-label="rolodex, all contacts">
         <img src="/assets/favicon.svg" alt="" width="30" height="30" />
         <span class="brand-name">rolodex</span>
       </a>
       <nav class="topnav" aria-label="Primary">
-        <a href="#/" data-nav="list">Contacts</a>
-        <a href="#/follow-ups" data-nav="follow-ups" id="followup-toggle">Follow-ups<span class="nav-count" id="followup-count" hidden></span></a>
-        <a href="#/settings" data-nav="settings" id="settings-toggle">Settings</a>
+        <a href="/" data-nav="list">Contacts</a>
+        <a href="/follow-ups" data-nav="follow-ups" id="followup-toggle">Follow-ups<span class="nav-count" id="followup-count" hidden></span></a>
+        <a href="/settings" data-nav="settings" id="settings-toggle">Settings</a>
       </nav>
       <div class="topbar-actions">
         <button type="button" class="secondary" id="sync-now" title="Pull your Google Contacts into rolodex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4M6 22v-4h4"/></svg><span class="label-wide">Sync now</span></button>
-        <a class="button" href="#/new" id="add-top" aria-keyshortcuts="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label-wide">Add contact</span></a>
+        <a class="button" href="/new" id="add-top" aria-keyshortcuts="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label-wide">Add contact</span></a>
       </div>
     </div>
   </header>
@@ -577,7 +577,7 @@
     function avatarHtml(name, large) {
       return '<span class="avatar' + (large ? " avatar-lg" : "") + '" data-tone="' + tone(name) + '" aria-hidden="true">' + escapeHtml(initials(name)) + "</span>";
     }
-    const contactHref = (id) => "#/contact/" + enc(id);
+    const contactHref = (id) => "/contact/" + enc(id);
 
     // ---- toast ------------------------------------------------------------
     // One-off events only (sync/push results, delete failure, a save).
@@ -668,7 +668,7 @@
         );
         await render({ keepFocus: true });
       } catch (err) {
-        showToast("Sync failed: " + err.message, "error", { label: "Google settings", href: "#/settings" });
+        showToast("Sync failed: " + err.message, "error", { label: "Google settings", href: "/settings" });
       } finally {
         syncBtn.disabled = false;
         syncBtn.classList.remove("busy");
@@ -677,9 +677,17 @@
     });
 
     // ---- router -----------------------------------------------------------
+    // Routes are real paths (/settings, /contact/:id …) so links, reloads and
+    // bookmarks behave like any web page. Older #/… links still work: they are
+    // rewritten to the matching path before anything renders.
+    function adoptLegacyHash() {
+      if (location.hash.startsWith("#/")) {
+        history.replaceState(history.state, "", location.hash.slice(1) || "/");
+      }
+    }
     function parseRoute() {
-      const hash = location.hash.replace(/^#/, "") || "/";
-      const segs = hash.split("/").filter(Boolean);
+      adoptLegacyHash();
+      const segs = location.pathname.split("/").filter(Boolean);
       if (segs.length === 0) return { view: "list", mode: "all" };
       if (segs[0] === "follow-ups") return { view: "list", mode: "follow-ups" };
       if (segs[0] === "settings") return { view: "settings" };
@@ -689,8 +697,10 @@
       return { view: "list", mode: "all" };
     }
 
-    function navigate(hash) {
-      location.hash = hash;
+    function navigate(path) {
+      if (path.startsWith("#")) path = path.slice(1) || "/";
+      if (path !== location.pathname) history.pushState(null, "", path);
+      render();
     }
 
     function setNav(route) {
@@ -756,7 +766,7 @@
       content.innerHTML =
         '<button type="button" class="back-link" id="back-link">&larr; Contacts</button>' +
         '<p class="not-found-banner">Contact not found — it may have been removed.</p>';
-      document.getElementById("back-link").addEventListener("click", () => navigate("#/"));
+      document.getElementById("back-link").addEventListener("click", () => navigate("/"));
     }
 
     function loadingHtml() {
@@ -818,7 +828,7 @@
         listBody.innerHTML = emptyHtml(
           "empty-state", "&#9783;", "Your rolodex is empty",
           "Add the first person you want to keep in touch with, or pull your Google Contacts in.",
-          '<a class="button" href="#/new" id="add-empty">Add contact</a>' +
+          '<a class="button" href="/new" id="add-empty">Add contact</a>' +
           '<button type="button" class="secondary" id="sync-empty">Sync from Google</button>',
         );
         listBody.querySelector("#sync-empty").addEventListener("click", () => syncBtn.click());
@@ -836,7 +846,7 @@
         listBody.innerHTML = emptyHtml(
           "empty-followup-state", "&#10003;", "You're all caught up",
           "Nobody with an open next step has gone quiet. Check back later, or change the follow-up window.",
-          '<a class="button secondary" href="#/settings">Follow-up settings</a>',
+          '<a class="button secondary" href="/settings">Follow-up settings</a>',
         );
       }
 
@@ -957,7 +967,7 @@
           countEl.innerHTML = due === null
             ? "Couldn't load who is due."
             : escapeHtml(n + (n === 1 ? " person has" : " people have") + " an open next step and no recent touch. ") +
-              '<a href="#/settings">Change the window</a>';
+              '<a href="/settings">Change the window</a>';
         } else {
           countEl.textContent = total + (total === 1 ? " person" : " people") + (n ? " · " + n + " due a follow-up" : "");
         }
@@ -1394,7 +1404,7 @@
             tags.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>"
           : "");
       paint(
-        '<a class="back-link" id="back-link" href="#/">&larr; Contacts</a>' +
+        '<a class="back-link" id="back-link" href="/">&larr; Contacts</a>' +
         '<header class="person-head">' + avatarHtml(contact.name, true) +
         '<div class="person-id"><h1>' + escapeHtml(contact.name) + "</h1>" +
         (sub ? '<p class="person-sub">' + escapeHtml(sub) + "</p>" : "") + "</div>" +
@@ -1673,7 +1683,7 @@
         }
       }
       const title = mode === "edit" ? "Edit contact" : "Add contact";
-      const cancelTarget = mode === "edit" ? contactHref(id) : "#/";
+      const cancelTarget = mode === "edit" ? contactHref(id) : "/";
       setTitle(title);
 
       const v = existing || {};
@@ -1798,7 +1808,7 @@
             await deleteContact(id);
             dirty = false;
             showToast(existing.name + " was deleted.", "info");
-            navigate("#/");
+            navigate("/");
           } catch (err) {
             deleteBtn.disabled = false;
             showToast("Couldn't delete: " + err.message, "error");
@@ -1887,11 +1897,11 @@
         if (search) search.focus();
         else {
           focusSearchAfterRender = true;
-          navigate("#/");
+          navigate("/");
         }
       } else if (e.key === "n") {
         e.preventDefault();
-        navigate("#/new");
+        navigate("/new");
       } else if (e.key === "j" || e.key === "k") {
         // Move between people in the list; Enter opens the focused one.
         const links = Array.from(document.querySelectorAll("table.contacts .row-link"));
@@ -1929,7 +1939,19 @@
     });
 
     // ---- boot ------------------------------------------------------------------
-    window.addEventListener("hashchange", () => render());
+    window.addEventListener("popstate", () => render());
+    window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) render(); });
+    // In-app links navigate without a page load. Modified clicks (new tab,
+    // new window, download) and anything not an app path keep their default.
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.target || a.hasAttribute("download")) return;
+      const href = a.getAttribute("href");
+      if (!href.startsWith("/") || href.startsWith("//") || href.startsWith("/api/") || href.startsWith("/assets/")) return;
+      e.preventDefault();
+      navigate(href);
+    });
     render();
     if (parseRoute().view !== "list") refreshFollowUpCount();
   </script>

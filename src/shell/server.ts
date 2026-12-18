@@ -62,6 +62,9 @@ import {
  * detection; the timestamp is just useful metadata if it's ever inspected. */
 const WIZARD_COMPLETED_KEY = "wizard.completed";
 
+/** Paths the single-page shell routes itself (see parseRoute() in index.html). */
+const APP_ROUTE = /^\/(?:follow-ups|settings|new|contact\/[^/]+(?:\/edit)?)\/?$/;
+
 /** SecretsAdapter key for the pasted Google OAuth client credentials, stored
  * as `JSON.stringify({ clientId, clientSecret })`. Matches the key name the
  * setup-wizard design brief documents. A future story adds
@@ -846,7 +849,11 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         }
       }
 
-      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+      // The shell's own client-side routes (/follow-ups, /settings, /new,
+      // /contact/:id, /contact/:id/edit) are real paths, so a reload or a
+      // pasted link lands on the right screen. An explicit list, not a
+      // catch-all: every other path is still a 404.
+      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || APP_ROUTE.test(url.pathname))) {
         const completed = await isWizardCompleted();
         const htmlPath = completed ? indexHtmlPath : wizardHtmlPath;
         const html = await readFile(htmlPath, "utf8");
