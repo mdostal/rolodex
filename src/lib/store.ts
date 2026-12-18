@@ -1,4 +1,5 @@
 import { labelsFor, type GuestFields } from "./untrusted.js";
+import { Reviews } from "./review.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import type {
@@ -120,10 +121,12 @@ export interface GoogleSyncState {
  */
 export class Store {
   private db: DatabaseSync;
+  readonly reviews: Reviews;
   constructor(path = process.env.ROLODEX_DB ?? defaultDbPath()) {
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 4000;");
     this.migrate();
+    this.reviews = new Reviews(this.db);
   }
 
   /** Binds `scope` once, returning the scope-free API (see ScopedStore). */
@@ -330,16 +333,16 @@ export class Store {
    * upsert, which carries no verdict/met/angle/nextStep/Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
-  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; guest?: GuestFields }): { contact: Contact; created: boolean } {
+  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; reviewed?: boolean; guest?: GuestFields }): { contact: Contact; created: boolean } {
     const w = this.requireWrite(resolveScopeSet(scope));
     const { contact, created } = withSource(this.db, "contacts", w, opts?.writer, (writer, previousId) => {
-      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId, opts?.guest);
+      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId, opts?.reviewed, opts?.guest);
       return { ...result, id: result.contact.id };
     });
     return { contact, created };
   }
 
-  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string, guest?: GuestFields) {
+  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string, reviewed = false, guest?: GuestFields) {
     const r = resolveScopeSet(scope);
     const w = this.requireWrite(r);
     const byId = c.id ? this.checkWritable(r, c.id) === "ok" : false;
@@ -361,7 +364,7 @@ export class Store {
     // Compare every supplied value, preserving signal priority across rows.
     let rows: ContactRow[] | undefined;
     for (const signal of signals) {
-      if (existing) break;
+      if (reviewed || existing) break;
       const keys = identityKeys(c, signal);
       if (!keys.size) continue;
       rows ??= this.db.prepare(`SELECT * FROM contacts WHERE ${own.sql} ORDER BY rowid`)
@@ -380,6 +383,8 @@ export class Store {
             | undefined)
         : undefined);
     const prev = target && rowToContact(target);
+    // Only an internal review decision can supply persisted per-field writers.
+    const reviewedLabels = reviewed ? c.fieldTrust : undefined;
     // Scalar-only clients edit the primary without discarding secondary values.
     const emails = contactValues(normalizeEmail, c.emails, c.email, prev?.emails, preserveUnset);
     const phones = contactValues(normalizePhone, c.phones, c.phone, prev?.phones, preserveUnset);
@@ -391,6 +396,7 @@ export class Store {
       c = merged;
     }
 
+    const labels = labelsFor(c, prev, guest, writer.editedBy ?? writer.caller, reviewedLabels);
     if (!c.name) throw new MissingContactName("a new contact needs a name");
 
     // `|| ` (not `??`) on purpose: Contact's `id`/`createdAt` are typed as
@@ -442,8 +448,8 @@ export class Store {
         now,
         w.kind,
         w.id,
-        JSON.stringify(writer.source), writer.caller, writer.caller,
-        labelsFor(c, prev, guest, writer.caller),
+        JSON.stringify(writer.source), writer.caller, writer.editedBy ?? writer.caller,
+        labels ? JSON.stringify(labels) : null,
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
 
@@ -754,9 +760,9 @@ export class Store {
     this.db
       .prepare(`INSERT INTO interactions (id, contactId, at, note, channel, followUpAt, source, createdBy, updatedBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, i.contactId, at, note, i.channel ?? null, i.followUpAt ?? null,
-        JSON.stringify(writer.source), writer.caller, writer.caller);
+        JSON.stringify(writer.source), writer.caller, writer.editedBy ?? writer.caller);
     return { id, contactId: i.contactId, at, note, channel: i.channel, followUpAt: i.followUpAt,
-      source: writer.source, createdBy: writer.caller, updatedBy: writer.caller };
+      source: writer.source, createdBy: writer.caller, updatedBy: writer.editedBy ?? writer.caller };
   }
 
   /**
@@ -898,7 +904,7 @@ export class Store {
         w.kind,
         w.id,
         new Date().toISOString(),
-        writer.caller, writer.caller, JSON.stringify(writer.source),
+        writer.caller, writer.editedBy ?? writer.caller, JSON.stringify(writer.source),
       );
     return this.visibleLinks(r, "l.id = ?", [id])[0]!;
   }

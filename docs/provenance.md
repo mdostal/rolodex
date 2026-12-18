@@ -63,3 +63,12 @@ name, org, title and notes inputs too. A plain edit cannot remove a
 label. Changed text gets the current writer, and unchanged values keep
 their writer. The standalone MCP tool `contacts_get` takes `{ "id": "…" }`
 and returns `{ "contact": … }` within the local user's scope.
+
+## Reviewing guest text
+
+[Pending proposals](review.md) carry the same labels as published contacts.
+Queue reads, opt-in search and review history use the same `untrusted`
+shape. Editing a labelled field keeps it untrusted and records the operator
+as its writer. Other fields retain their writers. Acceptance or merge alone
+does not change attribution. Handle-only updates inherit the selected
+contact's name label.

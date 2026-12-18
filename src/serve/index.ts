@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { createFileSecretsAdapter, type SecretsAdapter } from "../lib/secrets-adapter.js";
@@ -43,7 +44,8 @@ export async function startServe(
   const store = new Store(config.dbPath);
   const secrets = createFileSecretsAdapter({ dir: config.secretsDir });
   const version = packageVersion();
-  const server = createServeServer({ store, token, version, log });
+  const grants = z.record(z.array(z.string())).parse(JSON.parse(env.ROLODEX_AUTO_ACCEPT ?? "{}"));
+  const server = createServeServer({ store, token, version, log, grants });
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(config.port, config.host, () => {

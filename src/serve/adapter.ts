@@ -1,4 +1,8 @@
-import { contactText, publicContact } from "../lib/untrusted.js";
+import { contactText, labelsFor, publicContact } from "../lib/untrusted.js";
+import { identityKeys, overlaps } from "../lib/dedupe.js";
+import { randomUUID } from "node:crypto";
+import { ReviewConflict, type Proposal } from "../lib/review.js";
+import { ScopeDenied, NotFound } from "../lib/scope.js";
 import { generatedSource, type Writer } from "../lib/provenance.js";
 import type { Scope as LocalScope, ScopeSet as LocalScopeSet } from "../lib/scope.js";
 import type { Store } from "../lib/store.js";
@@ -53,6 +57,7 @@ function contactOut(card: LocalContact, scope: string): Contact {
   const c = publicContact(card);
   return {
     id: c.id,
+    reviewState: "accepted",
     source: c.source,
     createdBy: c.createdBy,
     updatedBy: c.updatedBy,
@@ -74,6 +79,7 @@ function contactOut(card: LocalContact, scope: string): Contact {
 function interactionOut(i: LocalInteraction, scope: string): Interaction {
   return {
     id: i.id,
+    reviewState: "accepted",
     source: i.source,
     createdBy: i.createdBy,
     updatedBy: i.updatedBy,
@@ -89,6 +95,7 @@ function interactionOut(i: LocalInteraction, scope: string): Interaction {
 function linkOut(l: LocalLink): Link {
   return {
     id: l.id,
+    reviewState: "accepted",
     source: l.source,
     createdBy: l.createdBy,
     updatedBy: l.updatedBy,
@@ -130,10 +137,11 @@ function writer(req: Req, kind: "contact" | "interaction" | "link"): Writer {
 
 export interface AdapterDeps {
   store: Store;
+  grants?: Record<string, string[]>;
   now: () => number;
 }
 
-export function createContactsAdapter({ store, now }: AdapterDeps) {
+export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) {
   const withScopes = (s: LocalScopeSet, contacts: LocalContact[]): Contact[] => {
     const owners = store.scopesOf(s, contacts.map((c) => c.id));
     return contacts.filter((c) => owners.has(c.id)).map((c) => contactOut(c, owners.get(c.id)!));
@@ -147,25 +155,167 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
       ...(i.note ? { summary: i.note } : {}),
     }));
 
+  function needsReview(req: Req, s: LocalScopeSet) {
+    return req.caller && req.caller !== "operator" &&
+      !(Object.hasOwn(grants, req.caller) && grants[req.caller]!.includes(s.write!));
+  }
+
+  function visible(s: LocalScopeSet, p: Proposal) {
+    const readable = (id: string) => !!store.get(s, id);
+    if (p.history.some(h => h.target && !readable(h.target))) return false;
+    if (p.kind === "link") return readable(p.record.fromContactId) && (!p.record.toContactId || readable(p.record.toContactId));
+    const id = p.kind === "interaction" ? p.record.contactId : p.updateId;
+    return !id || store.scopesOf(s, [id]).get(id) === p.scope;
+  }
+
+  function queue(s: LocalScopeSet, state: Proposal["state"] = "proposed") {
+    return store.reviews.list(s, state).filter(p => visible(s, p));
+  }
+
+  function recordOut(p: Proposal) {
+    const audit = { reviewState: p.state, createdBy: p.writer.caller, source: p.writer.source,
+      updatedBy: p.writer.editedBy ?? p.writer.caller };
+    if (p.kind === "contact") return { contact: { ...contactOut(p.record, p.scope), ...audit }, updateId: p.updateId };
+    if (p.kind === "interaction") return { interaction: { ...interactionOut(p.record, p.scope), ...audit } };
+    return { link: { ...linkOut(p.record), ...audit } };
+  }
+
+  function itemOut(p: Proposal) {
+    return { ...recordOut(p), id: p.record.id, state: p.state, publishedId: p.publishedId, history: p.history };
+  }
+
+  function proposed(s: LocalScopeSet, req: Req, kind: Proposal["kind"]) {
+    return { scope: s.write!, writer: writer(req, kind), history: [], state: "proposed" as const };
+  }
+
+  function submit(s: LocalScopeSet, p: Proposal) {
+    const { item, created } = store.reviews.submit(p, old => visible(s, old));
+    return { ...recordOut(item), ...(p.kind === "contact" ? { created } : {}) };
+  }
+
+  function edit(p: Proposal, req: Req) {
+    const patch = req[p.kind];
+    if (!patch || !Object.keys(patch).length) throw new BadRequest("missing edit");
+    if (p.kind === "contact") {
+      const c = p.record;
+      const before = { ...c };
+      c.name = patch.name ?? c.name;
+      c.emails = patch.emails ?? c.emails;
+      c.phones = patch.phones ?? c.phones;
+      c.handles = patch.handles ?? c.handles;
+      c.org = patch.org ?? c.org;
+      c.role = patch.title ?? c.role;
+      c.what = patch.notes ?? c.what;
+      c.tags = patch.tags ?? c.tags;
+      c.updatedAt = new Date(now()).toISOString();
+      c.fieldTrust = labelsFor(c, before, undefined, req.caller);
+    } else if (p.kind === "interaction") {
+      if (patch.summary !== undefined && !patch.summary.trim()) throw new BadRequest("blank summary");
+      p.record.note = patch.summary ?? p.record.note;
+      p.record.at = patch.at ?? p.record.at;
+      p.record.channel = patch.channel ?? p.record.channel;
+      p.record.followUpAt = patch.followUpAt ?? p.record.followUpAt;
+    } else {
+      if (p.record.toOrg && patch.predicate !== "works_at") throw new BadRequest("invalid predicate");
+      p.record.predicate = patch.predicate;
+    }
+  }
+
+  function decide(req: Req) {
+    if (req.caller !== "operator") throw new ScopeDenied("operator required");
+    const s = toLocalScopeSet(req.scopes);
+    const item = store.reviews.decide(s.write!, req.id, p => {
+      if (!visible(s, p)) throw new NotFound("proposal not found");
+      if ((req.action === "merge") !== !!req.target) throw new BadRequest("only merge requires a target");
+      if (req.action !== "edit" && (req.contact || req.interaction || req.link)) throw new BadRequest("use edit first");
+      if (req.action === "edit") {
+        edit(p, req);
+        p.writer.editedBy = req.caller;
+      } else if (req.action === "reject") p.state = "rejected";
+      else {
+        if (req.action === "merge" && (p.kind !== "contact" || p.updateId || req.target === p.record.id))
+          throw new BadRequest("merge requires a new contact and another card");
+        if (p.kind === "contact") {
+          const card = { ...p.record, id: p.updateId ?? p.record.id };
+          if (p.updateId) {
+            const current = store.get(s, card.id)!;
+            card.createdAt = current.createdAt;
+            card.verdict = current.verdict;
+          }
+          if (!p.updateId && store.get(s, card.id)) throw new ReviewConflict("contact id already taken");
+          p.publishedId = card.id;
+          store.upsertDetailed(s, card, { writer: p.writer, preserveUnset: true, reviewed: true });
+          if (req.target) store.link(s, { fromContactId: card.id, toContactId: req.target, predicate: "same_as" },
+            { caller: req.caller, source: generatedSource("review") });
+        } else if (p.kind === "interaction") p.publishedId = store.logInteraction(s, p.record, p.writer).id;
+        else p.publishedId = store.link(s, p.record, p.writer).id;
+        p.state = req.target ? "merged" : "accepted";
+      }
+      p.history.push({ action: req.action, by: req.caller, at: new Date(now()).toISOString(), target: req.target });
+    });
+    return { item: itemOut(item) };
+  }
+
+  function candidates(s: LocalScopeSet) {
+    const pairs = new Map(store.allCandidates(s).map(p => {
+      const c = candidateOut(p);
+      return [JSON.stringify([c.a, c.b]), c];
+    }));
+    for (const p of queue(s, "rejected")) {
+      if (p.kind !== "link" || p.record.predicate !== "same_as" || !p.record.toContactId) continue;
+      const [a, b] = [p.record.fromContactId, p.record.toContactId].sort() as [string, string];
+      const key = JSON.stringify([a, b]);
+      const existing = pairs.get(key);
+      if (existing?.verdict !== "confirmed") pairs.set(key, {
+        id: `cand:${a}:${b}`, a, b, score: existing?.score ?? 0, reason: "rejected same_as", verdict: "rejected",
+      });
+    }
+    return [...pairs.values()];
+  }
+
   const ops: Record<ContactsOperation, (req: Req, raw: Record<string, unknown>) => unknown> = {
+    reviews(req) {
+      if (req.state !== "proposed" && req.caller !== "operator") throw new ScopeDenied("operator required");
+      return { items: queue(toLocalScopeSet(req.scopes), req.state).map(itemOut) };
+    },
+    review: decide,
     search(req) {
       const s = toLocalScopeSet(req.scopes);
       const limit: number = req.limit ?? 50;
       const found = req.query.trim()
         ? store.search(s, req.query, { limit }).map((r) => r.contact)
         : store.list(s).slice(0, limit);
-      return { contacts: withScopes(s, found) };
+      const contacts = withScopes(s, found);
+      if (req.includeProposed && contacts.length < limit) {
+        const q = req.query.trim().toLowerCase();
+        for (const p of queue(s)) {
+          if (p.kind !== "contact") continue;
+          const c = p.record;
+          if ([c.name, c.org, c.role, c.what, ...(c.emails ?? []), ...(c.phones ?? []),
+            ...(c.handles ?? []).map(h => h.value), ...(c.tags ?? [])].some(v => v?.toLowerCase().includes(q)))
+            contacts.push(recordOut(p).contact!);
+          if (contacts.length === limit) break;
+        }
+      }
+      return { contacts };
     },
 
     get(req) {
       const s = toLocalScopeSet(req.scopes);
       const c = store.get(s, req.id);
       const owner = c ? store.scopesOf(s, [c.id]).get(c.id) : undefined;
-      if (!c || !owner) return { contact: null };
+      const drafts = req.includeProposed ? queue(s) : [];
+      if (!c || !owner) {
+        const draft = drafts.find(p => p.kind === "contact" && p.record.id === req.id);
+        return draft ? { contact: recordOut(draft).contact, interactions: [], links: [] } : { contact: null };
+      }
       return {
         contact: contactOut(c, owner),
-        interactions: store.listInteractions(s, c.id).map((i) => interactionOut(i, owner)),
-        links: store.links(s, c.id).map(linkOut),
+        interactions: [...store.listInteractions(s, c.id).map((i) => interactionOut(i, owner)),
+          ...drafts.flatMap(p => p.kind === "interaction" && p.record.contactId === c.id ? [recordOut(p).interaction] : [])],
+        links: [...store.links(s, c.id).map(linkOut),
+          ...drafts.flatMap(p => p.kind === "link" && [p.record.fromContactId, p.record.toContactId].includes(c.id)
+            ? [recordOut(p).link] : [])],
       };
     },
 
@@ -179,7 +329,7 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
 
     candidates(req) {
       const s = toLocalScopeSet(req.scopes);
-      let out = store.allCandidates(s).map(candidateOut);
+      let out = candidates(s);
       if (req.verdict) out = out.filter((c) => c.verdict === req.verdict);
       return { candidates: out.slice(0, req.limit ?? 500) };
     },
@@ -192,7 +342,7 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
     summary(req) {
       const s = toLocalScopeSet(req.scopes);
       const verdicts = { pending: 0, confirmed: 0, rejected: 0 };
-      for (const p of store.allCandidates(s)) verdicts[p.linked ? "confirmed" : "pending"]++;
+      for (const p of candidates(s)) verdicts[p.verdict]++;
       const lastSync = req.scopes.read.map((scope) => {
         const st = store.getGoogleSyncState({ read: [toLocalScope(scope)] });
         const times = [st.lastPullAt, st.lastPushAt].filter((t): t is string => !!t).sort();
@@ -223,6 +373,26 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
         // zod defaults `tags` to []; only a tags list the caller sent replaces the card's.
         tags: "tags" in rawContact ? input.tags : undefined,
       } as unknown as LocalContact;
+      if (needsReview(req, s)) {
+        const at = new Date(now()).toISOString();
+        if (!card.name) {
+          // Handle-only requests select an existing card. Do not replace
+          // its other identities with the selector.
+          const keys = identityKeys(card, "handle");
+          const matches = store.list({ read: [s.write!] }).filter(c =>
+            (!card.id || card.id === c.id) && overlaps(keys, identityKeys(c, "handle")));
+          if (matches.length !== 1) throw new BadRequest("a handle must identify one existing card");
+          card.id = matches[0]!.id;
+          card.name = matches[0]!.name;
+          card.handles = undefined;
+        }
+        // A selector may have copied a guest name from the accepted card.
+        const previous = card.id ? store.get({ read: [s.write!] }, card.id) : undefined;
+        card.fieldTrust = labelsFor(card, previous, guest, actor.caller);
+        return submit(s, { scope: s.write!, writer: actor, history: [], state: "proposed",
+          kind: "contact", updateId: card.id || undefined,
+          record: { ...card, id: randomUUID(), createdAt: at, updatedAt: at, verdict: "none" } });
+      }
       const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: actor, guest });
       return { contact: contactOut(contact, s.write!), created };
     },
@@ -231,14 +401,17 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
       const s = toLocalScopeSet(req.scopes);
       const i = req.interaction;
       if (!i.summary.trim()) throw new BadRequest("summary must not be blank");
-      const stored = store.logInteraction(s, {
+      const interaction = {
         id: "",
         contactId: i.contactId,
         at: i.at,
         note: i.summary,
         channel: i.channel,
         followUpAt: i.followUpAt,
-      }, writer(req, "interaction"));
+      };
+      if (needsReview(req, s)) return submit(s, { ...proposed(s, req, "interaction"), kind: "interaction",
+        record: { ...interaction, id: randomUUID() } });
+      const stored = store.logInteraction(s, interaction, writer(req, "interaction"));
       return { interaction: interactionOut(stored, s.write!) };
     },
 
@@ -248,15 +421,20 @@ export function createContactsAdapter({ store, now }: AdapterDeps) {
       if (l.toOrg !== undefined && l.predicate !== "works_at") throw new BadRequest("toOrg is only valid for works_at");
       if (l.toOrg !== undefined && !l.toOrg.trim()) throw new BadRequest("toOrg must not be blank");
       if (l.to !== undefined && l.to === l.from) throw new BadRequest("a contact cannot link to itself");
-      const link = store.link(s, { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, predicate: l.predicate }, writer(req, "link"));
+      const edge = { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, predicate: l.predicate };
+      if (needsReview(req, s)) return submit(s, { ...proposed(s, req, "link"), kind: "link",
+        record: { ...edge, id: randomUUID(), assertedIn: s.write!, createdAt: new Date(now()).toISOString() } });
+      const link = store.link(s, edge, writer(req, "link"));
       return { link: linkOut(link) };
     },
 
     unlink(req) {
+      if (needsReview(req, toLocalScopeSet(req.scopes))) throw new ScopeDenied("immediate write required");
       return { removed: store.unlink(toLocalScopeSet(req.scopes), req.linkId) };
     },
 
     delete(req) {
+      if (needsReview(req, toLocalScopeSet(req.scopes))) throw new ScopeDenied("immediate write required");
       return { deleted: store.delete(toLocalScopeSet(req.scopes), req.id) };
     },
   };

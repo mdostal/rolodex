@@ -24,13 +24,15 @@ function guestValues(input?: GuestFields) {
 
 // Resolve labels against the actual dedup target inside the write transaction.
 // A round trip through an edit form must never promote unchanged guest text.
-export function labelsFor(card: Contact, previous: Contact | undefined, guest: GuestFields | undefined, writer: string) {
+export function labelsFor(card: Contact, previous: Contact | undefined, guest: GuestFields | undefined, writer: string, reviewed?: Labels) {
   const labels: Labels = {};
   const supplied = guestValues(guest);
   for (const key of fields) {
     const value = card[key];
     if (value == null) continue;
-    if (supplied[key] !== undefined) {
+    if (reviewed?.[key]) {
+      labels[key] = reviewed[key];
+    } else if (supplied[key] !== undefined) {
       labels[key] = { trust: "untrusted", writer };
     } else if (previous?.fieldTrust?.[key]) {
       // Plain updates are not a declassification mechanism. Form controls
@@ -40,7 +42,7 @@ export function labelsFor(card: Contact, previous: Contact | undefined, guest: G
         : { trust: "untrusted", writer };
     }
   }
-  return Object.keys(labels).length ? JSON.stringify(labels) : null;
+  return Object.keys(labels).length ? labels : undefined;
 }
 
 export function publicContact(card: Contact) {
