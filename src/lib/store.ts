@@ -1,3 +1,4 @@
+import { Reviews } from "./review.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import type {
@@ -116,10 +117,12 @@ export interface GoogleSyncState {
  */
 export class Store {
   private db: DatabaseSync;
+  readonly reviews: Reviews;
   constructor(path = process.env.ROLODEX_DB ?? defaultDbPath()) {
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 4000;");
     this.migrate();
+    this.reviews = new Reviews(this.db);
   }
 
   /** Binds `scope` once, returning the scope-free API (see ScopedStore). */
@@ -316,16 +319,16 @@ export class Store {
    * upsert, which carries no verdict/met/angle/nextStep/Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
-  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer }): { contact: Contact; created: boolean } {
+  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; reviewed?: boolean }): { contact: Contact; created: boolean } {
     const w = this.requireWrite(resolveScopeSet(scope));
     const { contact, created } = withSource(this.db, "contacts", w, opts?.writer, (writer, previousId) => {
-      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId);
+      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId, opts?.reviewed);
       return { ...result, id: result.contact.id };
     });
     return { contact, created };
   }
 
-  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string) {
+  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string, reviewed = false) {
     const r = resolveScopeSet(scope);
     const w = this.requireWrite(r);
     const byId = c.id ? this.checkWritable(r, c.id) === "ok" : false;
@@ -344,13 +347,13 @@ export class Store {
         .get(c.googleResourceName, ...own.params) as ContactRow | undefined;
     }
     const email = normalizeEmail(c.email);
-    if (!existing && email) {
+    if (!reviewed && !existing && email) {
       existing = this.db
         .prepare(`SELECT * FROM contacts WHERE LOWER(TRIM(email)) = ? AND ${own.sql} ORDER BY rowid LIMIT 1`)
         .get(email, ...own.params) as ContactRow | undefined;
     }
     const phone = normalizePhone(c.phone);
-    if (!existing && phone) {
+    if (!reviewed && !existing && phone) {
       // Digit-normalization isn't expressible in portable SQLite without a
       // user-defined function (node:sqlite's db.function() is newer than this
       // repo's minimum Node), so candidates are narrowed in SQL to the write
