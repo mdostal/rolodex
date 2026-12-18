@@ -1,3 +1,4 @@
+import { GuestInput, GuestOutput } from "../lib/untrusted.js";
 import { EventSchema, EventInputSchema } from "../lib/events.js";
 export { EventSchema, EventInputSchema };
 import { HandleSchema } from "../lib/handle.js";
@@ -74,10 +75,11 @@ const provenance = {
 };
 const writers = { reviewState: true, createdBy: true, updatedBy: true } as const;
 
-export const ContactSchema = z.object({
+const ContactBase = z.object({
   ...provenance,
   id: Id,
-  name: z.string().min(1),
+  name: z.string().min(1).optional(),
+  untrusted: GuestOutput.optional(),
   emails: z.array(z.string().email()).default([]),
   handles: z.array(HandleSchema).optional(),
   phones: z.array(z.string().min(1)).default([]),
@@ -94,14 +96,18 @@ export const ContactSchema = z.object({
   createdAt: Timestamp,
   updatedAt: Timestamp,
 });
+export const ContactSchema = ContactBase.refine(
+  c => (c.name !== undefined) !== (c.untrusted?.name !== undefined),
+  { message: "expected exactly one plain or labelled name" },
+);
 export type Contact = z.infer<typeof ContactSchema>;
 
 /** A handle alone can identify an existing card. Creation always needs a name. */
-export const ContactInputSchema = ContactSchema.omit({ ...writers, metAt: true, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
+export const ContactInputSchema = ContactBase.omit({ ...writers, metAt: true, id: true, scope: true, createdAt: true, updatedAt: true }).extend({
   id: Id.optional(),
-  name: ContactSchema.shape.name.optional(),
   met: Id.nullable().optional(),
-}).refine((c) => c.name !== undefined || !!c.handles?.length, { message: "name or handle required" });
+  untrusted: GuestInput.optional(),
+});
 export type ContactInput = z.infer<typeof ContactInputSchema>;
 
 export const InteractionSchema = z.object({
@@ -209,7 +215,7 @@ export const CONTACTS_OPERATIONS = {
       scopes: WriteScopeSetSchema, caller, id: Id,
       action: z.enum(["accept", "merge", "reject", "edit"]),
       target: Id.optional(),
-      contact: ContactSchema.pick({ name: true, emails: true, phones: true, handles: true, tags: true, notes: true, org: true, title: true }).partial().strict().optional(),
+      contact: ContactBase.pick({ name: true, emails: true, phones: true, handles: true, tags: true, notes: true, org: true, title: true }).partial().strict().optional(),
       interaction: InteractionInputSchema.omit({ contactId: true, source: true }).partial().strict().optional(),
       link: z.object({ predicate: LinkPredicateSchema }).strict().optional(),
     }).strict(),
@@ -248,7 +254,9 @@ export const CONTACTS_OPERATIONS = {
     }),
   },
   upsert: {
-    request: z.object({ ...write, contact: ContactInputSchema }),
+    request: z.object({ ...write, contact: ContactInputSchema, untrusted: GuestInput.optional() })
+      .refine(({ contact, untrusted }) => !!(contact.name || contact.untrusted?.name || untrusted?.name || contact.handles?.length),
+        { message: "name or handle required" }),
     response: z.object({ contact: ContactSchema, created: z.boolean() }),
   },
   log: {

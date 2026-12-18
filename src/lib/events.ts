@@ -3,6 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { generatedSource, SourceConflict, SourceSchema, withSource, type Writer } from "./provenance.js";
 import { NotFound, scopeClause, type ParsedScope } from "./scope.js";
+import { GuestOutput } from "./untrusted.js";
 
 const label = z.string().trim().min(1);
 const attendee = z.object({ contactId: z.string().min(1), role: label });
@@ -26,7 +27,10 @@ export const EventSchema = EventInputSchema.extend({
   // Historic notes have no reliable time or location.
   at: EventInputSchema.shape.at.nullable(),
   where: label.nullable(),
-  attendees: z.array(attendee.extend({ name: z.string() })),
+  attendees: z.array(attendee.extend({
+    name: z.string().optional(),
+    untrusted: GuestOutput.pick({ name: true }).optional(),
+  }).refine(a => (a.name !== undefined) !== (a.untrusted?.name !== undefined))),
 });
 export type EventInput = z.infer<typeof EventInputSchema>;
 export type NetworkingEvent = z.infer<typeof EventSchema>;
@@ -60,6 +64,11 @@ export function migrateEvents(db: DatabaseSync) {
           DELETE FROM event_attendees WHERE contactId=OLD.id;
         END;
       `);
+      // Before event IDs, labelled locations occupied met. Never publish
+      // them as ordinary meeting notes during the upgrade.
+      db.exec(`UPDATE contacts SET guestWhere=met, met=NULL,
+        fieldTrust=json_remove(json_set(fieldTrust,'$.guestWhere',json_extract(fieldTrust,'$.met')),'$.met')
+        WHERE json_extract(fieldTrust,'$.met') IS NOT NULL`);
       for (const row of db.prepare("SELECT id,met,scopeKind,scopeId FROM contacts WHERE met IS NOT NULL").all()) {
         const scope = { kind: row.scopeKind, id: row.scopeId } as ParsedScope;
         const eventId = row.met ? addMeetingNote(db, scope, String(row.id), String(row.met)) : null;
@@ -76,7 +85,10 @@ export function migrateEvents(db: DatabaseSync) {
 export function readEvents(db: DatabaseSync, scopes: ParsedScope[], id?: string): NetworkingEvent[] {
   const filter = scopeClause(scopes, "e");
   const rows = db.prepare(`SELECT e.*, (
-    SELECT json_group_array(json_object('contactId',c.id,'name',c.name,'role',a.role))
+    SELECT json_group_array(json(CASE WHEN json_extract(c.fieldTrust,'$.name') IS NULL
+      THEN json_object('contactId',c.id,'name',c.name,'role',a.role)
+      ELSE json_object('contactId',c.id,'role',a.role,'untrusted',json_object('name',
+        json_set(json_extract(c.fieldTrust,'$.name'),'$.value',c.name))) END))
     FROM event_attendees a JOIN contacts c ON c.id=a.contactId
       AND c.scopeKind=e.scopeKind AND c.scopeId=e.scopeId WHERE a.eventId=e.id
     ) AS attendees FROM events e WHERE ${filter.sql} ${id === undefined ? "" : "AND e.id=?"}

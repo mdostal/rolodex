@@ -1,3 +1,4 @@
+import { publicName } from "./untrusted.js";
 import { randomUUID } from "node:crypto";
 import { google } from "googleapis";
 import type { Contact } from "./types.js";
@@ -557,7 +558,7 @@ export interface PushAllSummary {
   /** Per-contact failures (e.g. the etag-conflict error push() throws) —
    * one bad contact never aborts the rest of the batch. Empty on a fully
    * clean run. */
-  errors: { contactId: string; name: string; error: string }[];
+  errors: ({ contactId: string; error: string } & ReturnType<typeof publicName>)[];
 }
 
 /** Minimal shape this needs from Store — list()+upsert(), matching
@@ -590,7 +591,9 @@ export async function pushAllToGoogle(scopedStore: PushableStore, google: Pick<G
       if (wasNew) created++;
       else updated++;
     } catch (err) {
-      errors.push({ contactId: contact.id, name: contact.name, error: err instanceof Error ? err.message : String(err) });
+      // Provider errors can echo contact text, including the name.
+      const error = contact.fieldTrust ? "Google push failed for this contact" : err instanceof Error ? err.message : String(err);
+      errors.push({ contactId: contact.id, ...publicName(contact), error });
     }
   }
 

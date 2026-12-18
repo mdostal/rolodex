@@ -1,3 +1,4 @@
+import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
 import { Reviews } from "./review.js";
 import { DatabaseSync } from "node:sqlite";
@@ -178,6 +179,8 @@ export class Store {
       "ALTER TABLE contacts ADD COLUMN phones TEXT",
       "ALTER TABLE contacts ADD COLUMN handles TEXT NOT NULL DEFAULT '[]'",
       "ALTER TABLE contacts ADD COLUMN googleEtag TEXT",
+      "ALTER TABLE contacts ADD COLUMN fieldTrust TEXT",
+      "ALTER TABLE contacts ADD COLUMN guestWhere TEXT",
       // followUpAt (cm-04): when set, the interaction shows in the service
       // mode's followups until a later interaction on the same card.
       "ALTER TABLE interactions ADD COLUMN followUpAt TEXT",
@@ -333,16 +336,16 @@ export class Store {
    * upsert, which carries no verdict or Google ids, never
    * wipes them. The standalone surfaces keep upsert()'s replace semantics.
    */
-  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; reviewed?: boolean }): { contact: Contact; created: boolean } {
+  upsertDetailed(scope: ScopeSet, c: Contact, opts?: { preserveUnset?: boolean; writer?: Writer; reviewed?: boolean; guest?: GuestFields }): { contact: Contact; created: boolean } {
     const w = this.requireWrite(resolveScopeSet(scope));
     const { contact, created } = withSource(this.db, "contacts", w, opts?.writer, (writer, previousId) => {
-      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId, opts?.reviewed);
+      const result = this.saveContact(scope, c, writer, opts?.preserveUnset, previousId, opts?.reviewed, opts?.guest);
       return { ...result, id: result.contact.id };
     });
     return { contact, created };
   }
 
-  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string, reviewed = false) {
+  private saveContact(scope: ScopeSet, c: Contact, writer: Writer, preserveUnset?: boolean, previousId?: string, reviewed = false, guest?: GuestFields) {
     const r = resolveScopeSet(scope);
     const w = this.requireWrite(r);
     const byId = c.id ? this.checkWritable(r, c.id) === "ok" : false;
@@ -383,6 +386,8 @@ export class Store {
             | undefined)
         : undefined);
     const prev = target && rowToContact(target);
+    // Only an internal review decision can supply persisted per-field writers.
+    const reviewedLabels = reviewed ? c.fieldTrust : undefined;
     // Scalar-only clients edit the primary without discarding secondary values.
     const emails = contactValues(normalizeEmail, c.emails, c.email, prev?.emails, preserveUnset);
     const phones = contactValues(normalizePhone, c.phones, c.phone, prev?.phones, preserveUnset);
@@ -397,6 +402,8 @@ export class Store {
       c = merged;
     }
 
+    c.guestWhere ??= prev?.guestWhere;
+    const labels = labelsFor(c, prev, guest, writer.editedBy ?? writer.caller, reviewedLabels);
     if (!c.name) throw new MissingContactName("a new contact needs a name");
 
     // `|| ` (not `??`) on purpose: Contact's `id`/`createdAt` are typed as
@@ -423,8 +430,8 @@ export class Store {
     // `WHERE` on the UPDATE branch refuses to touch a row in another scope.
     const info = this.db
       .prepare(
-        `INSERT INTO contacts (id, name, org, role, email, phone, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO contacts (id, name, org, role, email, phone, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, googleEtag, createdAt, updatedAt, scopeKind, scopeId, source, createdBy, updatedBy, fieldTrust, guestWhere)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name, org = excluded.org, role = excluded.role, email = excluded.email,
            emails = excluded.emails, phones = excluded.phones, handles = excluded.handles,
@@ -432,7 +439,7 @@ export class Store {
            verdict = excluded.verdict, nextStep = excluded.nextStep, tags = excluded.tags,
            googleResourceName = excluded.googleResourceName, googleEtag = excluded.googleEtag,
            createdAt = excluded.createdAt, updatedAt = excluded.updatedAt,
-           source = excluded.source, updatedBy = excluded.updatedBy
+           source = excluded.source, updatedBy = excluded.updatedBy, fieldTrust = excluded.fieldTrust, guestWhere = excluded.guestWhere
          WHERE contacts.scopeKind = excluded.scopeKind AND contacts.scopeId = excluded.scopeId`,
       )
       .run(
@@ -458,6 +465,7 @@ export class Store {
         w.kind,
         w.id,
         JSON.stringify(writer.source), writer.caller, writer.editedBy ?? writer.caller,
+        labels ? JSON.stringify(labels) : null, c.guestWhere ?? null,
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
 
@@ -1114,8 +1122,8 @@ export class ScopedStore {
   list(): Contact[] {
     return this.store.list(this.scope);
   }
-  upsert(c: Contact): Contact {
-    return this.store.upsert(this.scope, c);
+  upsert(c: Contact, guest?: GuestFields): Contact {
+    return this.store.upsertDetailed(this.scope, c, { guest }).contact;
   }
   get(id: string): Contact | undefined {
     return this.store.get(this.scope, id);
@@ -1196,6 +1204,8 @@ export function defaultDbPath(): string {
  * — this is the convention `upsert()` (saf-02) must also follow).
  */
 interface ContactRow extends ProvenanceRow {
+  fieldTrust: string | null;
+  guestWhere: string | null;
   id: string;
   name: string;
   org: string | null;
@@ -1270,6 +1280,8 @@ function rowIdentities(r: ContactRow): Pick<Contact, "emails" | "phones" | "hand
 function rowToContact(row: unknown): Contact {
   const r = row as ContactRow;
   return {
+    ...(r.guestWhere && { guestWhere: r.guestWhere }),
+    ...(r.fieldTrust && { fieldTrust: JSON.parse(r.fieldTrust) }),
     ...provenance(r),
     id: r.id,
     name: r.name,

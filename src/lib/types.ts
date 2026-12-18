@@ -9,6 +9,7 @@ export type Verdict = "strong" | "watch" | "referral-only" | "pass" | "none";
 
 /** A person in the rolodex. */
 export interface Contact extends Provenance {
+  fieldTrust?: import("./untrusted.js").Labels;
   id: string;                 // stable id (uuid or google resourceName)
   name: string;
   org?: string;
@@ -20,6 +21,8 @@ export interface Contact extends Provenance {
   handles?: Handle[];
   /** ID of the event where you met */
   met?: string;
+  /** Guest location text is independent of the event ID. */
+  guestWhere?: string;
   metAt?: import("./events.js").NetworkingEvent;
   /** Standalone free-text input, converted to an event on save. */
   metNote?: string;

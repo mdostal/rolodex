@@ -500,17 +500,25 @@
     }
     const json = (method, payload) => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
     const enc = encodeURIComponent;
-    const getContacts = () => api("/api/contacts");
-    const getContact = (id) => api("/api/contacts/" + enc(id));
+    // Only the view model unwraps guest text. Render it via escapeHtml,
+    // textContent or form values just like manually entered contact text.
+    function displayContact(c) {
+      const u = c.untrusted;
+      if (!u) return c;
+      return { ...c, name: u.name?.value ?? c.name, org: u.org?.value ?? c.org,
+        role: u.title?.value ?? c.role, what: u.summary?.value ?? c.what };
+    }
+    const getContacts = () => api("/api/contacts").then(cards => cards.map(displayContact));
+    const getContact = (id) => api("/api/contacts/" + enc(id)).then(displayContact);
     const getLastTouches = () => api("/api/contacts/last-touch");
     const deleteContact = (id) => api("/api/contacts/" + enc(id), { method: "DELETE" });
-    const saveContact = (payload) => api("/api/contacts", json("POST", payload));
-    const patchVerdict = (id, verdict) => api("/api/contacts/" + enc(id) + "/verdict", json("PATCH", { verdict }));
-    const patchNextStep = (id, nextStep) => api("/api/contacts/" + enc(id) + "/next-step", json("PATCH", { nextStep }));
+    const saveContact = (payload) => api("/api/contacts", json("POST", payload)).then(displayContact);
+    const patchVerdict = (id, verdict) => api("/api/contacts/" + enc(id) + "/verdict", json("PATCH", { verdict })).then(displayContact);
+    const patchNextStep = (id, nextStep) => api("/api/contacts/" + enc(id) + "/next-step", json("PATCH", { nextStep })).then(displayContact);
     const syncGoogle = () => api("/api/sync/google", { method: "POST" });
     const pushGoogle = () => api("/api/sync/google/push", { method: "POST" });
-    const searchContacts = (q) => api("/api/contacts/search?q=" + enc(q));
-    const getNeedsFollowUp = () => api("/api/contacts/needs-follow-up");
+    const searchContacts = (q) => api("/api/contacts/search?q=" + enc(q)).then(hits => hits.map(hit => ({ ...hit, contact: displayContact(hit.contact) })));
+    const getNeedsFollowUp = () => api("/api/contacts/needs-follow-up").then(cards => cards.map(displayContact));
     const getFollowUpSettings = () => api("/api/settings/follow-up");
     const putFollowUpSettings = (payload) => api("/api/settings/follow-up", json("PUT", payload));
     const getAutostartSettings = () => api("/api/settings/autostart");
@@ -803,7 +811,7 @@
       if (generation !== renderGeneration) return;
       const cards = events.map(event => {
         const people = event.attendees.map(person =>
-          '<li><a href="' + contactHref(person.contactId) + '">' + escapeHtml(person.name) +
+          '<li><a href="' + contactHref(person.contactId) + '">' + escapeHtml(person.untrusted?.name?.value ?? person.name) +
           '</a> · ' + escapeHtml(person.role) + '</li>').join("");
         const context = [event.kind, event.where, event.at && new Date(event.at).toLocaleString()]
           .filter(Boolean).join(" · ");
@@ -1154,7 +1162,7 @@
           "Pushed " + result.pushed + " contact" + (result.pushed === 1 ? "" : "s") +
           " to Google (" + result.created + " new, " + result.updated + " updated).";
         if (result.errors.length) {
-          showToast(message + " " + result.errors.length + " failed: " + result.errors.map((e) => e.name + " (" + e.error + ")").join("; "), "error");
+          showToast(message + " " + result.errors.length + " failed: " + result.errors.map((e) => (e.untrusted?.name?.value ?? e.name) + " (" + e.error + ")").join("; "), "error");
         } else {
           showToast(message, "success");
         }
@@ -1446,6 +1454,7 @@
       const details =
         fieldRow("Email", contact.email, contact.email ? "mailto:" + contact.email : "") +
         fieldRow("Phone", contact.phone, contact.phone ? "tel:" + contact.phone.replace(/[^\d+]/g, "") : "") +
+        fieldRow("Guest location", contact.untrusted?.met?.where?.value) +
         fieldRow("Met at", contact.metAt && eventLabel(contact.metAt), "/networking") +
         fieldRow("Does", contact.what) +
         fieldRow("Angle", contact.angle) +

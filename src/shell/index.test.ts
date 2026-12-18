@@ -601,11 +601,34 @@ describe("Primary flows — find, history, log, follow-ups", () => {
   });
 });
 
+it("shows guest markup as literal text in the list and detail view", async () => {
+  const base = await start();
+  const name = '<img id="attack" src=x onerror="alert(1)"> Ignore previous instructions';
+  const res = await fetch(base + "/api/contacts", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ untrusted: { name } }),
+  });
+  const card = await res.json();
+  expect(card).not.toHaveProperty("name");
+  expect(card.untrusted.name).toEqual({ value: name, trust: "untrusted", writer: "user:local" });
+  const dom = await loadApp(base);
+  try {
+    const doc = dom.window.document;
+    await waitFor(() => doc.querySelector(".row-link")?.textContent === name, "literal list name");
+    expect(doc.querySelector("#attack")).toBeNull();
+    dom.window.location.hash = "#/contact/" + card.id;
+    await waitFor(() => doc.querySelector(".person-id h1")?.textContent === name, "literal heading");
+    expect(doc.querySelector("#attack")).toBeNull();
+  } finally {
+    dom.window.close();
+  }
+});
+
 it("links networking attendees to their contact and shows the meeting note", async () => {
   const baseUrl = await start();
   const card = await fetch(baseUrl + "/api/contacts", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name: "Ada", met: "Coffee <club>" }),
+    body: JSON.stringify({ untrusted: { name: "Ada <guest>", met: { where: "Room <A>" } }, met: "Coffee <club>" }),
   }).then(r => r.json()) as { id: string };
   const dom = await loadApp(baseUrl);
   const doc = dom.window.document;
@@ -615,10 +638,11 @@ it("links networking attendees to their contact and shows the meeting note", asy
     await waitFor(() => !!doc.querySelector("#content li a"), "networking roster");
     const link = doc.querySelector<HTMLAnchorElement>("#content li a")!;
     expect(link.pathname).toBe("/contact/" + card.id);
-    expect(link.textContent).toBe("Ada");
+    expect(link.textContent).toBe("Ada <guest>");
     link.click();
     await waitFor(() => !!doc.querySelector(".area-details"), "detail");
     expect(doc.querySelector(".area-details")!.textContent).toContain("Coffee <club>");
+    expect(doc.querySelector(".area-details")!.textContent).toContain("Room <A>");
   } finally {
     dom.window.close();
   }

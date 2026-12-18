@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { contactText, GuestInput, publicContact } from "../lib/untrusted.js";
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from "node:http";
 import { mkdir, readFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
@@ -632,13 +633,15 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         const s = await getStore();
 
         if (req.method === "GET" && parts.length === 2) {
-          sendJson(res, 200, url.searchParams.get("view") === "events" ? s.listEvents() : s.list());
+          sendJson(res, 200, url.searchParams.get("view") === "events" ? s.listEvents() : s.list().map(publicContact));
           return;
         }
 
         if (req.method === "POST" && parts.length === 2) {
-          const body = (await readJsonBody(req)) as Partial<Contact>;
-          if (!body || typeof body.name !== "string" || body.name.trim() === "") {
+          const body = (await readJsonBody(req)) as Partial<Contact> & { untrusted?: unknown };
+          const guest = GuestInput.optional().safeParse(body?.untrusted);
+          const values = body && guest.success && contactText(body, guest.data);
+          if (!guest.success || !values) {
             sendJson(res, 400, { error: "name is required" });
             return;
           }
@@ -647,13 +650,10 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
           // falsy) actually trigger for brand-new contacts from the Add form.
           const saved = s.upsert({
             id: body.id || undefined,
-            name: body.name,
-            org: body.org,
-            role: body.role,
+            ...values,
             email: body.email,
             phone: body.phone,
             metNote: body.met,
-            what: body.what,
             angle: body.angle,
             verdict: body.verdict ?? "none",
             nextStep: body.nextStep,
@@ -661,8 +661,8 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
             googleResourceName: body.googleResourceName,
             createdAt: body.createdAt || undefined,
             updatedAt: body.updatedAt || undefined,
-          } as Contact);
-          sendJson(res, 200, saved);
+          } as Contact, guest.data);
+          sendJson(res, 200, publicContact(saved));
           return;
         }
 
@@ -680,7 +680,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
             const n = Number(limitParam);
             if (Number.isFinite(n) && n > 0) searchOpts.limit = n;
           }
-          sendJson(res, 200, s.search(q, searchOpts));
+          sendJson(res, 200, s.search(q, searchOpts).map(hit => ({ ...hit, contact: publicContact(hit.contact) })));
           return;
         }
 
@@ -721,7 +721,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
             const n = Number(graceParam);
             if (Number.isFinite(n) && n > 0) graceDays = n;
           }
-          sendJson(res, 200, s.needsFollowUp(withinDays, graceDays));
+          sendJson(res, 200, s.needsFollowUp(withinDays, graceDays).map(publicContact));
           return;
         }
 
@@ -780,7 +780,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
               sendJson(res, 404, { error: "not found" });
               return;
             }
-            sendJson(res, 200, contact);
+            sendJson(res, 200, publicContact(contact));
             return;
           }
 
@@ -843,7 +843,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
               }
               s.setNextStep(id, body.nextStep);
             }
-            sendJson(res, 200, s.get(id));
+            sendJson(res, 200, publicContact(s.get(id)!));
             return;
           }
         }

@@ -1,3 +1,4 @@
+import { contactText, labelsFor, publicContact } from "../lib/untrusted.js";
 import { identityKeys, overlaps } from "../lib/dedupe.js";
 import { randomUUID } from "node:crypto";
 import { ReviewConflict, type Proposal } from "../lib/review.js";
@@ -52,14 +53,16 @@ export function toLocalScopeSet(s: ScopeSet): LocalScopeSet {
   return { read: s.read.map(toLocalScope), ...(s.write ? { write: toLocalScope(s.write) } : {}) };
 }
 
-function contactOut(c: LocalContact, scope: string): Contact {
+function contactOut(card: LocalContact, scope: string): Contact {
+  const c = publicContact(card);
   return {
     id: c.id,
     reviewState: "accepted",
     source: c.source,
     createdBy: c.createdBy,
     updatedBy: c.updatedBy,
-    name: c.name,
+    ...(c.name && { name: c.name }),
+    ...("untrusted" in c && { untrusted: c.untrusted }),
     met: c.met || undefined,
     metAt: c.metAt,
     angle: c.angle,
@@ -199,6 +202,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     if (!patch || !Object.keys(patch).length) throw new BadRequest("missing edit");
     if (p.kind === "contact") {
       const c = p.record;
+      const before = { ...c };
       c.name = patch.name ?? c.name;
       c.emails = patch.emails ?? c.emails;
       c.phones = patch.phones ?? c.phones;
@@ -208,6 +212,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       c.what = patch.notes ?? c.what;
       c.tags = patch.tags ?? c.tags;
       c.updatedAt = new Date(now()).toISOString();
+      c.fieldTrust = labelsFor(c, before, undefined, req.caller);
     } else if (p.kind === "interaction") {
       if (patch.summary !== undefined && !patch.summary.trim()) throw new BadRequest("blank summary");
       p.record.note = patch.summary ?? p.record.note;
@@ -365,16 +370,21 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       const s = toLocalScopeSet(req.scopes);
       const input = req.contact;
       const rawContact = (raw.contact ?? {}) as Record<string, unknown>;
+      const actor = writer(req, "contact");
+      if (input.untrusted && req.untrusted) throw new BadRequest("send one untrusted block");
+      const block = input.untrusted ?? req.untrusted;
+      const values = contactText({ name: input.name, role: input.title, org: input.org, what: input.notes }, block, !!input.handles?.length);
+      if (!values) throw new BadRequest("provide a name and supply each field only once");
+      const guest = actor.source.kind === "guest"
+        ? { name: values.name, org: values.org, title: values.role, summary: values.what, met: block?.met }
+        : block;
       const card = {
         id: input.id ?? "",
-        name: input.name,
+        ...values,
         // A v1 host may materialize schema defaults for absent fields.
         emails: input.emails.length ? input.emails : undefined,
         phones: input.phones.length ? input.phones : undefined,
         handles: input.handles,
-        org: input.org,
-        role: input.title,
-        what: input.notes,
         met: input.met === null ? "" : input.met,
         angle: input.angle,
         nextStep: input.nextStep,
@@ -394,10 +404,14 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
           card.name = matches[0]!.name;
           card.handles = undefined;
         }
-        return submit(s, { ...proposed(s, req, "contact"), kind: "contact", updateId: card.id || undefined,
+        // A selector may have copied a guest name from the accepted card.
+        const previous = card.id ? store.get({ read: [s.write!] }, card.id) : undefined;
+        card.fieldTrust = labelsFor(card, previous, guest, actor.caller);
+        return submit(s, { scope: s.write!, writer: actor, history: [], state: "proposed",
+          kind: "contact", updateId: card.id || undefined,
           record: { ...card, id: randomUUID(), createdAt: at, updatedAt: at, verdict: "none" } });
       }
-      const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: writer(req, "contact") });
+      const { contact, created } = store.upsertDetailed(s, card, { preserveUnset: true, writer: actor, guest });
       return { contact: contactOut(contact, s.write!), created };
     },
 
