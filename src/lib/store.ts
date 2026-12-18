@@ -364,7 +364,7 @@ export class Store {
       if (!keys.size) continue;
       rows ??= this.db.prepare(`SELECT * FROM contacts WHERE ${own.sql} ORDER BY rowid`)
         .all(...own.params) as unknown as ContactRow[];
-      existing = rows.find((row) => overlaps(keys, identityKeys(rowToContact(row), signal)));
+      existing = rows.find((row) => overlaps(keys, identityKeys(rowIdentities(row), signal)));
     }
     // A caller-supplied id that already exists (in the write scope —
     // checkWritable() above refused any other) is the card being updated
@@ -381,7 +381,8 @@ export class Store {
     // Scalar-only clients edit the primary without discarding secondary values.
     const emails = contactValues(normalizeEmail, c.emails, c.email, prev?.emails, preserveUnset);
     const phones = contactValues(normalizePhone, c.phones, c.phone, prev?.phones, preserveUnset);
-    const handles = c.handles ?? prev?.handles ?? [];
+    // A nameless retry uses handles as selectors. Keep other identities intact.
+    const handles = !c.name && prev ? prev.handles : c.handles ?? prev?.handles ?? [];
     if (prev && preserveUnset) {
       const merged: Contact = { ...prev };
       for (const [k, v] of Object.entries(c)) if (v !== undefined && v !== "") (merged as unknown as Record<string, unknown>)[k] = v;
@@ -1224,6 +1225,14 @@ function contactValues(
   return primary ? [primary, ...previous.slice(1)] : previous.slice(1);
 }
 
+function rowIdentities(r: ContactRow): Pick<Contact, "emails" | "phones" | "handles"> {
+  return {
+    emails: r.emails ? JSON.parse(r.emails) : r.email ? [r.email] : [],
+    phones: r.phones ? JSON.parse(r.phones) : r.phone ? [r.phone] : [],
+    handles: JSON.parse(r.handles),
+  };
+}
+
 function rowToContact(row: unknown): Contact {
   const r = row as ContactRow;
   return {
@@ -1234,9 +1243,7 @@ function rowToContact(row: unknown): Contact {
     role: r.role ?? undefined,
     email: r.email ?? undefined,
     phone: r.phone ?? undefined,
-    emails: r.emails ? JSON.parse(r.emails) : r.email ? [r.email] : [],
-    phones: r.phones ? JSON.parse(r.phones) : r.phone ? [r.phone] : [],
-    handles: JSON.parse(r.handles),
+    ...rowIdentities(r),
     met: r.met ?? undefined,
     what: r.what ?? undefined,
     angle: r.angle ?? undefined,

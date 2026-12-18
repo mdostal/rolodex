@@ -32,7 +32,7 @@ export const normalizeName = normalizeOrg;
 export const signals = ["email", "phone", "handle"] as const;
 export type Signal = typeof signals[number];
 
-export function identityKeys(c: Contact, signal: Signal): Set<string> {
+export function identityKeys(c: Pick<Contact, "emails" | "phones" | "handles" | "email" | "phone">, signal: Signal): Set<string> {
   if (signal === "handle") {
     return new Set(c.handles?.map(({ kind, value }) => {
       const key = kind === "github" || kind === "x" ? value.toLowerCase().replace(/^@/, "") : value;

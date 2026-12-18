@@ -288,11 +288,13 @@ describe("contract operations", () => {
     const emails = ["a@x.test", "b@x.test"];
     const phones = ["12345678", "+44 1234 56789"];
     const handles = [{ kind: "linkedin", value: "https://www.linkedin.com/in/ada" }];
+    const github = { kind: "github", value: "ada" };
     const id = await seed(A, "Ada", { emails, phones, handles: [
+      github,
       { kind: "linkedin", value: "http://uk.linkedin.com/in/ADA/?trk=test#about" },
     ] });
     const retry = await call("upsert", { contact: { handles } }, { scopes: A });
-    expect(retry.json).toMatchObject({ created: false, contact: { id, name: "Ada", emails, phones, handles } });
+    expect(retry.json).toMatchObject({ created: false, contact: { id, name: "Ada", emails, phones, handles: [github, ...handles] } });
     expect((await call("upsert", { contact: { handles } }, { scopes: B })).status).toBe(400);
     const other = await seed(B, "Other", { handles });
     expect(other).not.toBe(id);
@@ -301,7 +303,7 @@ describe("contract operations", () => {
       .toEqual([expect.objectContaining({ reason: "same handle", score: 0.9 })]);
     for (const fields of [{ emails: ["c@x.test", "B@x.test"] }, { phones: ["7777777", "0044123456789"] }]) {
       const edit = await call("upsert", { contact: { name: "Updated", ...fields } }, { scopes: A });
-      expect(edit.json).toMatchObject({ created: false, contact: { id, handles, ...fields } });
+      expect(edit.json).toMatchObject({ created: false, contact: { id, handles: [github, ...handles], ...fields } });
     }
   });
 
