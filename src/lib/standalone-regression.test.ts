@@ -73,7 +73,13 @@ function makeNormalizer(runStart: number) {
           updatedBy: "user:local",
         });
       }
+      if ("verdict" in record && "id" in record) {
+        expect(record.emails).toEqual(record.email ? [record.email] : []);
+        expect(record.phones).toEqual(record.phone ? [record.phone] : []);
+        expect(record.handles).toEqual([]);
+      }
       for (const [k, val] of Object.entries(record)) {
+        if ("verdict" in record && ["emails", "phones", "handles"].includes(k)) continue;
         if (["source", "createdBy", "updatedBy"].includes(k) && "id" in record) continue;
         if (val !== undefined) out[k] = walk(val);
       }
