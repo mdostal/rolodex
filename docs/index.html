@@ -143,7 +143,9 @@
   .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; background: var(--card-2); color: var(--ink); border: 1px solid var(--rule); }
   .pv-name { font-weight: 700; display: block; }
   .pv-sub { font-size: 0.88rem; color: var(--ink-soft); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .verdict { font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+  .verdict { font-size: 0.85rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .vi { width: 0.85em; height: 0.85em; flex: none; }
+  .pv-status { margin: -6px 0 0; min-height: 1.3em; font-size: 0.9rem; color: var(--strong); font-weight: 600; }
   .verdict.strong { color: var(--strong); }
   .verdict.watch { color: var(--watch); }
   .verdict.referral { color: var(--referral); }
@@ -174,10 +176,14 @@
   .cap .icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--card-2); color: var(--ink); }
   .cap .icon svg { width: 22px; height: 22px; }
   .cap p { color: var(--ink-soft); }
-  .shot-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 44px; }
+  .shots { display: grid; gap: 28px; margin-top: 48px; }
   .shot { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px; box-shadow: var(--shadow); }
   .shot img { border-radius: 6px; border: 1px solid var(--rule); width: 100%; height: auto; }
-  .shot figcaption { font-size: 0.92rem; color: var(--ink-soft); padding: 10px 4px 2px; }
+  .shot figcaption { font-size: 1rem; color: var(--ink-soft); padding: 12px 4px 2px; }
+  .shot figcaption strong { color: var(--ink); }
+  .setup-shot { margin: 22px 0 0; max-width: 560px; }
+  .setup-shot img { border-radius: var(--r); border: 1px solid var(--rule); width: 100%; height: auto; }
+  .setup-shot figcaption { font-size: 0.95rem; color: var(--ink-soft); padding-top: 8px; }
 
   /* How it works */
   .how { background: var(--card-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -240,15 +246,21 @@
     body { font-size: 1rem; }
     .section { padding: 64px 0; }
     .wrap { padding: 0 18px; }
-    .site-links a:not(.btn) { display: none; }
-    .site-links a.gh-mobile { display: inline-flex; }
+    header.site .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 6px; }
+    .site-links { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin: 0 -6px; }
+    .site-links a { min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .site-links .btn { display: none; }
     .hero { padding-top: 44px; }
     .preview-body { grid-template-columns: minmax(0, 1fr); }
     .pv-list { border-right: none; border-bottom: 1px solid var(--rule); }
     .pv-detail { padding: 18px 16px; }
     .pv-log { flex-direction: column; }
-    .cap-grid, .shot-pair { grid-template-columns: minmax(0, 1fr); }
+    .cap-grid { grid-template-columns: minmax(0, 1fr); }
     .tool-table td:first-child { white-space: normal; word-break: break-word; }
+    .code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.86rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .tabs button { flex: none; padding: 12px 12px; }
+    .copy-btn { min-height: 44px; min-width: 64px; }
     .d-note { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -364,14 +376,20 @@
         </article>
       </div>
 
-      <div class="shot-pair">
+      <div class="shots">
         <figure class="shot reveal">
-          <img src="assets/screenshot-list.png" width="1440" height="900" loading="lazy" alt="The rolodex contact list in the light theme: a search bar and a table of made-up people with verdict, next step and last touch columns.">
-          <figcaption>Contacts: search, verdicts, next steps and when you last spoke.</figcaption>
+          <picture>
+            <source srcset="assets/shot-list-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/shot-list-light.png" width="1650" height="960" alt="The rolodex contact list: a search bar and a table of made-up people with their verdict, next step and when you last spoke.">
+          </picture>
+          <figcaption><strong>Contacts.</strong> Search everything, see each verdict and next step, and when you last spoke.</figcaption>
         </figure>
         <figure class="shot reveal">
-          <img src="assets/screenshot-detail.png" width="1440" height="900" loading="lazy" alt="A made-up contact's page in the dark theme: the log-a-touchpoint form, verdict and next step, history timeline and details.">
-          <figcaption>A person: log a touchpoint, set the verdict, read the history.</figcaption>
+          <picture>
+            <source srcset="assets/shot-person-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/shot-person-light.png" width="1650" height="960" alt="A made-up contact's page: the log-a-touchpoint form, verdict pills with a one-line meaning, next step, history and details.">
+          </picture>
+          <figcaption><strong>A person.</strong> Log a touchpoint straight away, set the verdict, and read the history.</figcaption>
         </figure>
       </div>
     </div>
@@ -418,7 +436,7 @@
       </div>
 
       <div class="tabs" role="tablist" aria-label="Ways to run rolodex">
-        <button type="button" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="true">App</button>
+        <button type="button" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="true">Install</button>
         <button type="button" role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="false" tabindex="-1">Desktop</button>
         <button type="button" role="tab" id="tab-mcp" aria-controls="panel-mcp" aria-selected="false" tabindex="-1">MCP server</button>
         <button type="button" role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">CLI</button>
@@ -433,6 +451,13 @@
 
 <span class="c"># start the app (http://localhost:4173, loopback only)</span>
 <span class="p">$ </span>npm run shell</pre>
+        <figure class="setup-shot">
+          <picture>
+            <source srcset="assets/shot-setup-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/shot-setup-light.png" width="1116" height="920" alt="The first screen you see: rolodex setup, welcome step, with five steps (Welcome, Database, Secrets, Google, Finish).">
+          </picture>
+          <figcaption>What you see first: a five-step setup. Google is optional; skip it and you land in an empty contact list.</figcaption>
+        </figure>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop" tabindex="0" hidden>
@@ -540,7 +565,13 @@
     { id: "priya", name: "Priya Nair", org: "Tidewater Labs", role: "Staff Engineer", verdict: "strong", next: "Introduce to Ada", tags: ["data", "platform"],
       history: [{ ch: "Meeting", when: "Dec 2", note: "Pairing session on the ingest pipeline." }] },
   ];
-  const VERDICT = { strong: "● Strong", watch: "◐ Watch", referral: "◇ Referral only" };
+  const vIcon = (body) => '<svg class="vi" viewBox="0 0 12 12" aria-hidden="true" focusable="false">' + body + "</svg>";
+  const VERDICT = { strong: "Strong", watch: "Watch", referral: "Referral only" };
+  const VICON = {
+    strong: vIcon('<circle cx="6" cy="6" r="4.5" fill="currentColor"/>'),
+    watch: vIcon('<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.8a4.2 4.2 0 0 1 0 8.4z" fill="currentColor"/>'),
+    referral: vIcon('<path d="M6 1.4 10.6 6 6 10.6 1.4 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'),
+  };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const initials = (n) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
   const rowsEl = document.getElementById("pv-rows");
@@ -565,7 +596,7 @@
       b.insertAdjacentHTML("beforeend",
         '<span class="avatar" aria-hidden="true">' + esc(initials(p.name)) + "</span>" +
         '<span><span class="pv-name">' + esc(p.name) + '</span><span class="pv-sub">' + esc(p.role + " · " + p.org) + "</span></span>" +
-        '<span class="verdict ' + p.verdict + '">' + esc(VERDICT[p.verdict]) + "</span>");
+        '<span class="verdict ' + p.verdict + '">' + VICON[p.verdict] + esc(VERDICT[p.verdict]) + "</span>");
       b.addEventListener("click", () => { selected = p.id; renderRows(); renderDetail(); });
       li.append(b); rowsEl.append(li);
     }
@@ -577,11 +608,12 @@
     detailEl.insertAdjacentHTML("beforeend",
       '<div class="pv-head"><span class="avatar" aria-hidden="true">' + esc(initials(p.name)) + "</span>" +
       "<div><h3>" + esc(p.name) + '</h3><span class="pv-sub">' + esc(p.role + " · " + p.org) + "</span></div></div>" +
-      '<div class="pv-chips"><span class="pv-chip"><b>Verdict</b><span class="verdict ' + p.verdict + '">' + esc(VERDICT[p.verdict]) + "</span></span>" +
+      '<div class="pv-chips"><span class="pv-chip"><b>Verdict</b><span class="verdict ' + p.verdict + '">' + VICON[p.verdict] + esc(VERDICT[p.verdict]) + "</span></span>" +
       (p.next ? '<span class="pv-chip"><b>Next</b>' + esc(p.next) + "</span>" : "") + "</div>" +
       '<form class="pv-log" id="pv-log"><label for="pv-note" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">What happened?</label>' +
       '<input id="pv-note" placeholder="What happened? e.g. Quick call, send the deck" autocomplete="off" required>' +
       '<button type="submit">Log touchpoint</button></form>' +
+      '<p class="pv-status" id="pv-status" role="status">' + (freshIndex === 0 ? "Logged. (Demo only: nothing is saved.)" : "") + "</p>" +
       '<span class="pv-label">History (' + p.history.length + ")</span>" +
       '<ol class="pv-history">' + p.history.map((h, i) =>
         "<li" + (i === freshIndex ? ' class="fresh"' : "") + '><span class="when">' + esc(h.ch + " · " + h.when) + "</span><br>" + esc(h.note) + "</li>").join("") + "</ol>");
