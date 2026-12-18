@@ -63,7 +63,20 @@ function makeNormalizer(runStart: number) {
     if (Array.isArray(v)) return v.map(walk);
     if (v && typeof v === "object") {
       const out: Record<string, unknown> = {};
-      for (const [k, val] of Object.entries(v)) if (val !== undefined) out[k] = walk(val);
+      // Check additive attribution separately, before generated source refs
+      // can affect the v0.5 transcript's stable UUID numbering.
+      const record = v as Record<string, unknown>;
+      if ("id" in record && ("verdict" in record || "contactId" in record)) {
+        expect(record).toMatchObject({
+          source: { system: "rolodex", kind: expect.any(String), ref: expect.stringMatching(uuid), at: expect.stringMatching(iso) },
+          createdBy: "user:local",
+          updatedBy: "user:local",
+        });
+      }
+      for (const [k, val] of Object.entries(record)) {
+        if (["source", "createdBy", "updatedBy"].includes(k) && "id" in record) continue;
+        if (val !== undefined) out[k] = walk(val);
+      }
       return out;
     }
     return v;
