@@ -633,7 +633,8 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         const s = await getStore();
 
         if (req.method === "GET" && parts.length === 2) {
-          sendJson(res, 200, url.searchParams.get("view") === "events" ? s.listEvents() : s.list().map(publicContact));
+          const view = url.searchParams.get("view");
+          sendJson(res, 200, view === "events" ? s.listEvents() : view === "intros" ? s.listIntros() : s.list().map(publicContact));
           return;
         }
 
