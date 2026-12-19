@@ -418,7 +418,7 @@ sync timestamps are per scope.
 ### Links between cards (contacts-memory cm-03)
 
 Cards connect through a `links` table: `{from, to | toOrg, predicate, note,
-assertedIn}`, with `predicate` one of `same_as`, `knows`, `introduced`,
+assertedIn}`, with `predicate` one of `same_as`, `knows`,
 `works_at`, `reports_to`, `colleague` (`toOrg`, a normalized org name, only
 for `works_at`). A link may cross scopes; it is recorded in the scope it was
 asserted in (the caller's write scope), and asserting one needs read on both
@@ -510,6 +510,32 @@ Other answers:
   Replacing a roster requires immediate write permission, like unlink.
   All attendees must belong to the write scope. Reuse the ID or source
   reference for edits. Listing returns names alongside IDs and roles.
+- `contacts-slot/1.3` (PANT-2860) adds `upsertIntro` and `listIntros`.
+  An intro is `{introducer, a, b, at, where: {event?, url?}, note, status,
+  outcome}` with status `offered | made | followed_up | closed`; `b: null`
+  means "introduced to me". It replaces the `introduced` link predicate:
+  on open, each legacy `introduced` link becomes a `made` intro with the
+  same ID (`from` → introducer, `to` → a). Every create and every status or
+  outcome change appends to `intro_history` (status, outcome, at, by).
+  Parties and the event must be in the write scope; an intro is hidden when
+  any party is unreadable and deleted with a party card. A note written by
+  a service caller is labelled `untrusted` (returned under
+  `untrusted.note`) until an operator rewrites it. Cardea submits intros
+  for [review](review.md); GigRadar writes them directly when its caller
+  entry has an `intros` scope. The shell lists them on the networking page.
+- `contacts-slot/1.4` (PANT-2862) adds `networking`, one read behind the
+  Rolodex UI's networking sections and the Janus contacts card (cm-08).
+  It reads each readable scope (or only `scope`, which must be readable)
+  and returns `people`, `organisations`, `events`, `intros`, `followups`
+  (due now), `reviews` (the proposed queue, with writer and source system)
+  and `sources` (counts per source system: `google` for Google-linked
+  cards, otherwise `source.system`). Every item carries its scope.
+  Organisations are grouped per scope by normalized org string and
+  `works_at` org links until the Organisation entity (PANT-2863) exists; a
+  guest-labelled org name comes back only under `untrusted.name`. It is not
+  in the external `READS` grant: core-api calls it with the service token.
+  The shell serves it at `GET /api/networking[?scope=kind:id]` and renders
+  every guest value as text with an "untrusted, from <writer>" marker.
 - A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
   A detail read resolves `metAt`. Omitted fields survive edits, including
   verdict and Google IDs. Legacy notes have null time and location.
@@ -521,8 +547,28 @@ Other answers:
   - A visible `same_as` link confirms a pair. A stored rejection of a
     proposed `same_as` link marks an otherwise unconfirmed pair `rejected`.
     Other matches are `pending`. See [signed review](review.md).
-- `followups` lists interactions whose `followUpAt` is due. A later
-  interaction on the same card closes one.
+- `followups` is the due list (`contacts-slot/1.3`, PANT-2861). It holds
+  every open item whose `followUpAt` is at or before now, oldest first.
+  - An interaction's `followUpAt` makes one item, `interaction:<id>`. A
+    later interaction on the same card closes it.
+  - An event's `followUpAt` makes one item per attendee,
+    `event:<eventId>:<contactId>`. An interaction with that attendee
+    logged after the event closes it.
+  - An item carries `id`, `kind`, `contactId`, `dueAt`, the interaction or
+    event ID, a `summary` (the note or event title), and `notifiedAt` once
+    claimed.
+  - Intros join the list once they exist (PANT-2860).
+  - Cardea or GigRadar close an item by logging an interaction. A proposed
+    log closes it only once accepted, because proposals stay out of the
+    interaction history until then.
+- `claimFollowups` returns the due items never claimed before and records
+  them in `followup_notices`, keyed by item and due time. A claim runs in
+  one write transaction, so every process sharing the database fires an
+  item once. Moving the due time makes the item fire again. Only the core
+  token may claim; scoped callers get 403. Pantheon core polls it and emits
+  one `contacts:followup-due` per returned item. Rolodex never calls out.
+  Standalone, the shell claims every minute and shows a toast and a system
+  notification per item.
 - `summary.lastSync` is the later of a scope's Google `lastPullAt` and
   `lastPushAt`.
 

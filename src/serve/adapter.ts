@@ -1,7 +1,8 @@
 import { contactText, labelsFor, publicContact } from "../lib/untrusted.js";
-import { identityKeys, overlaps } from "../lib/dedupe.js";
+import { identityKeys, normalizeOrg, overlaps } from "../lib/dedupe.js";
 import { randomUUID } from "node:crypto";
 import { ReviewConflict, type Proposal } from "../lib/review.js";
+import { InvalidIntro, type Intro, type IntroInput, type NoteLabel } from "../lib/intros.js";
 import { ScopeDenied, NotFound } from "../lib/scope.js";
 import { generatedSource, type Writer } from "../lib/provenance.js";
 import type { Scope as LocalScope, ScopeSet as LocalScopeSet } from "../lib/scope.js";
@@ -13,6 +14,8 @@ import type {
   ContactsOperation,
   Followup,
   Interaction,
+  NetworkOrg,
+  NetworkSource,
   Link,
   Scope,
   ScopeSet,
@@ -128,7 +131,7 @@ type Req = Record<string, any> & { scopes: ScopeSet };
 
 // The host signs the caller alongside the body. Never trust a record's
 // writer fields or infer identity from the originating agent.
-function writer(req: Req, kind: "contact" | "interaction" | "link" | "event"): Writer {
+function writer(req: Req, kind: "contact" | "interaction" | "link" | "event" | "intro"): Writer {
   const nested = req[kind].source;
   if (nested && req.source && JSON.stringify(nested) !== JSON.stringify(req.source)) {
     throw new BadRequest("conflicting sources");
@@ -138,6 +141,8 @@ function writer(req: Req, kind: "contact" | "interaction" | "link" | "event"): W
     source: req.source ?? nested ?? generatedSource(kind, "pantheon-core"),
   };
 }
+
+const introOut = (i: Intro) => ({ ...i, reviewState: "accepted" as const });
 
 export interface AdapterDeps {
   store: Store;
@@ -151,13 +156,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     return contacts.filter((c) => owners.has(c.id)).map((c) => contactOut(c, owners.get(c.id)!));
   };
 
-  const followupsDue = (s: LocalScopeSet, dueBefore: string): Followup[] =>
-    store.followupsDue(s, dueBefore).map((i) => ({
-      contactId: i.contactId,
-      interactionId: i.id,
-      dueAt: i.followUpAt!,
-      ...(i.note ? { summary: i.note } : {}),
-    }));
+  const followupsDue = (s: LocalScopeSet, dueBefore: string): Followup[] => store.followupsDue(s, dueBefore);
 
   function needsReview(req: Req, s: LocalScopeSet) {
     return req.caller && req.caller !== "operator" &&
@@ -167,6 +166,11 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
   function visible(s: LocalScopeSet, p: Proposal) {
     const readable = (id: string) => !!store.get(s, id);
     if (p.history.some(h => h.target && !readable(h.target))) return false;
+    if (p.kind === "intro") {
+      const r = p.record;
+      return [r.introducer, r.a, r.b].every(id => !id || readable(id)) &&
+        (!p.updateId || store.listIntros({ read: [p.scope] }).some(i => i.id === p.updateId));
+    }
     if (p.kind === "link") return readable(p.record.fromContactId) && (!p.record.toContactId || readable(p.record.toContactId));
     const id = p.kind === "interaction" ? p.record.contactId : p.updateId;
     return !id || store.scopesOf(s, [id]).get(id) === p.scope;
@@ -181,6 +185,12 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       updatedBy: p.writer.editedBy ?? p.writer.caller };
     if (p.kind === "contact") return { contact: { ...contactOut(p.record, p.scope), ...audit }, updateId: p.updateId };
     if (p.kind === "interaction") return { interaction: { ...interactionOut(p.record, p.scope), ...audit } };
+    if (p.kind === "intro") {
+      const { source: _, note, ...intro } = p.record;
+      const shown = note === undefined || note === null ? { note } : p.noteTrust
+        ? { untrusted: { note: { value: note, ...p.noteTrust } } } : { note };
+      return { intro: { ...intro, ...shown, ...audit }, updateId: p.updateId };
+    }
     return { link: { ...linkOut(p.record), ...audit } };
   }
 
@@ -219,6 +229,9 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       p.record.at = patch.at ?? p.record.at;
       p.record.channel = patch.channel ?? p.record.channel;
       p.record.followUpAt = patch.followUpAt ?? p.record.followUpAt;
+    } else if (p.kind === "intro") {
+      if (patch.note !== undefined && patch.note !== p.record.note) delete p.noteTrust;
+      Object.assign(p.record, patch);
     } else {
       if (p.record.toOrg && patch.predicate !== "works_at") throw new BadRequest("invalid predicate");
       p.record.predicate = patch.predicate;
@@ -231,7 +244,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     const item = store.reviews.decide(s.write!, req.id, p => {
       if (!visible(s, p)) throw new NotFound("proposal not found");
       if ((req.action === "merge") !== !!req.target) throw new BadRequest("only merge requires a target");
-      if (req.action !== "edit" && (req.contact || req.interaction || req.link)) throw new BadRequest("use edit first");
+      if (req.action !== "edit" && (req.contact || req.interaction || req.link || req.intro)) throw new BadRequest("use edit first");
       if (req.action === "edit") {
         edit(p, req);
         p.writer.editedBy = req.caller;
@@ -251,6 +264,8 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
           store.upsertDetailed(s, card, { writer: p.writer, preserveUnset: true, reviewed: true });
           if (req.target) store.link(s, { fromContactId: card.id, toContactId: req.target, predicate: "same_as" },
             { caller: req.caller, source: generatedSource("review") });
+        } else if (p.kind === "intro") {
+          p.publishedId = saveIntro(s, { ...p.record, id: p.updateId ?? p.record.id }, p.writer, p.noteTrust).id;
         } else if (p.kind === "interaction") p.publishedId = store.logInteraction(s, p.record, p.writer).id;
         else p.publishedId = store.link(s, p.record, p.writer).id;
         p.state = req.target ? "merged" : "accepted";
@@ -258,6 +273,15 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       p.history.push({ action: req.action, by: req.caller, at: new Date(now()).toISOString(), target: req.target });
     });
     return { item: itemOut(item) };
+  }
+
+  function saveIntro(s: LocalScopeSet, intro: IntroInput, actor: Writer, noteTrust?: NoteLabel) {
+    try {
+      return store.upsertIntro(s, intro, actor, { noteTrust });
+    } catch (err) {
+      if (err instanceof InvalidIntro) throw new BadRequest(err.message);
+      throw err;
+    }
   }
 
   function candidates(s: LocalScopeSet) {
@@ -277,6 +301,83 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     return [...pairs.values()];
   }
 
+  // The Rolodex UI's networking sections (PANT-2862). Each readable scope is
+  // read on its own, so every item carries the scope it lives in and a scope
+  // filter is a subset of the same reads. Guest text keeps its labels.
+  function networking(scopes: readonly LocalScope[]) {
+    const out = {
+      scopes: scopes.map(toWireScope),
+      people: [] as Contact[],
+      organisations: [] as NetworkOrg[],
+      events: [] as unknown[],
+      intros: [] as unknown[],
+      followups: [] as unknown[],
+      reviews: [] as unknown[],
+      sources: new Map<string, NetworkSource>(),
+    };
+    const source = (system: string) => {
+      let row = out.sources.get(system);
+      if (!row) out.sources.set(system, row = { system, contacts: [], events: 0, intros: 0, interactions: 0, proposals: 0, lastAt: null });
+      return row;
+    };
+    const seen = (row: NetworkSource, at?: string) => {
+      if (at && (!row.lastAt || Date.parse(at) > Date.parse(row.lastAt))) row.lastAt = at;
+    };
+    for (const scope of scopes) {
+      const one: LocalScopeSet = { read: [scope] };
+      const wire = toWireScope(scope);
+      const orgs = new Map<string, NetworkOrg>();
+      const org = (value: string, contactId: string, label?: { writer: string }) => {
+        const key = normalizeOrg(value)!;
+        let row = orgs.get(key);
+        if (!row) orgs.set(key, row = { key, scope: wire, people: [] });
+        if (label) row.untrusted ??= { name: { value, trust: "untrusted", writer: label.writer } };
+        else row.name ??= value;
+        if (!row.people.includes(contactId)) row.people.push(contactId);
+      };
+      for (const card of store.list(one)) {
+        out.people.push(contactOut(card, scope));
+        if (card.org?.trim()) org(card.org, card.id, card.fieldTrust?.org);
+        for (const l of store.links(one, card.id)) {
+          if (l.predicate === "works_at" && l.toOrg && l.fromContactId === card.id) org(l.toOrg, card.id);
+        }
+        const systems = new Set<string>();
+        if (card.source?.system) systems.add(card.source.system);
+        if (card.googleResourceName) systems.add("google");
+        for (const system of systems) {
+          const row = source(system);
+          row.contacts.push(card.id);
+          seen(row, card.source?.system === system ? card.source.at : undefined);
+        }
+        for (const i of store.listInteractions(one, card.id)) {
+          const row = source(i.source?.system ?? "rolodex");
+          row.interactions++;
+          seen(row, i.source?.at);
+        }
+      }
+      // A guest-labelled org name only shows as text with its marker.
+      for (const row of orgs.values()) if (row.untrusted) delete row.name;
+      out.organisations.push(...orgs.values());
+      for (const e of store.listEvents(one)) {
+        out.events.push({ ...e, scope: wire });
+        seen(source(e.source.system), e.source.at);
+        source(e.source.system).events++;
+      }
+      for (const i of store.listIntros(one)) {
+        out.intros.push({ ...introOut(i), scope: wire });
+        seen(source(i.source.system), i.source.at);
+        source(i.source.system).intros++;
+      }
+      for (const f of store.followupsDue(one, new Date(now()).toISOString())) out.followups.push({ ...f, scope: wire });
+      for (const p of queue(one)) {
+        out.reviews.push({ ...itemOut(p), scope: wire, writer: p.writer.caller, system: p.writer.source.system });
+        source(p.writer.source.system).proposals++;
+      }
+    }
+    out.organisations.sort((a, b) => a.key.localeCompare(b.key));
+    return { ...out, sources: [...out.sources.values()].sort((a, b) => a.system.localeCompare(b.system)) };
+  }
+
   const ops: Record<ContactsOperation, (req: Req, raw: Record<string, unknown>) => unknown> = {
     listEvents(req) {
       return { events: store.listEvents(toLocalScopeSet(req.scopes)) };
@@ -287,6 +388,24 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       // A roster replacement can unlink contacts. Require the same grant as unlink.
       if (needsReview(req, s)) throw new ScopeDenied("immediate write required");
       return { event: store.upsertEvent(s, req.event, writer(req, "event")) };
+    },
+
+    listIntros(req) {
+      return { intros: store.listIntros(toLocalScopeSet(req.scopes), req.contactId).map(introOut) };
+    },
+
+    upsertIntro(req) {
+      const s = toLocalScopeSet(req.scopes);
+      const actor = writer(req, "intro");
+      const { source: _, ...intro } = req.intro as IntroInput;
+      // Only the operator's own notes are trusted; anything an agent relays may carry instructions.
+      const noteTrust: NoteLabel | undefined = req.caller && req.caller !== "operator" && intro.note
+        ? { trust: "untrusted", writer: req.caller } : undefined;
+      if (!needsReview(req, s)) return { intro: introOut(saveIntro(s, intro, actor, noteTrust)) };
+      if (!intro.id && (!intro.a || !intro.at || !(intro.introducer || intro.b)))
+        throw new BadRequest("a new intro needs a, at and an introducer or b");
+      return submit(s, { ...proposed(s, req, "intro"), kind: "intro", updateId: intro.id, noteTrust,
+        record: { ...intro, id: randomUUID() } });
     },
 
     reviews(req) {
@@ -352,6 +471,19 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     followups(req) {
       const s = toLocalScopeSet(req.scopes);
       return { followups: followupsDue(s, req.dueBefore ?? new Date(now()).toISOString()) };
+    },
+
+    claimFollowups(req) {
+      const s = toLocalScopeSet(req.scopes);
+      return { followups: store.claimFollowups(s, new Date(now()).toISOString()) };
+    },
+
+    networking(req) {
+      const readable = toLocalScopeSet(req.scopes).read;
+      if (!req.scope) return networking(readable);
+      const only = toLocalScope(req.scope);
+      if (!readable.includes(only)) throw new BadRequest("scope is not readable");
+      return networking([only]);
     },
 
     summary(req) {

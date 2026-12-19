@@ -1396,3 +1396,46 @@ describe("GET /api/contacts/needs-follow-up", () => {
     expect(settings.body).toEqual({ windowDays: 365, graceDays: 365 });
   });
 });
+
+describe("follow-ups due (PANT-2861)", () => {
+  it("returns 409 before the wizard is complete", async () => {
+    const { baseUrl } = await start();
+    expect((await getJson(baseUrl + "/api/followups/due")).status).toBe(409);
+    expect((await postJson(baseUrl + "/api/followups/claim")).status).toBe(409);
+  });
+
+  it("lists an item due today, claims it once, and a later interaction closes it", async () => {
+    const { baseUrl } = await startReady();
+    const { body: a } = (await postJson(baseUrl + "/api/contacts", { name: "Ada" })) as { body: { id: string } };
+    const logged = await postJson(baseUrl + "/api/contacts/" + a.id + "/interactions", {
+      note: "sent deck", at: daysAgoIso(2), followUpAt: daysAgoIso(0),
+    });
+    expect(logged.status).toBe(200);
+    const interactionId = (logged.body as { id: string }).id;
+
+    const due = await getJson(baseUrl + "/api/followups/due");
+    expect(due.status).toBe(200);
+    expect(due.body).toEqual([expect.objectContaining({
+      id: "interaction:" + interactionId, kind: "interaction", contactId: a.id, summary: "sent deck",
+      contact: expect.objectContaining({ name: "Ada" }),
+    })]);
+
+    const first = await postJson(baseUrl + "/api/followups/claim");
+    expect((first.body as unknown[]).length).toBe(1);
+    expect((await postJson(baseUrl + "/api/followups/claim")).body).toEqual([]);
+    // Still due (just already notified) until something closes it.
+    expect((await getJson(baseUrl + "/api/followups/due")).body).toEqual([
+      expect.objectContaining({ notifiedAt: expect.any(String) }),
+    ]);
+
+    await postJson(baseUrl + "/api/contacts/" + a.id + "/interactions", { note: "they replied" });
+    expect((await getJson(baseUrl + "/api/followups/due")).body).toEqual([]);
+  });
+
+  it("rejects a followUpAt that is not a date", async () => {
+    const { baseUrl } = await startReady();
+    const { body: a } = (await postJson(baseUrl + "/api/contacts", { name: "Ada" })) as { body: { id: string } };
+    const res = await postJson(baseUrl + "/api/contacts/" + a.id + "/interactions", { note: "x", followUpAt: "soon" });
+    expect(res.status).toBe(400);
+  });
+});

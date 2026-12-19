@@ -27,7 +27,9 @@ the operator. Never distribute it to individual agents.
 3. POST to `/v1/review` with the proposal's write scope. To correct a name,
    send `{"caller":"operator","id":"…","action":"edit","contact":{"name":"Ada"}}`.
    An edit leaves the record proposed. Use the corresponding interaction
-   fields or link predicate for other kinds.
+   fields or link predicate for other kinds. An intro proposal (from
+   `upsertIntro`) takes `"intro":{"status":"made","note":"…"}`; its note
+   stays labelled untrusted until an operator edit rewrites it.
 4. Send `{"caller":"operator","id":"…","action":"accept"}` to publish,
    or change the action to `reject` to retain the submission off the live list.
    For a new contact, `merge` also takes `target`, a readable accepted contact
