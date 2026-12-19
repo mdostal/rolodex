@@ -139,6 +139,11 @@ is scaffold today. This stub uses `proxy`.
   actually *receiving* them requires a subscription registered on
   pantheon-v2's own side, which is future work on both repos, not just
   this one.
+- Due follow-ups (PANT-2861) take the other route: Rolodex still emits
+  nothing. Core polls `POST /v1/claimFollowups` and emits one
+  `contacts:followup-due` per item it gets back. A claim never returns an
+  item twice. See the `followups` notes in
+  [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 `health_endpoint` is deliberately left as an obviously-fake placeholder URL
 rather than a plausible-looking one — rolodex has no dedicated `/health`
