@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { atomic, SourceConflict, type Writer } from "./provenance.js";
 import { NotFound, parseScope, resolveScopeSet, scopeClause, type Scope, type ScopeSet } from "./scope.js";
 import type { Contact, Interaction, Link } from "./types.js";
+import type { IntroInput, NoteLabel } from "./intros.js";
 
 export type Proposal = {
   scope: Scope;
@@ -13,6 +14,7 @@ export type Proposal = {
   | { kind: "contact"; record: Contact; updateId?: string }
   | { kind: "interaction"; record: Interaction }
   | { kind: "link"; record: Link }
+  | { kind: "intro"; record: IntroInput & { id: string }; updateId?: string; noteTrust?: NoteLabel }
 );
 
 function decode(payload: unknown): Proposal {
@@ -48,6 +50,7 @@ export class Reviews {
         if (!visible(old)) throw new NotFound("proposal not found");
         if (old.writer.caller !== p.writer.caller ||
             (old.kind === "contact" && p.kind === "contact" && old.updateId !== p.updateId) ||
+            (old.kind === "intro" && p.kind === "intro" && old.updateId !== p.updateId) ||
             (old.kind === "interaction" && p.kind === "interaction" && old.record.contactId !== p.record.contactId) ||
             (old.kind === "link" && p.kind === "link" && (old.record.fromContactId !== p.record.fromContactId ||
               old.record.toContactId !== p.record.toContactId || old.record.toOrg !== p.record.toOrg || old.record.toOrgId !== p.record.toOrgId ||

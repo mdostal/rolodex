@@ -1,6 +1,8 @@
 import { GuestInput, GuestOutput } from "../lib/untrusted.js";
 import { EventSchema, EventInputSchema } from "../lib/events.js";
 export { EventSchema, EventInputSchema };
+import { IntroInputSchema, IntroSchema, IntroStatusSchema, IntroWhereSchema } from "../lib/intros.js";
+export { IntroInputSchema, IntroSchema };
 import { HandleSchema } from "../lib/handle.js";
 import { SourceSchema } from "../lib/provenance.js";
 import { z } from "zod";
@@ -13,12 +15,14 @@ import { z } from "zod";
  * signed HTTP, one `POST /v1/<operation>` route per operation.
  *
  * PANT-2855 aligns contact identities with contacts-slot/1.1.
+ * PANT-2860 (1.3) adds intros and drops the `introduced` link predicate.
+ * PANT-2863 (1.5; 1.4 is claimed by PANT-2862) adds organisations.
  * When the host contract changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
 
 /** What `GET /v1/health` reports as `schema`: the contract this server speaks. */
-export const CONTRACT_SCHEMA = "contacts-slot/1.3";
+export const CONTRACT_SCHEMA = "contacts-slot/1.5";
 
 export const CONTACTS_SLOT = "contacts";
 
@@ -127,7 +131,7 @@ export type Interaction = z.infer<typeof InteractionSchema>;
 export const InteractionInputSchema = InteractionSchema.omit({ ...writers, id: true, scope: true });
 export type InteractionInput = z.infer<typeof InteractionInputSchema>;
 
-export const LINK_PREDICATES = ["same_as", "knows", "introduced", "works_at", "reports_to", "colleague"] as const;
+export const LINK_PREDICATES = ["same_as", "knows", "works_at", "reports_to", "colleague"] as const;
 export const LinkPredicateSchema = z.enum(LINK_PREDICATES);
 export type LinkPredicate = z.infer<typeof LinkPredicateSchema>;
 
@@ -141,7 +145,7 @@ const LinkBaseSchema = z.object({
   to: Id.optional(),
   /** The organisation's normalized name; on a request, a name to find or create. */
   toOrg: z.string().min(1).optional(),
-  /** An organisation id in the asserting scope (1.3). Set on every org link a response carries. */
+  /** An organisation id in the asserting scope (1.5). Set on every org link a response carries. */
   toOrgId: Id.optional(),
   /** The scope the link holds in. */
   assertedIn: ScopeSchema,
@@ -170,7 +174,7 @@ export const LinkInputSchema = LinkBaseSchema.omit({ ...writers, id: true, asser
   });
 export type LinkInput = z.infer<typeof LinkInputSchema>;
 
-/** An organisation (1.3): a record in one scope. Contacts join it through
+/** An organisation (1.5): a record in one scope. Contacts join it through
  * `works_at` links asserted in that scope; a contact's `org` string resolves
  * to one, deduplicated by domain and then by name. */
 export const OrganisationSchema = z.object({
@@ -222,6 +226,16 @@ export type Followup = z.infer<typeof FollowupSchema>;
 
 const Count = z.number().int().nonnegative();
 
+/** An intro waiting for review: the fields the caller sent. A note from an
+ * external caller is only shown labelled. */
+export const IntroDraftSchema = IntroInputSchema.omit({ source: true, note: true }).extend({
+  ...provenance,
+  id: Id,
+  note: z.string().nullable().optional(),
+  untrusted: IntroSchema.shape.untrusted,
+});
+const IntroOutSchema = z.union([IntroSchema.extend({ reviewState: ReviewState }), IntroDraftSchema]);
+
 const read = { scopes: ScopeSetSchema };
 const ReviewItem = z.object({
   state: ReviewState,
@@ -231,6 +245,7 @@ const ReviewItem = z.object({
   publishedId: Id.optional(),
   interaction: InteractionSchema.optional(),
   link: LinkSchema.optional(),
+  intro: IntroDraftSchema.optional(),
   history: z.array(z.object({ action: Id, by: Id, at: Timestamp, target: Id.optional() })),
 });
 const write = { scopes: WriteScopeSetSchema, caller: caller.optional(), source: SourceSchema.optional() };
@@ -259,6 +274,16 @@ export const CONTACTS_OPERATIONS = {
     request: z.object({ ...write, organisation: OrganisationInputSchema }),
     response: z.object({ organisation: OrganisationSchema, created: z.boolean() }),
   },
+  /** Creates or updates an intro. From an unapproved caller it becomes a proposal. */
+  upsertIntro: {
+    request: z.object({ ...write, intro: IntroInputSchema }),
+    response: z.object({ intro: IntroOutSchema }),
+  },
+  /** Readable intros, newest first; with `contactId`, those the contact is a party to. */
+  listIntros: {
+    request: z.object({ ...read, contactId: Id.optional() }),
+    response: z.object({ intros: z.array(IntroSchema.extend({ reviewState: ReviewState })) }),
+  },
   reviews: {
     request: z.object({ scopes: ScopeSetSchema, state: ReviewState.default("proposed"), caller: caller.optional() }),
     response: z.object({ items: z.array(ReviewItem) }),
@@ -271,6 +296,10 @@ export const CONTACTS_OPERATIONS = {
       contact: ContactBase.pick({ name: true, emails: true, phones: true, handles: true, tags: true, notes: true, org: true, title: true }).partial().strict().optional(),
       interaction: InteractionInputSchema.omit({ contactId: true, source: true }).partial().strict().optional(),
       link: z.object({ predicate: LinkPredicateSchema }).strict().optional(),
+      intro: z.object({
+        status: IntroStatusSchema, outcome: z.string().nullable(), note: z.string().nullable(),
+        where: IntroWhereSchema.nullable(), at: Timestamp,
+      }).partial().strict().optional(),
     }).strict(),
     response: z.object({ item: ReviewItem }),
   },

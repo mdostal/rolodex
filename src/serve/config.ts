@@ -80,6 +80,8 @@ export interface ServiceCaller {
   token: string;
   read: string[];
   write?: string;
+  /** A reader's one write grant: intros, into this scope. */
+  intros?: string;
 }
 
 const tokenFile = z.string().min(1);
@@ -88,8 +90,10 @@ const callerList = z.array(z.union([
   z.object({
     id: z.literal("gigradar"),
     read: z.array(z.string().regex(/^(client|user):[^\s*]+$/)).min(1),
+    /** Where its intros land, from networking opportunities of kind intro. One of `read`. */
+    intros: z.string().optional(),
     tokenFile,
-  }).strict(),
+  }).strict().refine(e => e.intros === undefined || e.read.includes(e.intros), "intros must be a read scope"),
 ]));
 
 function loadCallers(file: string | undefined, root: string): ServiceCaller[] {
@@ -112,6 +116,6 @@ function loadCallers(file: string | undefined, root: string): ServiceCaller[] {
       const write = `client:${entry.install}`;
       return { id, token, read: [write], write };
     }
-    return { id, token, read: entry.read };
+    return { id, token, read: entry.read, ...(entry.intros && { intros: entry.intros }) };
   });
 }

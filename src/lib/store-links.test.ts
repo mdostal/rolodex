@@ -132,8 +132,8 @@ describe("link()", () => {
     const l1 = store.link(OP, { fromContactId: ids.op!, toContactId: ids.a!, predicate: "same_as" });
     const l2 = store.link(OP, { fromContactId: ids.a!, toContactId: ids.op!, predicate: "same_as" });
     expect(l2.id).toBe(l1.id);
-    const i1 = store.link(OP, { fromContactId: ids.op!, toContactId: ids.a!, predicate: "introduced" });
-    const i2 = store.link(OP, { fromContactId: ids.a!, toContactId: ids.op!, predicate: "introduced" });
+    const i1 = store.link(OP, { fromContactId: ids.op!, toContactId: ids.a!, predicate: "reports_to" });
+    const i2 = store.link(OP, { fromContactId: ids.a!, toContactId: ids.op!, predicate: "reports_to" });
     expect(i2.id).not.toBe(i1.id); // directional
     expect(store.links(OP, ids.op!)).toHaveLength(3);
   });
@@ -159,7 +159,7 @@ describe("visibility (acceptance)", () => {
     const a2 = store.upsert(rw("client:a"), card({ name: "Arlo" })).id;
     const OP = rw("user:operator", "client:a");
     store.link(OP, { fromContactId: op, toContactId: a, predicate: "same_as" });
-    store.link(OP, { fromContactId: a, toContactId: op, predicate: "introduced" });
+    store.link(OP, { fromContactId: a, toContactId: op, predicate: "reports_to" });
     store.link(rw("client:a"), { fromContactId: a, toContactId: a2, predicate: "colleague" });
 
     const A = ro("client:a");
@@ -206,7 +206,7 @@ describe("visibility (acceptance)", () => {
     store.link(ALL, { fromContactId: A, toContactId: B, predicate: "knows" });
     store.link(ALL, { fromContactId: B, toContactId: C, predicate: "knows" });
     store.link(rw("client:a"), { fromContactId: A, toContactId: D, predicate: "knows" });
-    store.link(rw("client:a"), { fromContactId: D, toContactId: C, predicate: "introduced" });
+    store.link(rw("client:a"), { fromContactId: D, toContactId: C, predicate: "reports_to" });
 
     const full = store.connections(ALL, A, 2);
     expect(full.find((h) => h.contact.id === B)).toMatchObject({ depth: 1 });
@@ -321,7 +321,7 @@ function mulberry32(seed: number) {
 }
 
 const POOL: Scope[] = ["user:local", "user:operator", "client:a", "client:b", "client:c"];
-const PREDICATES: Link["predicate"][] = ["same_as", "knows", "introduced", "reports_to", "colleague"];
+const PREDICATES: Link["predicate"][] = ["same_as", "knows", "reports_to", "colleague"];
 const NAMES = ["Ada", "Grace", "Linus", "Alan"];
 const EMAILS = ["ada@x.test", " ADA@x.test", "grace@y.test", undefined];
 const ORGS = ["Acme", " acme ", "Beta", undefined];

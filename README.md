@@ -116,6 +116,7 @@ the full touch history per contact.
 ## MCP server (secondary integration surface)
 `src/mcp/server.ts` is a stdio MCP server exposing `rolodex_upsert`,
 `rolodex_get`, `rolodex_upsert_event`, `rolodex_list_events`,
+`rolodex_upsert_intro`, `rolodex_list_intros`,
 `rolodex_search`, `rolodex_followups`, `rolodex_log_interaction`,
 `rolodex_sync_google`, and `rolodex_delete` — add it to **any MCP-compatible
 agent host** (Claude Desktop, Claude Code, or your own harness — this is the

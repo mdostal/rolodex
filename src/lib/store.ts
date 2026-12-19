@@ -1,6 +1,7 @@
 import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
 import { migrateOrganisations, readOrganisations, resolveOrganisation, saveOrganisation, syncContactOrganisation, type Organisation, type OrganisationInput } from "./organisations.js";
+import { migrateIntroducedLinks, migrateIntros, readIntros, saveIntro, type IntroInput, type NoteLabel } from "./intros.js";
 import { Reviews } from "./review.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
@@ -70,7 +71,6 @@ const GOOGLE_SYNC_STATE_KEY = "google.sync";
 const LINK_PREDICATES: ReadonlySet<string> = new Set<LinkPredicate>([
   "same_as",
   "knows",
-  "introduced",
   "works_at",
   "reports_to",
   "colleague",
@@ -206,8 +206,10 @@ export class Store {
       WHERE emails IS NULL OR phones IS NULL
     `);
     migrateEvents(this.db);
+    migrateIntros(this.db);
     migrateProvenance(this.db);
     migrateOrganisations(this.db);
+    migrateIntroducedLinks(this.db);
 
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
     // per scope, which SQLite can only express by rebuilding the table.
@@ -544,6 +546,15 @@ export class Store {
    * dedupes by domain, then name, like a card's org string. */
   upsertOrganisation(scope: ScopeSet, input: OrganisationInput, writer?: Writer) {
     return saveOrganisation(this.db, this.requireWrite(resolveScopeSet(scope)), input, writer);
+  }
+
+  /** Readable intros, newest first; with `contactId`, only those it is a party to. */
+  listIntros(scope: ScopeSet, contactId?: string) {
+    return readIntros(this.db, resolveScopeSet(scope).readable, contactId === undefined ? {} : { contactId });
+  }
+
+  upsertIntro(scope: ScopeSet, intro: IntroInput, writer?: Writer, opts?: { noteTrust?: NoteLabel }) {
+    return saveIntro(this.db, this.requireWrite(resolveScopeSet(scope)), intro, writer, opts);
   }
 
   /** Deletes a card, its interaction history and every link touching it,
@@ -1169,6 +1180,12 @@ export class ScopedStore {
   }
   upsertOrganisation(input: OrganisationInput) {
     return this.store.upsertOrganisation(this.scope, input);
+  }
+  listIntros(contactId?: string) {
+    return this.store.listIntros(this.scope, contactId);
+  }
+  upsertIntro(intro: IntroInput) {
+    return this.store.upsertIntro(this.scope, intro);
   }
   list(): Contact[] {
     return this.store.list(this.scope);
