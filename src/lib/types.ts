@@ -80,6 +80,8 @@ export interface Link extends Provenance {
   toContactId?: string;
   /** Normalized org name (see normalizeOrg); only for `works_at`. */
   toOrg?: string;
+  /** The organisation record `toOrg` names, in the `assertedIn` scope (PANT-2863). */
+  toOrgId?: string;
   predicate: LinkPredicate;
   note?: string;
   /** The scope this link was asserted in (`kind:id`). */
