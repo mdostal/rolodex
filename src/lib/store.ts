@@ -2,6 +2,7 @@ import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
 import { migrateIntroducedLinks, migrateIntros, readIntros, saveIntro, type IntroInput, type NoteLabel } from "./intros.js";
 import { Reviews } from "./review.js";
+import { claimDue, dueFollowups, migrateFollowups, type DueFollowup } from "./followups.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import type {
@@ -205,6 +206,7 @@ export class Store {
     migrateIntros(this.db);
     migrateProvenance(this.db);
     migrateIntroducedLinks(this.db);
+    migrateFollowups(this.db);
 
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
     // per scope, which SQLite can only express by rebuilding the table.
@@ -804,24 +806,18 @@ export class Store {
   }
 
   /**
-   * Interactions in the readable scopes whose `followUpAt` is at or before
-   * `dueBefore` (ISO) and that no later interaction on the same card has
-   * superseded — a later touch is the follow-up happening. Oldest due
-   * first. Reached through the card join, so scope applies as everywhere.
+   * The follow-up due list (PANT-2861): interactions and event attendances
+   * in the readable scopes whose `followUpAt` is at or before `dueBefore`
+   * (ISO) and that no later interaction with the contact has closed. Oldest
+   * due first. See src/lib/followups.ts.
    */
-  followupsDue(scope: ScopeSet, dueBefore: string): Interaction[] {
-    const r = resolveScopeSet(scope);
-    const where = scopeClause(r.readable, "c");
-    const rows = this.db
-      .prepare(
-        `SELECT i.* FROM interactions i JOIN contacts c ON c.id = i.contactId
-         WHERE ${where.sql}
-           AND i.followUpAt IS NOT NULL AND i.followUpAt <= ?
-           AND NOT EXISTS (SELECT 1 FROM interactions later WHERE later.contactId = i.contactId AND later.at > i.at)
-         ORDER BY i.followUpAt ASC, i.rowid ASC`,
-      )
-      .all(...where.params, dueBefore);
-    return rows.map(rowToInteraction);
+  followupsDue(scope: ScopeSet, dueBefore: string): DueFollowup[] {
+    return dueFollowups(this.db, resolveScopeSet(scope).readable, dueBefore);
+  }
+
+  /** Claims the due items not yet notified, so each fires exactly once. */
+  claimFollowups(scope: ScopeSet, now: string): DueFollowup[] {
+    return claimDue(this.db, resolveScopeSet(scope).readable, now);
   }
 
   /** Interaction history for one card in the readable scopes, most recent
@@ -1177,6 +1173,12 @@ export class ScopedStore {
   }
   needsFollowUp(withinDays?: number, graceDays?: number): Contact[] {
     return this.store.needsFollowUp(this.scope, withinDays, graceDays);
+  }
+  followupsDue(dueBefore: string): DueFollowup[] {
+    return this.store.followupsDue(this.scope, dueBefore);
+  }
+  claimFollowups(now: string): DueFollowup[] {
+    return this.store.claimFollowups(this.scope, now);
   }
   setVerdict(id: string, v: Verdict): void {
     this.store.setVerdict(this.scope, id, v);

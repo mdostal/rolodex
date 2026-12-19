@@ -154,13 +154,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     return contacts.filter((c) => owners.has(c.id)).map((c) => contactOut(c, owners.get(c.id)!));
   };
 
-  const followupsDue = (s: LocalScopeSet, dueBefore: string): Followup[] =>
-    store.followupsDue(s, dueBefore).map((i) => ({
-      contactId: i.contactId,
-      interactionId: i.id,
-      dueAt: i.followUpAt!,
-      ...(i.note ? { summary: i.note } : {}),
-    }));
+  const followupsDue = (s: LocalScopeSet, dueBefore: string): Followup[] => store.followupsDue(s, dueBefore);
 
   function needsReview(req: Req, s: LocalScopeSet) {
     return req.caller && req.caller !== "operator" &&
@@ -398,6 +392,11 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     followups(req) {
       const s = toLocalScopeSet(req.scopes);
       return { followups: followupsDue(s, req.dueBefore ?? new Date(now()).toISOString()) };
+    },
+
+    claimFollowups(req) {
+      const s = toLocalScopeSet(req.scopes);
+      return { followups: store.claimFollowups(s, new Date(now()).toISOString()) };
     },
 
     summary(req) {

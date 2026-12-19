@@ -683,3 +683,49 @@ it("links networking attendees to their contact and shows the meeting note", asy
     dom.window.close();
   }
 });
+
+it("a follow-up due today shows under Follow-ups, notifies once, and a later touchpoint closes it (PANT-2861)", async () => {
+  const baseUrl = await start();
+  const post = (p: string, body: unknown) =>
+    fetch(baseUrl + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+  const ada = (await post("/api/contacts", { name: "Ada <b>Fenwick</b>" })) as { id: string };
+  const hourAgo = new Date(Date.now() - 3600000).toISOString();
+  await post("/api/contacts/" + ada.id + "/interactions", {
+    note: "Sent the deck", at: new Date(Date.now() - 2 * 86400000).toISOString(), followUpAt: hourAgo,
+  });
+  const toasts = (dom: JSDOM) =>
+    [...dom.window.document.querySelectorAll(".toast-body")].map((t) => t.textContent ?? "").filter((t) => t.includes("Follow up with"));
+
+  const dom = await loadApp(baseUrl);
+  try {
+    await waitFor(() => toasts(dom).length === 1, "one due notification");
+    expect(toasts(dom)[0]).toContain("Follow up with Ada <b>Fenwick</b>: Sent the deck");
+
+    byId(dom, "followup-toggle").click();
+    await waitFor(() => !byId(dom, "due-followups").hidden, "due section shown");
+    const section = byId(dom, "due-followups");
+    expect(section.querySelector("h2")!.textContent).toBe("Due now (1)");
+    // Guest-looking text stays text.
+    expect(section.querySelector("b")).toBeNull();
+    expect(section.querySelector("a")!.textContent).toBe("Ada <b>Fenwick</b>");
+    expect(toasts(dom)).toHaveLength(1);
+  } finally {
+    dom.window.close();
+  }
+
+  // A second window does not notify again: the item was already claimed.
+  const again = await loadApp(baseUrl);
+  try {
+    again.window.location.hash = "#/contact/" + ada.id;
+    await waitFor(() => !!again.window.document.getElementById("log-note"), "composer visible");
+    expect(toasts(again)).toHaveLength(0);
+    (byId(again, "log-note") as unknown as HTMLTextAreaElement).value = "They replied";
+    byId(again, "log-interaction-form").dispatchEvent(new again.window.Event("submit", { bubbles: true, cancelable: true }));
+    await waitFor(() => byId(again, "interactions-heading").textContent === "History (2)", "logged");
+    const due = (await fetch(baseUrl + "/api/followups/due").then((r) => r.json())) as unknown[];
+    expect(due).toEqual([]);
+    expect(toasts(again)).toHaveLength(0);
+  } finally {
+    again.window.close();
+  }
+});
