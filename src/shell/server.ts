@@ -622,6 +622,29 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
         }
       }
 
+      // GET /api/followups/due and POST /api/followups/claim — the follow-up
+      // due list (PANT-2861). GET lists every open item due now; POST claims
+      // the ones not yet notified, so the UI fires one local notification per
+      // item, once. Each item carries its card so the UI can name the person.
+      if (parts[0] === "api" && parts[1] === "followups" && parts.length === 3) {
+        const due = req.method === "GET" && parts[2] === "due";
+        const claim = req.method === "POST" && parts[2] === "claim";
+        if (due || claim) {
+          if (!(await isWizardCompleted())) {
+            sendJson(res, 409, { error: "setup not complete" });
+            return;
+          }
+          const s = await getStore();
+          const now = new Date().toISOString();
+          const items = due ? s.followupsDue(now) : s.claimFollowups(now);
+          sendJson(res, 200, items.flatMap(f => {
+            const card = s.get(f.contactId);
+            return card ? [{ ...f, contact: publicContact(card) }] : [];
+          }));
+          return;
+        }
+      }
+
       if (parts[0] === "api" && parts[1] === "contacts") {
         // Main app routes are only meaningful once setup has resolved a real
         // DB location — refuse rather than silently constructing Store
@@ -746,6 +769,7 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
               at?: unknown;
               note?: unknown;
               channel?: unknown;
+              followUpAt?: unknown;
             };
             const note = typeof body.note === "string" ? body.note.trim() : "";
             if (!note) {
@@ -758,12 +782,22 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
                 ? (body.channel as Interaction["channel"])
                 : undefined;
             const at = typeof body.at === "string" && body.at.trim() ? body.at : new Date().toISOString();
+            // Optional follow-up time: it puts the interaction on the due list.
+            let followUpAt: string | undefined;
+            if (body.followUpAt !== undefined && body.followUpAt !== null && body.followUpAt !== "") {
+              if (typeof body.followUpAt !== "string" || Number.isNaN(Date.parse(body.followUpAt))) {
+                sendJson(res, 400, { error: "followUpAt must be a date or date-time" });
+                return;
+              }
+              followUpAt = new Date(body.followUpAt).toISOString();
+            }
             const interaction: Interaction = {
               id: randomUUID(),
               contactId: id,
               at,
               note,
               channel,
+              ...(followUpAt ? { followUpAt } : {}),
             };
             s.logInteraction(interaction);
             sendJson(res, 200, interaction);
