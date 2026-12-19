@@ -222,6 +222,9 @@
     td.c-next .clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     td.c-touch { color: var(--ink-soft); white-space: nowrap; font-size: 0.92rem; }
     .muted { color: var(--ink-soft); }
+    .net-item { margin: 6px 0; }
+    .net-scope { font-size: 0.8rem; }
+    [data-trust="untrusted"] { border-bottom: 1px dashed var(--ink-soft); }
     .avatar {
       flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
@@ -889,26 +892,86 @@
         .filter(Boolean).join(" · ");
     }
 
+    // Networking sections (PANT-2862), from the `networking` contract read.
+    // Guest text arrives labelled ({value, trust, writer}); guestText shows it
+    // as escaped text with a visible marker, never as HTML.
+    let networkScope = "";
+    const scopeKey = (s) => s.kind + ":" + s.id;
+    function guestText(field, fallback) {
+      if (!field) return escapeHtml(fallback);
+      return '<span data-trust="untrusted">' + escapeHtml(field.value) + '</span>' +
+        ' <span class="trust-mark muted">(untrusted, from ' + escapeHtml(field.writer) + ')</span>';
+    }
+    function netSection(key, title, items, empty) {
+      return '<section class="card net-section" data-section="' + key + '"><h2 class="section-title">' +
+        escapeHtml(title) + ' <span class="muted">(' + items.length + ')</span></h2>' +
+        (items.length ? items.join("") : '<p class="page-sub">' + escapeHtml(empty) + '</p>') + '</section>';
+    }
+    const scopeTag = (s) => '<span class="muted net-scope">' + escapeHtml(scopeKey(s)) + '</span>';
+
     async function renderNetworking(generation) {
       setTitle("Networking");
       paint(loadingHtml());
-      const [events, intros] = await Promise.all([api("/api/contacts?view=events"), api("/api/contacts?view=intros")]);
+      const data = await api("/api/networking" + (networkScope ? "?scope=" + enc(networkScope) : ""));
       if (generation !== renderGeneration) return;
-      const cards = events.map(event => {
-        const people = event.attendees.map(person =>
-          '<li><a href="' + contactHref(person.contactId) + '">' + escapeHtml(person.untrusted?.name?.value ?? person.name) +
+      const people = new Map(data.people.map(c => [c.id, c]));
+      const personLink = (id, fallback) => {
+        const c = people.get(id);
+        return '<a href="' + contactHref(id) + '">' + (c ? guestText(c.untrusted?.name, c.name) : escapeHtml(fallback ?? id)) + '</a>';
+      };
+      const filters = data.scopes.length > 1 || networkScope
+        ? '<p class="net-filters">' + ["", ...data.scopes.map(scopeKey)].map(k =>
+          '<button type="button" class="chip net-filter" data-scope="' + escapeHtml(k) + '"' +
+          (k === networkScope ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + escapeHtml(k || "All scopes") + '</button>').join(" ") + '</p>'
+        : '<p class="page-sub">Scope: ' + escapeHtml(data.scopes.map(scopeKey).join(", ")) + '</p>';
+
+      const peopleItems = data.people.map(c =>
+        '<p class="net-item">' + personLink(c.id) +
+        (c.untrusted?.org || c.org ? ' · ' + guestText(c.untrusted?.org, c.org) : "") + ' ' + scopeTag(c.scope) + '</p>');
+      const orgItems = data.organisations.map(o =>
+        '<p class="net-item" data-org="' + escapeHtml(o.key) + '">' + guestText(o.untrusted?.name, o.name) +
+        ' · ' + o.people.map(id => personLink(id)).join(", ") + ' ' + scopeTag(o.scope) + '</p>');
+      const eventItems = data.events.map(event => {
+        const who = event.attendees.map(person =>
+          '<li><a href="' + contactHref(person.contactId) + '">' + guestText(person.untrusted?.name, person.name) +
           '</a> · ' + escapeHtml(person.role) + '</li>').join("");
         const context = [event.kind, event.where, event.at && new Date(event.at).toLocaleString()]
           .filter(Boolean).join(" · ");
-        return '<section class="card"><h2 class="section-title">' + escapeHtml(event.title) +
-          '</h2><p class="card-lede">' + escapeHtml(context) + '</p>' +
+        return '<div class="net-item net-event"><h3>' + escapeHtml(event.title) + ' ' + scopeTag(event.scope) +
+          '</h3><p class="card-lede">' + escapeHtml(context) + '</p>' +
           (event.note ? '<p>' + escapeHtml(event.note) + '</p>' : '') +
-          (people ? '<ul>' + people + '</ul>' : '<p>No attendees recorded.</p>') + '</section>';
+          (who ? '<ul>' + who + '</ul>' : '<p>No attendees recorded.</p>') + '</div>';
       });
-      paint('<h1>Networking</h1>' + (cards.join("") ||
-        '<p class="page-sub">No events yet. Add how you met someone on their contact card.</p>') +
-        '<h2>Introductions</h2>' + (intros.map(introCard).join("") ||
-        '<p class="page-sub">No introductions yet.</p>'));
+      const followupItems = data.followups.map(f =>
+        '<p class="net-item">' + personLink(f.contactId) + ' · due ' + escapeHtml(formatInteractionDate(f.dueAt)) +
+        (f.summary ? ' · ' + escapeHtml(f.summary) : "") + ' ' + scopeTag(f.scope) + '</p>');
+      const reviewItems = data.reviews.map(r => {
+        const what = r.contact ? "Contact: " + guestText(r.contact.untrusted?.name, r.contact.name)
+          : r.interaction ? "Interaction with " + personLink(r.interaction.contactId) + ": " + escapeHtml(r.interaction.summary)
+          : r.intro ? "Introduction" + (r.intro.untrusted?.note ? ": " + guestText(r.intro.untrusted.note)
+            : r.intro.note ? ": " + escapeHtml(r.intro.note) : "")
+          : "Link: " + escapeHtml(r.link?.predicate);
+        return '<p class="net-item" data-review="' + escapeHtml(r.id) + '"><span class="muted">Proposed by ' +
+          escapeHtml(r.writer) + ' via ' + escapeHtml(r.system) + ':</span> ' + what + ' ' + scopeTag(r.scope) + '</p>';
+      });
+      const sourceItems = data.sources.map(src =>
+        '<p class="net-item" data-source="' + escapeHtml(src.system) + '"><strong>' + escapeHtml(src.system) + '</strong> · ' +
+        [src.contacts.length + " contacts", src.events + " events", src.intros + " intros",
+          src.interactions + " interactions", src.proposals + " proposed"].join(" · ") +
+        (src.lastAt ? ' · last ' + escapeHtml(relativeDay(src.lastAt)) : "") + '</p>');
+
+      paint('<h1>Networking</h1>' + filters +
+        netSection("people", "People", peopleItems, "No people yet.") +
+        netSection("organisations", "Organisations", orgItems, "No organisations yet.") +
+        netSection("events", "Events (where met)", eventItems, "No events yet. Add how you met someone on their contact card.") +
+        netSection("intros", "Introductions", data.intros.map(introCard), "No introductions yet.") +
+        netSection("followups", "Follow-ups due", followupItems, "Nothing due.") +
+        netSection("reviews", "Review queue (proposed)", reviewItems, "Nothing waiting for review.") +
+        netSection("sources", "Sources", sourceItems, "No sources yet."));
+      document.querySelectorAll(".net-filter").forEach(btn => btn.addEventListener("click", () => {
+        networkScope = btn.dataset.scope;
+        renderNetworking(renderGeneration);
+      }));
     }
 
     // Intros come from the operator, Cardea and GigRadar. A note an agent
@@ -916,15 +979,14 @@
     function introCard(intro) {
       const person = role => {
         const p = intro.parties.find(x => x.role === role);
-        return p ? '<a href="' + contactHref(p.contactId) + '">' + escapeHtml(p.untrusted?.name?.value ?? p.name) + '</a>' : "you";
+        return p ? '<a href="' + contactHref(p.contactId) + '">' + guestText(p.untrusted?.name, p.name) + '</a>' : "you";
       };
       const status = s => s.replace("_", " ");
-      const where = intro.where?.url
+      const where = /^https?:\/\//i.test(intro.where?.url ?? "")
         ? '<a href="' + escapeHtml(intro.where.url) + '" rel="noopener noreferrer" target="_blank">' + escapeHtml(intro.where.url) + '</a>'
-        : intro.where?.event ? 'an event' : "";
+        : intro.where?.url ? escapeHtml(intro.where.url) : intro.where?.event ? 'an event' : "";
       const note = intro.untrusted?.note
-        ? '<p class="intro-note" data-trust="untrusted">' + escapeHtml(intro.untrusted.note.value) +
-          ' <span class="muted">(untrusted, from ' + escapeHtml(intro.untrusted.note.writer) + ')</span></p>'
+        ? '<p class="intro-note">' + guestText(intro.untrusted.note) + '</p>'
         : intro.note ? '<p class="intro-note">' + escapeHtml(intro.note) + '</p>' : "";
       const history = intro.history.map(h => '<li>' + escapeHtml(status(h.status)) +
         (h.outcome ? ': ' + escapeHtml(h.outcome) : "") + ' · ' + escapeHtml(new Date(h.at).toLocaleDateString()) +

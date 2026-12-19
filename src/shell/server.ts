@@ -8,7 +8,9 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { Store, type ScopedStore } from "../lib/store.js";
-import { localStore } from "../lib/local-scope.js";
+import { LOCAL_SCOPE_SET, localStore } from "../lib/local-scope.js";
+import { createContactsAdapter } from "../serve/adapter.js";
+import { parseScope } from "../serve/contract.js";
 import type { Contact, Interaction } from "../lib/types.js";
 import { createSecretsAdapter, isPortunusAvailable as defaultIsPortunusAvailable, type CreateSecretsAdapterOptions, type SecretsAdapter } from "../lib/secrets-adapter.js";
 import { checkSecretsCapability } from "../lib/secrets-check.js";
@@ -643,6 +645,33 @@ export function createRolodexServer(opts: RolodexServerOptions = {}): Server {
           }));
           return;
         }
+      }
+
+      // GET /api/networking[?scope=kind:id] — the networking sections
+      // (PANT-2862): the same `networking` contract read core-api serves to
+      // the Janus card, over the standalone ScopeSet. Guest text stays
+      // labelled; the UI renders it as text with a marker.
+      if (req.method === "GET" && parts[0] === "api" && parts[1] === "networking" && parts.length === 2) {
+        if (!(await isWizardCompleted())) {
+          sendJson(res, 409, { error: "setup not complete" });
+          return;
+        }
+        await getStore();
+        const scope = url.searchParams.get("scope");
+        let wanted;
+        try {
+          wanted = scope ? parseScope(scope) : undefined;
+        } catch {
+          sendJson(res, 400, { error: "invalid scope" });
+          return;
+        }
+        if (wanted && !LOCAL_SCOPE_SET.read.includes(`${wanted.kind}:${wanted.id}` as never)) {
+          sendJson(res, 400, { error: "scope is not readable" });
+          return;
+        }
+        const adapter = createContactsAdapter({ store: store!, now: Date.now });
+        sendJson(res, 200, adapter.networking({ scopes: { read: LOCAL_SCOPE_SET.read.map(parseScope) }, ...(wanted && { scope: wanted }) }, {}));
+        return;
       }
 
       if (parts[0] === "api" && parts[1] === "contacts") {

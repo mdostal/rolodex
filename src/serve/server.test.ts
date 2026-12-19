@@ -111,7 +111,7 @@ describe("GET /v1/health", () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(body.version).toBe("9.9.9");
-    expect(body.schema).toBe("contacts-slot/1.3");
+    expect(body.schema).toBe("contacts-slot/1.4");
   });
 });
 
@@ -922,5 +922,46 @@ describe("intros (PANT-2860)", () => {
     expect((await call("upsertIntro", { source: meeting, intro: { a: ada, at: meeting.at } }, { token: CARDEA, scopes: A })).status).toBe(400);
     expect((await call("listIntros", {}, { token: CARDEA, scopes: READ_A })).status).toBe(403);
     expect((await call("link", { link: { from: cy, to: dee, predicate: "introduced" } }, { scopes: OWN })).status).toBe(400);
+  });
+});
+
+describe("networking (PANT-2862)", () => {
+  const source = { system: "cardea", kind: "meeting", ref: "meeting/9", at: "2026-12-16T09:00:00Z" };
+
+  it("returns every section per scope, keeps guest labels and filters by scope", async () => {
+    const ada = await seed(A, "Ada Quill", { org: "Acme Labs", source });
+    await seed(A, "Bob Marten", { org: " ACME labs" });
+    const evil = "<img src=x onerror=alert(1)> Org";
+    await call("upsert", { contact: { name: "Cy Vane" }, untrusted: { org: evil } }, { scopes: A });
+    await seed(B, "Dee Holt");
+    const hourAgo = new Date(now - 3600000).toISOString();
+    expect((await call("log", { interaction: { contactId: ada, at: hourAgo, channel: "email", summary: "Sent deck", followUpAt: hourAgo } },
+      { scopes: A })).status).toBe(200);
+    expect((await call("upsert", { source, contact: { name: "Guest Prospect" } }, { token: CARDEA, scopes: A })).status).toBe(200);
+
+    const all = (await call("networking", {}, { scopes: READ_AB })).json;
+    expect(all.scopes).toEqual(READ_AB.read);
+    expect(all.people.map((c: { name: string }) => c.name).sort()).toEqual(["Ada Quill", "Bob Marten", "Cy Vane", "Dee Holt"]);
+    const org = (key: string) => all.organisations.find((o: { key: string }) => o.key === key);
+    expect(all.organisations).toHaveLength(2);
+    expect(org("acme labs")).toMatchObject({ name: "Acme Labs", scope: A.read[0], people: [expect.any(String), expect.any(String)] });
+    expect(org(evil.toLowerCase())).toMatchObject({ scope: A.read[0], untrusted: { name: { value: evil, trust: "untrusted" } } });
+    expect(org(evil.toLowerCase())).not.toHaveProperty("name");
+    expect(all.followups).toMatchObject([{ contactId: ada, scope: A.read[0] }]);
+    expect(all.reviews).toMatchObject([{ state: "proposed", writer: "cardea-a", system: "cardea", scope: A.read[0],
+      contact: { name: "Guest Prospect" } }]);
+    const cardea = all.sources.find((s: { system: string }) => s.system === "cardea");
+    expect(cardea).toMatchObject({ contacts: [ada], proposals: 1, lastAt: source.at });
+
+    const onlyB = (await call("networking", { scope: B.read[0] }, { scopes: READ_AB })).json;
+    expect(onlyB.scopes).toEqual(B.read);
+    expect(onlyB.people.map((c: { name: string }) => c.name)).toEqual(["Dee Holt"]);
+    expect(onlyB.reviews).toEqual([]);
+    expect((await call("networking", { scope: B.read[0] }, { scopes: READ_A })).status).toBe(400);
+  });
+
+  it("is not part of the external read grant", async () => {
+    expect((await call("networking", {}, { token: CARDEA, scopes: READ_A })).status).toBe(403);
+    expect((await call("networking", {}, { token: GIGRADAR, scopes: { read: [{ kind: "user", id: "owner" }] } })).status).toBe(403);
   });
 });
