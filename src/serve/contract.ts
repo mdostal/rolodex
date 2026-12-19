@@ -13,12 +13,16 @@ import { z } from "zod";
  * signed HTTP, one `POST /v1/<operation>` route per operation.
  *
  * PANT-2855 aligns contact identities with contacts-slot/1.1.
+ * Rolodex's 1.2 adds events (PANT-2859). Rolodex's 1.3 (PANT-2861) widens a
+ * follow-up to any due item (interaction or event attendee) and adds
+ * `claimFollowups`, which the host polls to emit contacts:followup-due once
+ * per item.
  * When the host contract changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
 
 /** What `GET /v1/health` reports as `schema`: the contract this server speaks. */
-export const CONTRACT_SCHEMA = "contacts-slot/1.2";
+export const CONTRACT_SCHEMA = "contacts-slot/1.3";
 
 export const CONTACTS_SLOT = "contacts";
 
@@ -175,10 +179,17 @@ export const CandidateSchema = z.object({
 export type Candidate = z.infer<typeof CandidateSchema>;
 
 export const FollowupSchema = z.object({
+  /** Stable item id: `interaction:<id>` or `event:<eventId>:<contactId>`. */
+  id: Id,
+  kind: z.enum(["interaction", "event"]),
   contactId: Id,
-  interactionId: Id,
+  /** Set for an interaction's follow-up, as in contacts-slot/1.2. */
+  interactionId: Id.optional(),
+  eventId: Id.optional(),
   dueAt: Timestamp,
   summary: z.string().optional(),
+  /** When the host claimed (notified) the item; unset until then. */
+  notifiedAt: Timestamp.optional(),
 });
 export type Followup = z.infer<typeof FollowupSchema>;
 
@@ -242,6 +253,12 @@ export const CONTACTS_OPERATIONS = {
   },
   followups: {
     request: z.object({ ...read, dueBefore: Timestamp.optional() }),
+    response: z.object({ followups: z.array(FollowupSchema) }),
+  },
+  /** The due items not yet notified, each marked notified so it is returned once.
+   * The host emits one contacts:followup-due per returned item. */
+  claimFollowups: {
+    request: z.object(read),
     response: z.object({ followups: z.array(FollowupSchema) }),
   },
   summary: {
