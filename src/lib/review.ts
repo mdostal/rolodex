@@ -50,7 +50,7 @@ export class Reviews {
             (old.kind === "contact" && p.kind === "contact" && old.updateId !== p.updateId) ||
             (old.kind === "interaction" && p.kind === "interaction" && old.record.contactId !== p.record.contactId) ||
             (old.kind === "link" && p.kind === "link" && (old.record.fromContactId !== p.record.fromContactId ||
-              old.record.toContactId !== p.record.toContactId || old.record.toOrg !== p.record.toOrg ||
+              old.record.toContactId !== p.record.toContactId || old.record.toOrg !== p.record.toOrg || old.record.toOrgId !== p.record.toOrgId ||
               old.record.predicate !== p.record.predicate))) throw new SourceConflict();
         return { item: old, created: false };
       }
