@@ -5,10 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rolodex — a relationship rolodex you actually own</title>
 <meta name="description" content="A local-first relationship rolodex. Contacts, verdicts, next steps and every touchpoint live in one SQLite file on your machine, with two-way Google Contacts sync, an MCP server and a CLI. Free and open source.">
+<link rel="canonical" href="https://mdostal.github.io/rolodex/">
+<meta property="og:site_name" content="rolodex">
+<meta property="og:url" content="https://mdostal.github.io/rolodex/">
 <meta property="og:title" content="rolodex — a relationship rolodex you actually own">
 <meta property="og:description" content="Contacts, verdicts, next steps and every touchpoint in one SQLite file you own. Two-way Google Contacts sync, an MCP server and a CLI.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://mdostal.github.io/rolodex/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="The rolodex mark">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="rolodex — a relationship rolodex you actually own">
+<meta name="twitter:description" content="Contacts, verdicts, next steps and every touchpoint in one SQLite file you own. Two-way Google Contacts sync, an MCP server and a CLI.">
+<meta name="twitter:image" content="https://mdostal.github.io/rolodex/assets/icon-512.png">
 <meta name="theme-color" content="#E8EAE3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A211D" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -52,7 +62,7 @@
     --ease: cubic-bezier(.2, .7, .2, 1);
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --paper: #1A211D;
       --card: #212B24;
       --card-2: #29342C;
@@ -71,9 +81,30 @@
       --shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
     }
   }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+      --paper: #1A211D;
+      --card: #212B24;
+      --card-2: #29342C;
+      --ink: #E9EAE3;
+      --ink-soft: #A6B0A7;
+      --rule: #3A483E;
+      --field-edge: #6E7F72;
+      --primary: #A9C2A5;
+      --on-primary: #1A211D;
+      --brass: #D19B4C;
+      --brass-text: #D9A65A;
+      --strong: #6FCB8A;
+      --watch: #E2B65A;
+      --referral: #8DB0F2;
+      --code-bg: #121815;
+      --shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+  }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  html { scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) { scroll-behavior: smooth; } }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   img { max-width: 100%; display: block; }
   a { color: var(--brass-text); text-underline-offset: 3px; }
@@ -110,6 +141,15 @@
   .hero-download { margin: 14px 0 0; color: var(--ink-soft); font-size: .95rem; }
   .btn-secondary:hover { background: var(--card-2); }
   .btn svg { width: 18px; height: 18px; }
+  .theme-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 12px; background: transparent; color: var(--ink); border: 1px solid var(--field-edge); border-radius: var(--r-sm); font: 600 0.9rem var(--font-body); cursor: pointer; }
+  .theme-btn:hover { background: var(--card-2); }
+  .theme-btn:focus-visible { outline: 3px solid var(--brass-text); outline-offset: 2px; }
+  .theme-btn svg { width: 18px; height: 18px; flex: none; }
+  /* Screenshots follow the chosen theme, not only the OS setting. */
+  .shot-dark { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot-light { display: none; } :root:not([data-theme="light"]) .shot-dark { display: block; } }
+  :root[data-theme="dark"] .shot-light { display: none; }
+  :root[data-theme="dark"] .shot-dark { display: block; }
   .site-links .btn { min-height: 40px; padding: 8px 14px; color: var(--on-primary); margin-left: 6px; }
   .site-links .btn:hover { color: var(--on-primary); background: color-mix(in srgb, var(--primary) 88%, var(--ink)); }
 
@@ -233,8 +273,8 @@
   .support li { margin: 4px 0; }
 
   /* Scroll reveal: transform-only, so text never renders at partial opacity. */
-  .reveal { transform: translateY(14px); transition: transform 520ms var(--ease); }
-  .reveal.in { transform: none; }
+  .reveal.rv-wait { transform: translateY(14px); }
+  .reveal.rv-in { transform: none; transition: transform var(--mk-slow) var(--mk-ease-out); }
 
   @media (max-width: 920px) {
     .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -267,9 +307,18 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal { transform: none; }
+    .reveal.rv-wait { transform: none; }
   }
+  /* The same still end state when the page is told to reduce motion (html[data-motion="reduce"]). */
+  html[data-motion="reduce"] { scroll-behavior: auto; }
+  html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
+  html[data-motion="reduce"] .reveal.rv-wait { transform: none; }
+  @media (max-width: 760px) { .theme-btn .lbl { display: none; } }
 </style>
+<link rel="stylesheet" href="assets/motion-kit.css">
+<style>:root { --mk-slow: 520ms; --mk-ease-out: var(--ease); }</style>
+<script>try{var t=localStorage.getItem('rolodex-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script type="module" src="assets/motion.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -287,6 +336,10 @@
       <a class="gh-mobile" href="https://github.com/mdostal/rolodex">GitHub</a>
       <a class="btn btn-primary" href="#quickstart">Get started</a>
     </nav>
+    <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+      <span class="lbl">Theme: auto</span>
+    </button>
   </div>
 </header>
 
@@ -380,17 +433,13 @@
 
       <div class="shots">
         <figure class="shot reveal">
-          <picture>
-            <source srcset="assets/shot-list-dark.png" media="(prefers-color-scheme: dark)">
-            <img src="assets/shot-list-light.png" width="1650" height="960" alt="The rolodex contact list: a search bar and a table of made-up people with their verdict, next step and when you last spoke.">
-          </picture>
+          <img class="shot-light" src="assets/shot-list-light-1650.webp" srcset="assets/shot-list-light-800.webp 800w, assets/shot-list-light-1650.webp 1650w" sizes="(min-width: 1180px) 1100px, 92vw" width="1650" height="960" loading="lazy" decoding="async" alt="The rolodex contact list: a search bar and a table of made-up people with their verdict, next step and when you last spoke.">
+            <img class="shot-dark" src="assets/shot-list-dark-1650.webp" srcset="assets/shot-list-dark-800.webp 800w, assets/shot-list-dark-1650.webp 1650w" sizes="(min-width: 1180px) 1100px, 92vw" width="1650" height="960" loading="lazy" decoding="async" alt="The rolodex contact list: a search bar and a table of made-up people with their verdict, next step and when you last spoke.">
           <figcaption><strong>Contacts.</strong> Search everything, see each verdict and next step, and when you last spoke.</figcaption>
         </figure>
         <figure class="shot reveal">
-          <picture>
-            <source srcset="assets/shot-person-dark.png" media="(prefers-color-scheme: dark)">
-            <img src="assets/shot-person-light.png" width="1650" height="960" alt="A made-up contact's page: the log-a-touchpoint form, verdict pills with a one-line meaning, next step, history and details.">
-          </picture>
+          <img class="shot-light" src="assets/shot-person-light-1650.webp" srcset="assets/shot-person-light-800.webp 800w, assets/shot-person-light-1650.webp 1650w" sizes="(min-width: 1180px) 1100px, 92vw" width="1650" height="960" loading="lazy" decoding="async" alt="A made-up contact's page: the log-a-touchpoint form, verdict pills with a one-line meaning, next step, history and details.">
+            <img class="shot-dark" src="assets/shot-person-dark-1650.webp" srcset="assets/shot-person-dark-800.webp 800w, assets/shot-person-dark-1650.webp 1650w" sizes="(min-width: 1180px) 1100px, 92vw" width="1650" height="960" loading="lazy" decoding="async" alt="A made-up contact's page: the log-a-touchpoint form, verdict pills with a one-line meaning, next step, history and details.">
           <figcaption><strong>A person.</strong> Log a touchpoint straight away, set the verdict, and read the history.</figcaption>
         </figure>
       </div>
@@ -454,10 +503,8 @@
 <span class="c"># start the app (http://localhost:4173, loopback only)</span>
 <span class="p">$ </span>npm run shell</pre>
         <figure class="setup-shot">
-          <picture>
-            <source srcset="assets/shot-setup-dark.png" media="(prefers-color-scheme: dark)">
-            <img src="assets/shot-setup-light.png" width="1116" height="920" alt="The first screen you see: rolodex setup, welcome step, with five steps (Welcome, Database, Secrets, Google, Finish).">
-          </picture>
+          <img class="shot-light" src="assets/shot-setup-light-1116.webp" srcset="assets/shot-setup-light-800.webp 800w, assets/shot-setup-light-1116.webp 1116w" sizes="(min-width: 1180px) 1100px, 92vw" width="1116" height="920" loading="lazy" decoding="async" alt="The first screen you see: rolodex setup, welcome step, with five steps (Welcome, Database, Secrets, Google, Finish).">
+            <img class="shot-dark" src="assets/shot-setup-dark-1116.webp" srcset="assets/shot-setup-dark-800.webp 800w, assets/shot-setup-dark-1116.webp 1116w" sizes="(min-width: 1180px) 1100px, 92vw" width="1116" height="920" loading="lazy" decoding="async" alt="The first screen you see: rolodex setup, welcome step, with five steps (Welcome, Database, Secrets, Google, Finish).">
           <figcaption>What you see first: a five-step setup. Google is optional; skip it and you land in an empty contact list.</figcaption>
         </figure>
       </div>
@@ -538,6 +585,7 @@
         <a href="https://github.com/mdostal/rolodex/blob/main/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/mdostal/rolodex/releases">Releases</a>
         <a href="https://github.com/mdostal/rolodex/blob/main/LICENSE">License</a>
+        <a href="https://tools.mdostal.com">More tools</a>
       </div>
     </div>
     <div class="support">
@@ -660,15 +708,17 @@
     setTimeout(() => { b.textContent = "Copy"; }, 1600);
   }));
 
-  // Scroll reveal (transform only; skipped entirely under reduced motion).
-  const reveals = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    reveals.forEach((el) => el.classList.add("in"));
-  } else {
+  // Scroll reveal (transform only). Only what starts below the fold waits, and nothing waits without JS or
+  // under reduced motion (the OS setting or <html data-motion="reduce">).
+  const stillMotion = () => { const m = document.documentElement.dataset.motion; return m === "reduce" || (m !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches); };
+  const below = [...document.querySelectorAll(".reveal")].filter((el) => el.getBoundingClientRect().top > innerHeight);
+  if ("IntersectionObserver" in window && !stillMotion()) {
+    below.forEach((el) => el.classList.add("rv-wait"));
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      if (en.isIntersecting) { en.target.classList.replace("rv-wait", "rv-in"); io.unobserve(en.target); }
     }), { rootMargin: "0px 0px -8% 0px" });
-    reveals.forEach((el) => io.observe(el));
+    below.forEach((el) => io.observe(el));
+    addEventListener("beforeprint", () => below.forEach((el) => el.classList.remove("rv-wait")));
   }
 </script>
 </body>
