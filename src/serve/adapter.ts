@@ -556,8 +556,10 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     },
 
     delete(req) {
-      if (needsReview(req, toLocalScopeSet(req.scopes))) throw new ScopeDenied("immediate write required");
-      return { deleted: store.delete(toLocalScopeSet(req.scopes), req.id) };
+      const s = toLocalScopeSet(req.scopes);
+      // Any other caller takes back only what it wrote itself, grant or not (PANT-3057).
+      if (req.caller && req.caller !== "operator") return { deleted: store.withdraw(s, req.caller, req.id) };
+      return { deleted: store.delete(s, req.id) };
     },
   };
 

@@ -58,7 +58,8 @@ only the host key enabled. Use a private transport or TLS. Sign each
 `src/serve/auth.ts`, using the same key for Bearer and HMAC.
 
 * Cardea signs `{"read":[{"kind":"client","id":"acme"}],"write":{"kind":"client","id":"acme"}}`
-  for upsert, log or link. The server sets `caller` to `cardea-acme`.
+  for upsert, log or link, and for delete to take back a record it
+  created (see [review](review.md)). The server sets `caller` to `cardea-acme`.
   Leave `ROLODEX_AUTO_ACCEPT` unset for [operator review](review.md).
   Verify an upsert returns `reviewState: proposed` and a signed request
   for a different client returns 403. Send logs and links after acceptance.

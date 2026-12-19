@@ -35,7 +35,8 @@ export const MAX_BODY_BYTES = 1024 * 1024;
 const WRITE_OPS: ReadonlySet<ContactsOperation> = new Set(["review", "upsertEvent", "upsertIntro", "upsertOrganisation", "upsert", "log", "link", "unlink", "delete"]);
 
 const READS = new Set(["search", "get", "connections", "candidates", "followups", "summary", "listIntros", "listOrganisations", "getOrganisation"]);
-const SUBMISSIONS = new Set(["upsert", "log", "link", "upsertIntro"]);
+// `delete` takes back only the caller's own records (Store.withdraw, PANT-3057).
+const SUBMISSIONS = new Set(["upsert", "log", "link", "upsertIntro", "delete"]);
 
 function allowed(caller: ServiceCaller, op: ContactsOperation, scopes: ScopeSet): boolean {
   if (!scopes.read.every(scope => caller.read.includes(formatScope(scope)))) return false;

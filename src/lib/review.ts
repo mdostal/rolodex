@@ -64,6 +64,22 @@ export class Reviews {
     });
   }
 
+  /** Drops `caller`'s own rows in `scope` that `match` selects, in any state; returns how many. */
+  remove(scope: Scope, caller: string, match: (item: Proposal) => boolean): number {
+    return atomic(this.db, () => {
+      const where = scopeClause([parseScope(scope)]);
+      const rows = this.db.prepare(`SELECT id, payload FROM reviews WHERE ${where.sql}`).all(...where.params);
+      let removed = 0;
+      for (const row of rows) {
+        const item = decode(row.payload);
+        if (item.writer.caller !== caller || !match(item)) continue;
+        this.db.prepare("DELETE FROM reviews WHERE id=?").run(row.id as string);
+        removed++;
+      }
+      return removed;
+    });
+  }
+
   decide(scope: Scope, id: string, change: (item: Proposal) => void) {
     return atomic(this.db, () => {
       const where = scopeClause([parseScope(scope)]);
