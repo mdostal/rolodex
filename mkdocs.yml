@@ -9,6 +9,8 @@ edit_uri: edit/dev/docs/
 # which mkdocs copies through untouched as the site root. There is
 # deliberately no docs/index.md: the docs pages start at start.md.
 docs_dir: docs
+not_in_nav: |
+  /assets/fonts/LICENSE.md
 
 # Pages that live outside docs/ (README, CHANGELOG, the .pHive design and
 # process artifacts) are mounted into the site at build time by this hook,

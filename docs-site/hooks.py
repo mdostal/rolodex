@@ -208,7 +208,8 @@ def on_files(files, config):
     for file in files:
         if file.src_uri in _source_for:
             _site_path_for[_source_for[file.src_uri]] = file.src_uri
-        elif file.abs_src_path and Path(file.abs_src_path).is_relative_to(REPO_ROOT / "docs"):
+        else:
+            # docs/ files, and generated pages that stand in for a docs/ path.
             _site_path_for[f"docs/{file.src_uri}"] = file.src_uri
     return files
 

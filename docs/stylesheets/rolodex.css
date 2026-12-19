@@ -1,0 +1,84 @@
+/* rolodex brand for mkdocs-material.
+   Tokens: .pHive/brand/tokens.json (the same palette as the app and the
+   landing page, docs/index.html). Fonts are the landing page's self-hosted
+   latin subsets, so the docs make no third-party requests either. */
+
+@font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/fonts/fraunces-600.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-style: normal; font-display: swap; src: url("../assets/fonts/source-sans-3.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; font-display: swap; src: url("../assets/fonts/jetbrains-mono.woff2") format("woff2"); }
+
+:root {
+  --md-text-font: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --md-code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rolodex-display: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #E8EAE3;          /* paper */
+  --md-default-fg-color: #1C2420;          /* ink */
+  --md-default-fg-color--light: #4F5A54;   /* ink-soft */
+  --md-default-fg-color--lighter: #8A8672; /* field-edge */
+  --md-default-fg-color--lightest: #C7C2AC;/* rule */
+  --md-primary-fg-color: #3F4E40;          /* ledger green */
+  --md-primary-fg-color--light: #4A594A;
+  --md-primary-fg-color--dark: #2F3B30;
+  --md-primary-bg-color: #F4F5EF;          /* on-primary */
+  --md-primary-bg-color--light: rgba(244, 245, 239, 0.7);
+  --md-accent-fg-color: #92651E;           /* brass */
+  --md-accent-fg-color--transparent: rgba(146, 101, 30, 0.1);
+  --md-typeset-a-color: #7E5617;           /* brass-text */
+  --md-code-bg-color: #DEE1D6;             /* card-2 */
+  --md-code-fg-color: #1C2420;
+  --md-footer-bg-color: #3F4E40;
+  --md-footer-bg-color--dark: #2F3B30;
+  --rolodex-card: #F4F5EF;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 140;
+  --md-default-bg-color: #1A211D;
+  --md-default-fg-color: #E9EAE3;
+  --md-default-fg-color--light: #A6B0A7;
+  --md-default-fg-color--lighter: #6E7F72;
+  --md-default-fg-color--lightest: #3A483E;
+  --md-typeset-color: #E9EAE3;
+  --md-primary-fg-color: #212B24;          /* card: a quiet header on paper */
+  --md-primary-fg-color--light: #29342C;
+  --md-primary-fg-color--dark: #1A211D;
+  --md-primary-bg-color: #E9EAE3;
+  --md-primary-bg-color--light: rgba(233, 234, 227, 0.7);
+  --md-accent-fg-color: #D19B4C;
+  --md-accent-fg-color--transparent: rgba(209, 155, 76, 0.1);
+  --md-typeset-a-color: #D9A65A;
+  --md-code-bg-color: #121815;
+  --md-code-fg-color: #E9EAE3;
+  --md-footer-bg-color: #121815;
+  --md-footer-bg-color--dark: #0E1310;
+  --rolodex-card: #212B24;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-header__topic:first-child {
+  font-family: var(--rolodex-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-typeset h1 { color: var(--md-default-fg-color); }
+
+.md-typeset a:hover { color: var(--md-accent-fg-color); }
+
+.md-typeset pre > code { border-radius: 8px; }
+
+/* Wireframes and brand pages are full HTML documents; frame them as cards. */
+.md-typeset iframe.rolodex-sidecar {
+  width: 100%;
+  height: 34rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 12px;
+  background: var(--rolodex-card);
+}
+
+.md-typeset img {
+  border-radius: 12px;
+}
