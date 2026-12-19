@@ -892,7 +892,7 @@
     async function renderNetworking(generation) {
       setTitle("Networking");
       paint(loadingHtml());
-      const events = await api("/api/contacts?view=events");
+      const [events, intros] = await Promise.all([api("/api/contacts?view=events"), api("/api/contacts?view=intros")]);
       if (generation !== renderGeneration) return;
       const cards = events.map(event => {
         const people = event.attendees.map(person =>
@@ -906,7 +906,35 @@
           (people ? '<ul>' + people + '</ul>' : '<p>No attendees recorded.</p>') + '</section>';
       });
       paint('<h1>Networking</h1>' + (cards.join("") ||
-        '<p class="page-sub">No events yet. Add how you met someone on their contact card.</p>'));
+        '<p class="page-sub">No events yet. Add how you met someone on their contact card.</p>') +
+        '<h2>Introductions</h2>' + (intros.map(introCard).join("") ||
+        '<p class="page-sub">No introductions yet.</p>'));
+    }
+
+    // Intros come from the operator, Cardea and GigRadar. A note an agent
+    // relayed stays labelled untrusted and is rendered as text only.
+    function introCard(intro) {
+      const person = role => {
+        const p = intro.parties.find(x => x.role === role);
+        return p ? '<a href="' + contactHref(p.contactId) + '">' + escapeHtml(p.untrusted?.name?.value ?? p.name) + '</a>' : "you";
+      };
+      const status = s => s.replace("_", " ");
+      const where = intro.where?.url
+        ? '<a href="' + escapeHtml(intro.where.url) + '" rel="noopener noreferrer" target="_blank">' + escapeHtml(intro.where.url) + '</a>'
+        : intro.where?.event ? 'an event' : "";
+      const note = intro.untrusted?.note
+        ? '<p class="intro-note" data-trust="untrusted">' + escapeHtml(intro.untrusted.note.value) +
+          ' <span class="muted">(untrusted, from ' + escapeHtml(intro.untrusted.note.writer) + ')</span></p>'
+        : intro.note ? '<p class="intro-note">' + escapeHtml(intro.note) + '</p>' : "";
+      const history = intro.history.map(h => '<li>' + escapeHtml(status(h.status)) +
+        (h.outcome ? ': ' + escapeHtml(h.outcome) : "") + ' · ' + escapeHtml(new Date(h.at).toLocaleDateString()) +
+        ' · ' + escapeHtml(h.by) + '</li>').join("");
+      return '<section class="card intro" data-intro="' + escapeHtml(intro.id) + '"><h3 class="section-title">' +
+        person("introducer") + ' introduced ' + person("a") + ' to ' + person("b") + '</h3>' +
+        '<p class="card-lede">' + [escapeHtml(status(intro.status)), escapeHtml(new Date(intro.at).toLocaleDateString()), where]
+          .filter(Boolean).join(" · ") + '</p>' +
+        (intro.outcome ? '<p>Outcome: ' + escapeHtml(intro.outcome) + '</p>' : "") + note +
+        '<ol class="intro-history">' + history + '</ol></section>';
     }
 
     // ---- List (Contacts and Follow-ups) -----------------------------------

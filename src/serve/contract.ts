@@ -1,6 +1,8 @@
 import { GuestInput, GuestOutput } from "../lib/untrusted.js";
 import { EventSchema, EventInputSchema } from "../lib/events.js";
 export { EventSchema, EventInputSchema };
+import { IntroInputSchema, IntroSchema, IntroStatusSchema, IntroWhereSchema } from "../lib/intros.js";
+export { IntroInputSchema, IntroSchema };
 import { HandleSchema } from "../lib/handle.js";
 import { SourceSchema } from "../lib/provenance.js";
 import { z } from "zod";
@@ -13,10 +15,11 @@ import { z } from "zod";
  * signed HTTP, one `POST /v1/<operation>` route per operation.
  *
  * PANT-2855 aligns contact identities with contacts-slot/1.1.
- * Rolodex's 1.2 adds events (PANT-2859). Rolodex's 1.3 (PANT-2861) widens a
- * follow-up to any due item (interaction or event attendee) and adds
- * `claimFollowups`, which the host polls to emit contacts:followup-due once
- * per item.
+ * Rolodex's 1.2 adds events (PANT-2859).
+ * PANT-2860 (1.3) adds intros and drops the `introduced` link predicate.
+ * PANT-2861 (1.3) widens a follow-up to any due item (interaction or event
+ * attendee) and adds `claimFollowups`, which the host polls to emit
+ * contacts:followup-due once per item.
  * When the host contract changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
@@ -131,7 +134,7 @@ export type Interaction = z.infer<typeof InteractionSchema>;
 export const InteractionInputSchema = InteractionSchema.omit({ ...writers, id: true, scope: true });
 export type InteractionInput = z.infer<typeof InteractionInputSchema>;
 
-export const LINK_PREDICATES = ["same_as", "knows", "introduced", "works_at", "reports_to", "colleague"] as const;
+export const LINK_PREDICATES = ["same_as", "knows", "works_at", "reports_to", "colleague"] as const;
 export const LinkPredicateSchema = z.enum(LINK_PREDICATES);
 export type LinkPredicate = z.infer<typeof LinkPredicateSchema>;
 
@@ -195,6 +198,16 @@ export type Followup = z.infer<typeof FollowupSchema>;
 
 const Count = z.number().int().nonnegative();
 
+/** An intro waiting for review: the fields the caller sent. A note from an
+ * external caller is only shown labelled. */
+export const IntroDraftSchema = IntroInputSchema.omit({ source: true, note: true }).extend({
+  ...provenance,
+  id: Id,
+  note: z.string().nullable().optional(),
+  untrusted: IntroSchema.shape.untrusted,
+});
+const IntroOutSchema = z.union([IntroSchema.extend({ reviewState: ReviewState }), IntroDraftSchema]);
+
 const read = { scopes: ScopeSetSchema };
 const ReviewItem = z.object({
   state: ReviewState,
@@ -204,6 +217,7 @@ const ReviewItem = z.object({
   publishedId: Id.optional(),
   interaction: InteractionSchema.optional(),
   link: LinkSchema.optional(),
+  intro: IntroDraftSchema.optional(),
   history: z.array(z.object({ action: Id, by: Id, at: Timestamp, target: Id.optional() })),
 });
 const write = { scopes: WriteScopeSetSchema, caller: caller.optional(), source: SourceSchema.optional() };
@@ -217,6 +231,16 @@ export const CONTACTS_OPERATIONS = {
     request: z.object(read),
     response: z.object({ events: z.array(EventSchema) }),
   },
+  /** Creates or updates an intro. From an unapproved caller it becomes a proposal. */
+  upsertIntro: {
+    request: z.object({ ...write, intro: IntroInputSchema }),
+    response: z.object({ intro: IntroOutSchema }),
+  },
+  /** Readable intros, newest first; with `contactId`, those the contact is a party to. */
+  listIntros: {
+    request: z.object({ ...read, contactId: Id.optional() }),
+    response: z.object({ intros: z.array(IntroSchema.extend({ reviewState: ReviewState })) }),
+  },
   reviews: {
     request: z.object({ scopes: ScopeSetSchema, state: ReviewState.default("proposed"), caller: caller.optional() }),
     response: z.object({ items: z.array(ReviewItem) }),
@@ -229,6 +253,10 @@ export const CONTACTS_OPERATIONS = {
       contact: ContactBase.pick({ name: true, emails: true, phones: true, handles: true, tags: true, notes: true, org: true, title: true }).partial().strict().optional(),
       interaction: InteractionInputSchema.omit({ contactId: true, source: true }).partial().strict().optional(),
       link: z.object({ predicate: LinkPredicateSchema }).strict().optional(),
+      intro: z.object({
+        status: IntroStatusSchema, outcome: z.string().nullable(), note: z.string().nullable(),
+        where: IntroWhereSchema.nullable(), at: Timestamp,
+      }).partial().strict().optional(),
     }).strict(),
     response: z.object({ item: ReviewItem }),
   },

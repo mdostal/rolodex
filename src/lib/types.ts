@@ -68,7 +68,7 @@ export interface SearchResult {
 
 /** Link predicates (contacts-memory cm-03). `same_as`, `knows` and
  * `colleague` are symmetric; the rest read "from <predicate> to". */
-export type LinkPredicate = "same_as" | "knows" | "introduced" | "works_at" | "reports_to" | "colleague";
+export type LinkPredicate = "same_as" | "knows" | "works_at" | "reports_to" | "colleague";
 
 /** A connection between two cards (or a card and an org), possibly across
  * scopes. Visible only when the caller can read `assertedIn` AND both

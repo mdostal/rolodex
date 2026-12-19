@@ -32,13 +32,15 @@ import { formatScope, CONTACTS_OPERATIONS, CONTRACT_SCHEMA, ScopeSetSchema, type
 
 export const MAX_BODY_BYTES = 1024 * 1024;
 
-const WRITE_OPS: ReadonlySet<ContactsOperation> = new Set(["review", "upsertEvent", "upsert", "log", "link", "unlink", "delete"]);
+const WRITE_OPS: ReadonlySet<ContactsOperation> = new Set(["review", "upsertEvent", "upsertIntro", "upsert", "log", "link", "unlink", "delete"]);
 
-const READS = new Set(["search", "get", "connections", "candidates", "followups", "summary"]);
-const SUBMISSIONS = new Set(["upsert", "log", "link"]);
+const READS = new Set(["search", "get", "connections", "candidates", "followups", "summary", "listIntros"]);
+const SUBMISSIONS = new Set(["upsert", "log", "link", "upsertIntro"]);
 
 function allowed(caller: ServiceCaller, op: ContactsOperation, scopes: ScopeSet): boolean {
   if (!scopes.read.every(scope => caller.read.includes(formatScope(scope)))) return false;
+  // A reader may hold one extra grant: writing intros into a single scope.
+  if (caller.intros && scopes.write) return op === "upsertIntro" && formatScope(scopes.write) === caller.intros;
   if (scopes.write && formatScope(scopes.write) !== caller.write) return false;
   return caller.write ? SUBMISSIONS.has(op) && !!scopes.write : READS.has(op);
 }

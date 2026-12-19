@@ -36,7 +36,7 @@ export class SourceConflict extends Error {
   }
 }
 
-const tables = ["contacts", "interactions", "links", "events"] as const;
+const tables = ["contacts", "interactions", "links", "events", "intros"] as const;
 type Table = (typeof tables)[number];
 
 export function migrateProvenance(db: DatabaseSync) {

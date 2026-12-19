@@ -1,5 +1,6 @@
 import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
+import { migrateIntroducedLinks, migrateIntros, readIntros, saveIntro, type IntroInput, type NoteLabel } from "./intros.js";
 import { Reviews } from "./review.js";
 import { claimDue, dueFollowups, migrateFollowups, type DueFollowup } from "./followups.js";
 import { DatabaseSync } from "node:sqlite";
@@ -70,7 +71,6 @@ const GOOGLE_SYNC_STATE_KEY = "google.sync";
 const LINK_PREDICATES: ReadonlySet<string> = new Set<LinkPredicate>([
   "same_as",
   "knows",
-  "introduced",
   "works_at",
   "reports_to",
   "colleague",
@@ -203,7 +203,9 @@ export class Store {
       WHERE emails IS NULL OR phones IS NULL
     `);
     migrateEvents(this.db);
+    migrateIntros(this.db);
     migrateProvenance(this.db);
+    migrateIntroducedLinks(this.db);
     migrateFollowups(this.db);
 
     // settings (cm-02): v0.5 had `key TEXT PRIMARY KEY`. A key is now unique
@@ -514,6 +516,15 @@ export class Store {
 
   upsertEvent(scope: ScopeSet, event: EventInput, writer?: Writer) {
     return saveEvent(this.db, this.requireWrite(resolveScopeSet(scope)), event, writer);
+  }
+
+  /** Readable intros, newest first; with `contactId`, only those it is a party to. */
+  listIntros(scope: ScopeSet, contactId?: string) {
+    return readIntros(this.db, resolveScopeSet(scope).readable, contactId === undefined ? {} : { contactId });
+  }
+
+  upsertIntro(scope: ScopeSet, intro: IntroInput, writer?: Writer, opts?: { noteTrust?: NoteLabel }) {
+    return saveIntro(this.db, this.requireWrite(resolveScopeSet(scope)), intro, writer, opts);
   }
 
   /** Deletes a card, its interaction history and every link touching it,
@@ -1114,6 +1125,12 @@ export class ScopedStore {
   }
   upsertEvent(event: EventInput) {
     return this.store.upsertEvent(this.scope, event);
+  }
+  listIntros(contactId?: string) {
+    return this.store.listIntros(this.scope, contactId);
+  }
+  upsertIntro(intro: IntroInput) {
+    return this.store.upsertIntro(this.scope, intro);
   }
   list(): Contact[] {
     return this.store.list(this.scope);
