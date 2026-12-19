@@ -710,6 +710,8 @@ it("walks every networking section from live data, guest text as marked text onl
     attendees: [{ contactId: juno, role: "speaker" }] } });
   op("upsertIntro", { source: gigradar, intro: { introducer: wren.id, a: juno, at } });
   op("upsert", { caller: "gigradar", source: { ...gigradar, ref: "opp/2" }, contact: {}, untrusted: { name: attack("review") } });
+  op("log", { caller: "cardea", source: { ...cardea, ref: "m/2" },
+    interaction: { contactId: juno, at, channel: "meeting", summary: attack("summary") } });
 
   const dom = await loadApp(baseUrl);
   const doc = dom.window.document;
@@ -734,10 +736,14 @@ it("walks every networking section from live data, guest text as marked text onl
     const review = section("reviews").querySelector<HTMLElement>("[data-review]")!;
     expect(review.textContent).toContain("Proposed by gigradar via gigradar");
     expect(review.querySelector('[data-trust="untrusted"]')!.textContent).toBe(attack("review"));
+    const proposedLog = [...section("reviews").querySelectorAll<HTMLElement>("[data-review]")]
+      .find(e => e.textContent!.includes("Interaction with"))!;
+    expect(proposedLog.querySelector('[data-trust="untrusted"]')!.textContent).toBe(attack("summary"));
+    expect(proposedLog.querySelector(".trust-mark")!.textContent).toBe("(untrusted, from cardea)");
     const systems = [...section("sources").querySelectorAll<HTMLElement>("[data-source]")].map(e => e.dataset.source);
     expect(systems).toEqual(expect.arrayContaining(["cardea", "gigradar", "google"]));
     expect(section("sources").querySelector('[data-source="gigradar"]')!.textContent).toContain("1 intros");
-    expect(doc.querySelector("#org, #review, #content img")).toBeNull();
+    expect(doc.querySelector("#org, #review, #summary, #content img")).toBeNull();
 
     // The scope filter narrows every section to one scope; standalone has one.
     expect(doc.querySelector(".net-filters")).toBeNull();

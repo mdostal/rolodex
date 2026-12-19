@@ -947,7 +947,11 @@
         (f.summary ? ' · ' + escapeHtml(f.summary) : "") + ' ' + scopeTag(f.scope) + '</p>');
       const reviewItems = data.reviews.map(r => {
         const what = r.contact ? "Contact: " + guestText(r.contact.untrusted?.name, r.contact.name)
-          : r.interaction ? "Interaction with " + personLink(r.interaction.contactId) + ": " + escapeHtml(r.interaction.summary)
+          // The contract carries no trust label on an interaction summary, but a
+          // proposal's text was written by its caller, so it is guest text.
+          : r.interaction ? "Interaction with " + personLink(r.interaction.contactId) + ": " +
+            (r.writer === "operator" ? escapeHtml(r.interaction.summary)
+              : guestText({ value: r.interaction.summary, writer: r.writer }))
           : r.intro ? "Introduction" + (r.intro.untrusted?.note ? ": " + guestText(r.intro.untrusted.note)
             : r.intro.note ? ": " + escapeHtml(r.intro.note) : "")
           : "Link: " + escapeHtml(r.link?.predicate);
