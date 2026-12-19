@@ -115,4 +115,7 @@ it("fails closed on reused keys, duplicate installs or unrestricted GigRadar gra
   writeFileSync(other, "another-token-for-testing");
   expect(() => load([install, { ...install, tokenFile: other }])).toThrow(/duplicate/);
   expect(() => load([{ id: "gigradar", read: ["client:*"], tokenFile: key }])).toThrow(/invalid/);
+  expect(() => load([{ id: "gigradar", read: ["user:owner"], intros: "client:a", tokenFile: key }])).toThrow(/invalid/);
+  expect(load([{ id: "gigradar", read: ["user:owner"], intros: "user:owner", tokenFile: key }]).callers)
+    .toMatchObject([{ id: "gigradar", read: ["user:owner"], intros: "user:owner" }]);
 });
