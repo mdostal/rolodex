@@ -2,7 +2,7 @@ import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
 import { findOrganisation, migrateOrganisations, readOrganisations, resolveOrganisation, saveOrganisation, syncContactOrganisation, type Organisation, type OrganisationInput } from "./organisations.js";
 import { migrateIntroducedLinks, migrateIntros, readIntros, saveIntro, type IntroInput, type NoteLabel } from "./intros.js";
-import { Reviews } from "./review.js";
+import { ReviewConflict, Reviews } from "./review.js";
 import { claimDue, dueFollowups, migrateFollowups, type DueFollowup } from "./followups.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
@@ -17,7 +17,7 @@ import type {
   SearchResult,
   Verdict,
 } from "./types.js";
-import { generatedSource, migrateProvenance, provenance, SourceConflict, withSource, type ProvenanceRow, type Writer } from "./provenance.js";
+import { atomic, generatedSource, migrateProvenance, provenance, SourceConflict, withSource, type ProvenanceRow, type Writer } from "./provenance.js";
 import { LOCAL_SCOPE } from "./local-scope.js";
 import { HandleSchema } from "./handle.js";
 import { identityKeys, normalizeEmail, normalizeName, normalizeOrg, normalizePhone, overlaps, signals } from "./dedupe.js";
@@ -586,6 +586,46 @@ export class Store {
     const info = this.db.prepare(`DELETE FROM contacts WHERE id = ? AND ${own.sql}`).run(id, ...own.params);
     this.reindex();
     return Number(info.changes) > 0;
+  }
+
+  /** A caller takes back what it wrote itself (PANT-3057). With a card of this id in the write
+   * scope: the caller must have created it, and nobody else may have written to it since (the
+   * card, its interactions, its links, an intro naming it); it is then deleted as `delete` does,
+   * along with the caller's own review rows for it, so nothing the caller sent stays behind.
+   * Without one: the caller's pending proposal with this id is withdrawn (dropped, so the same
+   * source can be offered again). Returns false when the caller has nothing with this id; throws
+   * ScopeDenied for a card outside the write scope or created by another writer, and
+   * ReviewConflict when someone else has written to the caller's card. */
+  withdraw(scope: ScopeSet, caller: string, id: string): boolean {
+    const r = resolveScopeSet(scope);
+    const w = this.requireWrite(r);
+    const writeScope = `${w.kind}:${w.id}` as Scope;
+    return atomic(this.db, () => {
+      if (this.checkWritable(r, id) === "missing") {
+        return this.reviews.remove(writeScope, caller, (p) => p.state === "proposed" && p.record.id === id) > 0;
+      }
+      const own = scopeClause([w]);
+      const card = this.db.prepare(`SELECT createdBy, updatedBy FROM contacts WHERE id = ? AND ${own.sql}`)
+        .get(id, ...own.params) as { createdBy: string | null; updatedBy: string | null };
+      if (card.createdBy !== caller) throw new ScopeDenied("only the caller that created a card may delete it");
+      const other = "(createdBy IS NOT ? OR updatedBy IS NOT ?)";
+      // scope-check: unscoped by design, like delete(): checkWritable() proved the card is in the
+      // write scope, and a write anywhere that touches it counts.
+      const touched = card.updatedBy !== caller ||
+        this.db.prepare(`SELECT 1 FROM interactions WHERE contactId = ? AND ${other}`).get(id, caller, caller) ||
+        this.db.prepare(`SELECT 1 FROM links WHERE (fromContactId = ? OR toContactId = ?) AND ${other}`)
+          .get(id, id, caller, caller) ||
+        this.db.prepare(`SELECT 1 FROM intros WHERE (introducer = ? OR a = ? OR b = ?) AND ${other}`)
+          .get(id, id, id, caller, caller);
+      if (touched) throw new ReviewConflict("someone else has changed this card; only the operator can delete it");
+      const deleted = this.delete(scope, id);
+      this.reviews.remove(writeScope, caller, (p) =>
+        p.record.id === id || p.publishedId === id ||
+        (p.kind === "contact" && p.updateId === id) ||
+        (p.kind === "interaction" && p.record.contactId === id) ||
+        (p.kind === "link" && (p.record.fromContactId === id || p.record.toContactId === id)));
+      return deleted;
+    });
   }
 
   /**
