@@ -1,5 +1,5 @@
 import { contactText, labelsFor, publicContact } from "../lib/untrusted.js";
-import { identityKeys, overlaps } from "../lib/dedupe.js";
+import { identityKeys, normalizeOrg, overlaps } from "../lib/dedupe.js";
 import { randomUUID } from "node:crypto";
 import { ReviewConflict, type Proposal } from "../lib/review.js";
 import { InvalidIntro, type Intro, type IntroInput, type NoteLabel } from "../lib/intros.js";
@@ -14,6 +14,8 @@ import type {
   ContactsOperation,
   Followup,
   Interaction,
+  NetworkOrg,
+  NetworkSource,
   Link,
   Scope,
   ScopeSet,
@@ -299,6 +301,83 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     return [...pairs.values()];
   }
 
+  // The Rolodex UI's networking sections (PANT-2862). Each readable scope is
+  // read on its own, so every item carries the scope it lives in and a scope
+  // filter is a subset of the same reads. Guest text keeps its labels.
+  function networking(scopes: readonly LocalScope[]) {
+    const out = {
+      scopes: scopes.map(toWireScope),
+      people: [] as Contact[],
+      organisations: [] as NetworkOrg[],
+      events: [] as unknown[],
+      intros: [] as unknown[],
+      followups: [] as unknown[],
+      reviews: [] as unknown[],
+      sources: new Map<string, NetworkSource>(),
+    };
+    const source = (system: string) => {
+      let row = out.sources.get(system);
+      if (!row) out.sources.set(system, row = { system, contacts: [], events: 0, intros: 0, interactions: 0, proposals: 0, lastAt: null });
+      return row;
+    };
+    const seen = (row: NetworkSource, at?: string) => {
+      if (at && (!row.lastAt || Date.parse(at) > Date.parse(row.lastAt))) row.lastAt = at;
+    };
+    for (const scope of scopes) {
+      const one: LocalScopeSet = { read: [scope] };
+      const wire = toWireScope(scope);
+      const orgs = new Map<string, NetworkOrg>();
+      const org = (value: string, contactId: string, label?: { writer: string }) => {
+        const key = normalizeOrg(value)!;
+        let row = orgs.get(key);
+        if (!row) orgs.set(key, row = { key, scope: wire, people: [] });
+        if (label) row.untrusted ??= { name: { value, trust: "untrusted", writer: label.writer } };
+        else row.name ??= value;
+        if (!row.people.includes(contactId)) row.people.push(contactId);
+      };
+      for (const card of store.list(one)) {
+        out.people.push(contactOut(card, scope));
+        if (card.org?.trim()) org(card.org, card.id, card.fieldTrust?.org);
+        for (const l of store.links(one, card.id)) {
+          if (l.predicate === "works_at" && l.toOrg && l.fromContactId === card.id) org(l.toOrg, card.id);
+        }
+        const systems = new Set<string>();
+        if (card.source?.system) systems.add(card.source.system);
+        if (card.googleResourceName) systems.add("google");
+        for (const system of systems) {
+          const row = source(system);
+          row.contacts.push(card.id);
+          seen(row, card.source?.system === system ? card.source.at : undefined);
+        }
+        for (const i of store.listInteractions(one, card.id)) {
+          const row = source(i.source?.system ?? "rolodex");
+          row.interactions++;
+          seen(row, i.source?.at);
+        }
+      }
+      // A guest-labelled org name only shows as text with its marker.
+      for (const row of orgs.values()) if (row.untrusted) delete row.name;
+      out.organisations.push(...orgs.values());
+      for (const e of store.listEvents(one)) {
+        out.events.push({ ...e, scope: wire });
+        seen(source(e.source.system), e.source.at);
+        source(e.source.system).events++;
+      }
+      for (const i of store.listIntros(one)) {
+        out.intros.push({ ...introOut(i), scope: wire });
+        seen(source(i.source.system), i.source.at);
+        source(i.source.system).intros++;
+      }
+      for (const f of store.followupsDue(one, new Date(now()).toISOString())) out.followups.push({ ...f, scope: wire });
+      for (const p of queue(one)) {
+        out.reviews.push({ ...itemOut(p), scope: wire, writer: p.writer.caller, system: p.writer.source.system });
+        source(p.writer.source.system).proposals++;
+      }
+    }
+    out.organisations.sort((a, b) => a.key.localeCompare(b.key));
+    return { ...out, sources: [...out.sources.values()].sort((a, b) => a.system.localeCompare(b.system)) };
+  }
+
   const ops: Record<ContactsOperation, (req: Req, raw: Record<string, unknown>) => unknown> = {
     listEvents(req) {
       return { events: store.listEvents(toLocalScopeSet(req.scopes)) };
@@ -397,6 +476,14 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     claimFollowups(req) {
       const s = toLocalScopeSet(req.scopes);
       return { followups: store.claimFollowups(s, new Date(now()).toISOString()) };
+    },
+
+    networking(req) {
+      const readable = toLocalScopeSet(req.scopes).read;
+      if (!req.scope) return networking(readable);
+      const only = toLocalScope(req.scope);
+      if (!readable.includes(only)) throw new BadRequest("scope is not readable");
+      return networking([only]);
     },
 
     summary(req) {

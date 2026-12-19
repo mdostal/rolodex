@@ -20,12 +20,15 @@ import { z } from "zod";
  * follow-up to any due item (interaction or event attendee) and adds
  * `claimFollowups`, which the host polls to emit contacts:followup-due once
  * per item.
+ * Rolodex's 1.4 (PANT-2862) adds `networking`: the Rolodex UI's sections
+ * (people, organisations, events, intros, follow-ups due, review queue and
+ * sources) in one read, each item labelled with its scope.
  * When the host contract changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
 
 /** What `GET /v1/health` reports as `schema`: the contract this server speaks. */
-export const CONTRACT_SCHEMA = "contacts-slot/1.3";
+export const CONTRACT_SCHEMA = "contacts-slot/1.4";
 
 export const CONTACTS_SLOT = "contacts";
 
@@ -220,6 +223,31 @@ const ReviewItem = z.object({
   intro: IntroDraftSchema.optional(),
   history: z.array(z.object({ action: Id, by: Id, at: Timestamp, target: Id.optional() })),
 });
+
+/** An organisation as the networking view shows it: an org string on a card
+ * or a works_at link's target, grouped per scope by normalized name until
+ * organisations become records (PANT-2863). `untrusted` when any of the
+ * strings it was built from is guest text. */
+export const NetworkOrgSchema = z.object({
+  key: Id,
+  name: z.string().optional(),
+  untrusted: z.object({ name: z.object({ value: z.string(), trust: z.literal("untrusted"), writer: Id }) }).optional(),
+  scope: ScopeSchema,
+  people: z.array(Id),
+});
+/** Records per writing system: cardea, gigradar, google, rolodex (typed in the app). */
+export const NetworkSourceSchema = z.object({
+  system: Id,
+  contacts: z.array(Id),
+  events: Count,
+  intros: Count,
+  interactions: Count,
+  proposals: Count,
+  lastAt: Timestamp.nullable(),
+});
+export type NetworkOrg = z.infer<typeof NetworkOrgSchema>;
+export type NetworkSource = z.infer<typeof NetworkSourceSchema>;
+const scoped = { scope: ScopeSchema };
 const write = { scopes: WriteScopeSetSchema, caller: caller.optional(), source: SourceSchema.optional() };
 
 export const CONTACTS_OPERATIONS = {
@@ -288,6 +316,20 @@ export const CONTACTS_OPERATIONS = {
   claimFollowups: {
     request: z.object(read),
     response: z.object({ followups: z.array(FollowupSchema) }),
+  },
+  networking: {
+    /** `scope` narrows every section to one of the readable scopes. */
+    request: z.object({ ...read, scope: ScopeSchema.optional() }),
+    response: z.object({
+      scopes: z.array(ScopeSchema),
+      people: z.array(ContactSchema),
+      organisations: z.array(NetworkOrgSchema),
+      events: z.array(EventSchema.extend(scoped)),
+      intros: z.array(IntroSchema.extend({ ...scoped, reviewState: ReviewState })),
+      followups: z.array(FollowupSchema.extend(scoped)),
+      reviews: z.array(ReviewItem.extend({ ...scoped, writer: Id, system: Id })),
+      sources: z.array(NetworkSourceSchema),
+    }),
   },
   summary: {
     request: z.object(read),
