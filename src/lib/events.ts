@@ -15,6 +15,8 @@ export const EventInputSchema = z.object({
   where: label,
   url: z.string().url().optional(),
   note: z.string().optional(),
+  /** Each attendee is due a follow-up then, until an interaction with them after the event. */
+  followUpAt: z.string().datetime({ offset: true }).optional(),
   source: SourceSchema.optional(),
   attendees: z.array(attendee).refine(rows => new Set(rows.map(a => a.contactId)).size === rows.length,
     "duplicate attendee"),
