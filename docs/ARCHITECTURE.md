@@ -434,8 +434,32 @@ only visible links, so it can never pass through an unreadable card;
 or name+org) from readable scopes only and never creates links. An endpoint
 that is missing and one that is unreadable fail identically (`NotFound`,
 same message). Deleting a card deletes every link touching it, wherever the
-link was asserted (H9). `toOrg` strings are unscoped by construction: an org
-name typed in one scope is the same string everywhere.
+link was asserted (H9).
+
+### Organisations (PANT-2863)
+
+An organisation is a record `{id, name, domain?, handles}` in one scope,
+like a card. A `works_at` link to an organisation carries its id (`toOrgId`)
+and its normalized name (`toOrg`), and is always asserted in the
+organisation's own scope, so the link and the organisation are visible
+together. A link request may name the organisation by id, or by name to find
+or create it in the write scope.
+
+Inside a scope an organisation is matched by domain first, then by
+normalized name when the domains do not disagree (`Acme` at `acme.com` and
+`Acme` at `acme.de` stay two records). Domains are bare host names, unique
+per scope.
+
+A card's `org` string stays on the card as typed. Saving the card also
+resolves it, using the first work email domain (free mail such as gmail.com
+is skipped), and keeps one `works_at` link from the card, marked with source
+kind `contact-org`. Changing or clearing the string moves or drops that link
+and never touches links asserted by hand. Removing the link by hand lasts
+only until the card's org is saved again.
+
+The first open after upgrading turns every existing `toOrg` link and every
+nonblank `org` string into organisation records in their own scope, then
+leaves the strings as they were.
 
 ### Service mode: `rolodex serve` (contacts-memory cm-04)
 
@@ -510,6 +534,13 @@ Other answers:
   Replacing a roster requires immediate write permission, like unlink.
   All attendees must belong to the write scope. Reuse the ID or source
   reference for edits. Listing returns names alongside IDs and roles.
+- `contacts-slot/1.3` adds organisations: `listOrganisations` (optional
+  `query` over name and domain), `getOrganisation` (the record and the
+  readable cards with a visible `works_at` link to it, or
+  `{organisation: null}`) and `upsertOrganisation` (immediate write only,
+  like unlink; an id edits, otherwise find-or-create; a domain another record
+  in the scope holds is a 400). Links carry `toOrgId`, and a link request
+  names exactly one of `to`, `toOrg` and `toOrgId`.
 - A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
   A detail read resolves `metAt`. Omitted fields survive edits, including
   verdict and Google IDs. Legacy notes have null time and location.
