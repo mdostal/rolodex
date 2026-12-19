@@ -452,14 +452,20 @@ per scope.
 
 A card's `org` string stays on the card as typed. Saving the card also
 resolves it, using the first work email domain (free mail such as gmail.com
-is skipped), and keeps one `works_at` link from the card, marked with source
-kind `contact-org`. Changing or clearing the string moves or drops that link
-and never touches links asserted by hand. Removing the link by hand lasts
-only until the card's org is saved again.
+and ISP mailboxes such as comcast.net are skipped), and keeps one `works_at`
+link from the card, marked with source kind `contact-org`. Changing or
+clearing the string moves or drops that link and never touches links asserted
+by hand. While the string is unchanged the link stays, so renaming an
+organisation keeps its members. Removing the link by hand lasts only until
+the card's org string changes.
+
+An `org` labelled untrusted (guest text, see `docs/provenance.md`) names no
+organisation: organisations and links have no untrusted shape, so such a card
+gets no `contact-org` link, and one it had is dropped.
 
 The first open after upgrading turns every existing `toOrg` link and every
-nonblank `org` string into organisation records in their own scope, then
-leaves the strings as they were.
+nonblank, unlabelled `org` string into organisation records in their own
+scope, then leaves the strings as they were.
 
 ### Service mode: `rolodex serve` (contacts-memory cm-04)
 
@@ -540,7 +546,8 @@ Other answers:
   `{organisation: null}`) and `upsertOrganisation` (immediate write only,
   like unlink; an id edits, otherwise find-or-create; a domain another record
   in the scope holds is a 400). Links carry `toOrgId`, and a link request
-  names exactly one of `to`, `toOrg` and `toOrgId`.
+  names exactly one of `to`, `toOrg` and `toOrgId`; an unknown `toOrgId` is a
+  404 before any review queueing.
 - A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
   A detail read resolves `metAt`. Omitted fields survive edits, including
   verdict and Google IDs. Legacy notes have null time and location.
