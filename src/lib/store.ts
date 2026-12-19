@@ -1,5 +1,6 @@
 import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
+import { findOrganisation, migrateOrganisations, readOrganisations, resolveOrganisation, saveOrganisation, syncContactOrganisation, type Organisation, type OrganisationInput } from "./organisations.js";
 import { migrateIntroducedLinks, migrateIntros, readIntros, saveIntro, type IntroInput, type NoteLabel } from "./intros.js";
 import { Reviews } from "./review.js";
 import { claimDue, dueFollowups, migrateFollowups, type DueFollowup } from "./followups.js";
@@ -83,12 +84,16 @@ const SYMMETRIC_PREDICATES: ReadonlySet<string> = new Set<LinkPredicate>(["same_
 /** The single NotFound message link() uses for an endpoint card, whether it
  * is missing or unreadable — identical on purpose (no existence leak). */
 const CONTACT_NOT_FOUND = "contact not found";
+const GUEST_ORG_NOT_FOUND = "a guest-sourced link can only name an existing organisation";
 
-/** What link() takes: exactly one of toContactId / toOrg. */
+/** What link() takes: exactly one of toContactId / toOrg / toOrgId. */
 export interface LinkInput {
   fromContactId: string;
   toContactId?: string;
+  /** An org name: resolved to (or creates) an organisation in the write scope. */
   toOrg?: string;
+  /** An organisation id in the write scope (PANT-2863). */
+  toOrgId?: string;
   predicate: LinkPredicate;
   note?: string;
   createdBy?: string;
@@ -205,6 +210,7 @@ export class Store {
     migrateEvents(this.db);
     migrateIntros(this.db);
     migrateProvenance(this.db);
+    migrateOrganisations(this.db);
     migrateIntroducedLinks(this.db);
     migrateFollowups(this.db);
 
@@ -472,6 +478,11 @@ export class Store {
         labels ? JSON.stringify(labels) : null, c.guestWhere ?? null,
       );
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
+    // PANT-2863: the org string stays on the card; it also resolves to an
+    // organisation record joined by a works_at link in the write scope.
+    // Guest-labelled org text (PANT-2857) never names an organisation: the
+    // record and link have no untrusted shape, so the card gets no link.
+    syncContactOrganisation(this.db, w, id, labels?.org ? undefined : c.org, emails, writer, prev?.org);
 
     this.reindex();
     return { contact: this.get(scope, id)!, created: !target };
@@ -516,6 +527,33 @@ export class Store {
 
   upsertEvent(scope: ScopeSet, event: EventInput, writer?: Writer) {
     return saveEvent(this.db, this.requireWrite(resolveScopeSet(scope)), event, writer);
+  }
+
+  /** Organisations (PANT-2863) in the readable scopes; `query` matches name or domain. */
+  listOrganisations(scope: ScopeSet, opts: { query?: string } = {}): Organisation[] {
+    return readOrganisations(this.db, resolveScopeSet(scope).readable, opts);
+  }
+
+  /** One organisation and the readable cards with a visible works_at link
+   * to it; undefined when it is missing or unreadable (same answer). */
+  getOrganisation(scope: ScopeSet, id: string): { organisation: Organisation; members: Contact[] } | undefined {
+    const r = resolveScopeSet(scope);
+    const organisation = readOrganisations(this.db, r.readable, { id })[0];
+    if (!organisation) return undefined;
+    const ids = [...new Set(this.visibleLinks(r, "l.toOrgId = ?", [id]).map((l) => l.fromContactId))];
+    const members = ids.map((c) => this.get(scope, c)!).sort((a, b) => a.name.localeCompare(b.name));
+    return { organisation, members };
+  }
+
+  /** The organisation `name` matches in the write scope, never creating one. */
+  findOrganisation(scope: ScopeSet, name: string): Organisation | undefined {
+    return findOrganisation(this.db, this.requireWrite(resolveScopeSet(scope)), name);
+  }
+
+  /** Creates or edits an organisation in the write scope. Without an id it
+   * dedupes by domain, then name, like a card's org string. */
+  upsertOrganisation(scope: ScopeSet, input: OrganisationInput, writer?: Writer) {
+    return saveOrganisation(this.db, this.requireWrite(resolveScopeSet(scope)), input, writer);
   }
 
   /** Readable intros, newest first; with `contactId`, only those it is a party to. */
@@ -884,20 +922,33 @@ export class Store {
   private saveLink(scope: ScopeSet, input: LinkInput, writer: Writer, previousId?: string): Link {
     if (!LINK_PREDICATES.has(input.predicate)) throw new Error(`invalid predicate ${JSON.stringify(input.predicate)}`);
     const hasTo = !!input.toContactId;
-    const hasOrg = input.toOrg !== undefined && input.toOrg !== null;
-    if (hasTo === hasOrg) throw new Error("a link needs exactly one of toContactId or toOrg");
-    let toOrg: string | undefined;
-    if (hasOrg) {
-      if (input.predicate !== "works_at") throw new Error("toOrg is only valid for works_at");
-      toOrg = normalizeOrg(input.toOrg);
-      if (!toOrg) throw new Error("toOrg must not be blank");
+    const hasName = input.toOrg !== undefined && input.toOrg !== null;
+    const hasOrg = hasName || !!input.toOrgId;
+    if (Number(hasTo) + Number(hasName) + Number(!!input.toOrgId) !== 1) {
+      throw new Error("a link needs exactly one of toContactId, toOrg or toOrgId");
     }
+    if (hasOrg && input.predicate !== "works_at") throw new Error("toOrg is only valid for works_at");
+    if (hasName && !normalizeOrg(input.toOrg)) throw new Error("toOrg must not be blank");
     if (hasTo && input.toContactId === input.fromContactId) throw new Error("a card cannot link to itself");
 
     const r = resolveScopeSet(scope);
     const w = this.requireWrite(r);
     if (!this.get(scope, input.fromContactId)) throw new NotFound(CONTACT_NOT_FOUND);
     if (hasTo && !this.get(scope, input.toContactId!)) throw new NotFound(CONTACT_NOT_FOUND);
+    // An org link points at an organisation in the asserting scope, so it is
+    // visible exactly when the link is. `toOrg` keeps the normalized name.
+    let org: Organisation | undefined;
+    if (input.toOrgId) {
+      org = readOrganisations(this.db, [w], { id: input.toOrgId })[0];
+      if (!org) throw new NotFound("organisation not found");
+    } else if (hasName && writer.source.kind === "guest") {
+      // Guest text may match an organisation but never names a new one (PANT-2857).
+      org = findOrganisation(this.db, w, input.toOrg!);
+      if (!org) throw new NotFound(GUEST_ORG_NOT_FOUND);
+    } else if (hasName) {
+      org = resolveOrganisation(this.db, w, { name: input.toOrg! }, writer);
+    }
+    const toOrg = org && normalizeOrg(org.name);
 
     // Same assertion in the same scope already? Both endpoints and the
     // asserting scope are readable here, so this lookup reveals nothing.
@@ -905,10 +956,10 @@ export class Store {
     const mineParams = [w.kind, w.id, input.predicate];
     let existing: Link | undefined;
     if (toOrg) {
-      existing = this.visibleLinks(r, `${mine} AND l.fromContactId = ? AND l.toOrg = ?`, [
+      existing = this.visibleLinks(r, `${mine} AND l.fromContactId = ? AND l.toOrgId = ?`, [
         ...mineParams,
         input.fromContactId,
-        toOrg,
+        org!.id,
       ])[0];
     } else {
       const either = SYMMETRIC_PREDICATES.has(input.predicate)
@@ -925,14 +976,15 @@ export class Store {
     const id = randomUUID();
     this.db
       .prepare(
-        `INSERT INTO links (id, fromContactId, toContactId, toOrg, predicate, note, assertedInKind, assertedInId, createdAt, createdBy, updatedBy, source)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO links (id, fromContactId, toContactId, toOrg, toOrgId, predicate, note, assertedInKind, assertedInId, createdAt, createdBy, updatedBy, source)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
         input.fromContactId,
         input.toContactId ?? null,
         toOrg ?? null,
+        org?.id ?? null,
         input.predicate,
         input.note?.trim() || null,
         w.kind,
@@ -1125,6 +1177,15 @@ export class ScopedStore {
   }
   upsertEvent(event: EventInput) {
     return this.store.upsertEvent(this.scope, event);
+  }
+  listOrganisations(opts?: { query?: string }) {
+    return this.store.listOrganisations(this.scope, opts);
+  }
+  getOrganisation(id: string) {
+    return this.store.getOrganisation(this.scope, id);
+  }
+  upsertOrganisation(input: OrganisationInput) {
+    return this.store.upsertOrganisation(this.scope, input);
   }
   listIntros(contactId?: string) {
     return this.store.listIntros(this.scope, contactId);
@@ -1328,6 +1389,7 @@ interface LinkRow extends ProvenanceRow {
   fromContactId: string;
   toContactId: string | null;
   toOrg: string | null;
+  toOrgId: string | null;
   predicate: LinkPredicate;
   note: string | null;
   assertedInKind: string;
@@ -1343,6 +1405,7 @@ function rowToLink(row: unknown): Link {
     fromContactId: r.fromContactId,
     toContactId: r.toContactId ?? undefined,
     toOrg: r.toOrg ?? undefined,
+    toOrgId: r.toOrgId ?? undefined,
     predicate: r.predicate,
     note: r.note ?? undefined,
     assertedIn: `${r.assertedInKind}:${r.assertedInId}` as Scope,

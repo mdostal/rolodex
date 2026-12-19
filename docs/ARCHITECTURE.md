@@ -434,8 +434,44 @@ only visible links, so it can never pass through an unreadable card;
 or name+org) from readable scopes only and never creates links. An endpoint
 that is missing and one that is unreadable fail identically (`NotFound`,
 same message). Deleting a card deletes every link touching it, wherever the
-link was asserted (H9). `toOrg` strings are unscoped by construction: an org
-name typed in one scope is the same string everywhere.
+link was asserted (H9).
+
+### Organisations (PANT-2863)
+
+An organisation is a record `{id, name, domain?, handles}` in one scope,
+like a card. A `works_at` link to an organisation carries its id (`toOrgId`)
+and its normalized name (`toOrg`), and is always asserted in the
+organisation's own scope, so the link and the organisation are visible
+together. A link request may name the organisation by id, or by name to find
+or create it in the write scope.
+
+Inside a scope an organisation is matched by domain first, then by
+normalized name when the domains do not disagree (`Acme` at `acme.com` and
+`Acme` at `acme.de` stay two records). Domains are bare host names, unique
+per scope.
+
+A card's `org` string stays on the card as typed. Saving the card also
+resolves it, using the first work email domain (free mail such as gmail.com
+and ISP mailboxes such as comcast.net are skipped), and keeps one `works_at`
+link from the card, marked with source kind `contact-org`. Changing or
+clearing the string moves or drops that link and never touches links asserted
+by hand. While the string is unchanged the link stays, so renaming an
+organisation keeps its members. Removing the link by hand lasts only until
+the card's org string changes.
+
+An `org` labelled untrusted (guest text, see `docs/provenance.md`) names no
+organisation: organisations and links have no untrusted shape, so such a card
+gets no `contact-org` link, and one it had is dropped. The same holds for a
+request whose source kind is `guest`: a `works_at` link may name an
+organisation that already exists in the write scope (direct or through
+review), but an unknown name is a 404 and nothing is queued, and
+`upsertOrganisation` refuses it with a 400.
+
+The first open after upgrading turns every existing `toOrg` link and every
+nonblank, unlabelled `org` string into organisation records in their own
+scope, then leaves the strings as they were. A guest-sourced `toOrg` link
+only joins an organisation that already exists; otherwise it stays
+name-only, as before.
 
 ### Service mode: `rolodex serve` (contacts-memory cm-04)
 
@@ -510,6 +546,14 @@ Other answers:
   Replacing a roster requires immediate write permission, like unlink.
   All attendees must belong to the write scope. Reuse the ID or source
   reference for edits. Listing returns names alongside IDs and roles.
+- `contacts-slot/1.5` (PANT-2863) adds organisations: `listOrganisations` (optional
+  `query` over name and domain), `getOrganisation` (the record and the
+  readable cards with a visible `works_at` link to it, or
+  `{organisation: null}`) and `upsertOrganisation` (immediate write only,
+  like unlink; an id edits, otherwise find-or-create; a domain another record
+  in the scope holds is a 400). Links carry `toOrgId`, and a link request
+  names exactly one of `to`, `toOrg` and `toOrgId`; an unknown `toOrgId` is a
+  404 before any review queueing.
 - `contacts-slot/1.3` (PANT-2860) adds `upsertIntro` and `listIntros`.
   An intro is `{introducer, a, b, at, where: {event?, url?}, note, status,
   outcome}` with status `offered | made | followed_up | closed`; `b: null`

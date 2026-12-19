@@ -36,12 +36,15 @@ export class SourceConflict extends Error {
   }
 }
 
-const tables = ["contacts", "interactions", "links", "events", "intros"] as const;
+const tables = ["contacts", "interactions", "links", "events", "intros", "organisations"] as const;
 type Table = (typeof tables)[number];
 
 export function migrateProvenance(db: DatabaseSync) {
   for (const table of tables) {
     const columns = db.prepare(`PRAGMA table_info(${table})`).all();
+    // organisations is created by migrateOrganisations, which runs after this
+    // and calls it again once the table exists.
+    if (columns.length === 0) continue;
     for (const name of ["source", "createdBy", "updatedBy"]) {
       if (!columns.some((column) => column.name === name)) {
         db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} TEXT`);

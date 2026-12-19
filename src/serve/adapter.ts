@@ -7,6 +7,7 @@ import { ScopeDenied, NotFound } from "../lib/scope.js";
 import { generatedSource, type Writer } from "../lib/provenance.js";
 import type { Scope as LocalScope, ScopeSet as LocalScopeSet } from "../lib/scope.js";
 import type { Store } from "../lib/store.js";
+import { OrganisationConflict, type Organisation as LocalOrganisation } from "../lib/organisations.js";
 import type { CandidatePair, Contact as LocalContact, Interaction as LocalInteraction, Link as LocalLink } from "../lib/types.js";
 import type {
   Candidate,
@@ -15,6 +16,7 @@ import type {
   Followup,
   Interaction,
   Link,
+  Organisation,
   Scope,
   ScopeSet,
   Verdict,
@@ -108,8 +110,25 @@ function linkOut(l: LocalLink): Link {
     predicate: l.predicate,
     ...(l.toContactId ? { to: l.toContactId } : {}),
     ...(l.toOrg ? { toOrg: l.toOrg } : {}),
+    ...(l.toOrgId ? { toOrgId: l.toOrgId } : {}),
     assertedIn: toWireScope(l.assertedIn),
     createdAt: l.createdAt,
+  };
+}
+
+function organisationOut(o: LocalOrganisation): Organisation {
+  return {
+    id: o.id,
+    reviewState: "accepted",
+    source: o.source,
+    createdBy: o.createdBy,
+    updatedBy: o.updatedBy,
+    name: o.name,
+    ...(o.domain ? { domain: o.domain } : {}),
+    handles: o.handles,
+    scope: toWireScope(o.scope),
+    createdAt: o.createdAt,
+    updatedAt: o.updatedAt,
   };
 }
 
@@ -129,7 +148,7 @@ type Req = Record<string, any> & { scopes: ScopeSet };
 
 // The host signs the caller alongside the body. Never trust a record's
 // writer fields or infer identity from the originating agent.
-function writer(req: Req, kind: "contact" | "interaction" | "link" | "event" | "intro"): Writer {
+function writer(req: Req, kind: "contact" | "interaction" | "link" | "event" | "intro" | "organisation"): Writer {
   const nested = req[kind].source;
   if (nested && req.source && JSON.stringify(nested) !== JSON.stringify(req.source)) {
     throw new BadRequest("conflicting sources");
@@ -231,7 +250,7 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       if (patch.note !== undefined && patch.note !== p.record.note) delete p.noteTrust;
       Object.assign(p.record, patch);
     } else {
-      if (p.record.toOrg && patch.predicate !== "works_at") throw new BadRequest("invalid predicate");
+      if ((p.record.toOrg || p.record.toOrgId) && patch.predicate !== "works_at") throw new BadRequest("invalid predicate");
       p.record.predicate = patch.predicate;
     }
   }
@@ -309,6 +328,35 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       // A roster replacement can unlink contacts. Require the same grant as unlink.
       if (needsReview(req, s)) throw new ScopeDenied("immediate write required");
       return { event: store.upsertEvent(s, req.event, writer(req, "event")) };
+    },
+
+    listOrganisations(req) {
+      const s = toLocalScopeSet(req.scopes);
+      return { organisations: store.listOrganisations(s, { query: req.query }).map(organisationOut) };
+    },
+
+    getOrganisation(req) {
+      const s = toLocalScopeSet(req.scopes);
+      const found = store.getOrganisation(s, req.id);
+      if (!found) return { organisation: null };
+      return { organisation: organisationOut(found.organisation), members: withScopes(s, found.members) };
+    },
+
+    upsertOrganisation(req) {
+      const s = toLocalScopeSet(req.scopes);
+      // No review queue for organisations yet: callers that need review are refused.
+      if (needsReview(req, s)) throw new ScopeDenied("immediate write required");
+      const actor = writer(req, "organisation");
+      // Guest text never names or renames an organisation (PANT-2857).
+      if (actor.source.kind === "guest") throw new BadRequest("a guest-sourced request cannot write an organisation");
+      try {
+        const { organisation, created } = store.upsertOrganisation(s, req.organisation, actor);
+        return { organisation: organisationOut(organisation), created };
+      } catch (error) {
+        if (error instanceof OrganisationConflict) throw new BadRequest(error.message);
+        if (error instanceof Error && error.message === "invalid organisation domain") throw new BadRequest(error.message);
+        throw error;
+      }
     },
 
     listIntros(req) {
@@ -481,13 +529,24 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
     link(req) {
       const s = toLocalScopeSet(req.scopes);
       const l = req.link;
-      if (l.toOrg !== undefined && l.predicate !== "works_at") throw new BadRequest("toOrg is only valid for works_at");
+      const org = l.toOrg !== undefined || l.toOrgId !== undefined;
+      if (org && l.predicate !== "works_at") throw new BadRequest("toOrg is only valid for works_at");
       if (l.toOrg !== undefined && !l.toOrg.trim()) throw new BadRequest("toOrg must not be blank");
       if (l.to !== undefined && l.to === l.from) throw new BadRequest("a contact cannot link to itself");
-      const edge = { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, predicate: l.predicate };
+      const edge = { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, toOrgId: l.toOrgId, predicate: l.predicate };
+      // Refuse an unknown organisation now rather than when the proposal is accepted.
+      const own = { read: [s.write!], write: s.write };
+      if (l.toOrgId !== undefined && !store.getOrganisation(own, l.toOrgId)) {
+        throw new NotFound("organisation not found");
+      }
+      const actor = writer(req, "link");
+      // A guest-sourced name must match an organisation; it never creates one (PANT-2857).
+      if (l.toOrg !== undefined && actor.source.kind === "guest" && !store.findOrganisation(own, l.toOrg)) {
+        throw new NotFound("a guest-sourced link can only name an existing organisation");
+      }
       if (needsReview(req, s)) return submit(s, { ...proposed(s, req, "link"), kind: "link",
         record: { ...edge, id: randomUUID(), assertedIn: s.write!, createdAt: new Date(now()).toISOString() } });
-      const link = store.link(s, edge, writer(req, "link"));
+      const link = store.link(s, edge, actor);
       return { link: linkOut(link) };
     },
 

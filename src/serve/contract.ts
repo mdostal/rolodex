@@ -20,12 +20,13 @@ import { z } from "zod";
  * PANT-2861 (1.3) widens a follow-up to any due item (interaction or event
  * attendee) and adds `claimFollowups`, which the host polls to emit
  * contacts:followup-due once per item.
+ * PANT-2863 (1.5; 1.4 is claimed by PANT-2862) adds organisations.
  * When the host contract changes, re-copy it and bump {@link CONTRACT_SCHEMA}. Only the
  * `ContactsSlot` type (the host's in-process interface) is left out.
  */
 
 /** What `GET /v1/health` reports as `schema`: the contract this server speaks. */
-export const CONTRACT_SCHEMA = "contacts-slot/1.3";
+export const CONTRACT_SCHEMA = "contacts-slot/1.5";
 
 export const CONTACTS_SLOT = "contacts";
 
@@ -144,27 +145,65 @@ const LinkBaseSchema = z.object({
   /** A contact id. */
   from: Id,
   predicate: LinkPredicateSchema,
-  /** A contact id; exactly one of `to` and `toOrg`. */
+  /** A contact id; set for contact-to-contact links. */
   to: Id.optional(),
-  /** An organisation name; exactly one of `to` and `toOrg`. */
+  /** The organisation's normalized name; on a request, a name to find or create. */
   toOrg: z.string().min(1).optional(),
+  /** An organisation id in the asserting scope (1.5). Set on every org link a response carries. */
+  toOrgId: Id.optional(),
   /** The scope the link holds in. */
   assertedIn: ScopeSchema,
   createdAt: Timestamp,
 });
 
-function oneTarget(link: { to?: string; toOrg?: string }, ctx: z.RefinementCtx): void {
-  if ((link.to === undefined) === (link.toOrg === undefined)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["to"], message: "a link names exactly one of to and toOrg" });
+type Target = { to?: string; toOrg?: string; toOrgId?: string };
+
+function oneTarget(link: Target, ctx: z.RefinementCtx): void {
+  const org = link.toOrg !== undefined || link.toOrgId !== undefined;
+  if ((link.to === undefined) === !org) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["to"], message: "a link names a contact or an organisation" });
   }
 }
 
 export const LinkSchema = LinkBaseSchema.superRefine(oneTarget);
 export type Link = z.infer<typeof LinkSchema>;
 
-/** What a caller sends to link; `assertedIn` is the call's write scope. */
-export const LinkInputSchema = LinkBaseSchema.omit({ ...writers, id: true, assertedIn: true, createdAt: true }).superRefine(oneTarget);
+/** What a caller sends to link; `assertedIn` is the call's write scope.
+ * Exactly one of `to`, `toOrg` and `toOrgId`. */
+export const LinkInputSchema = LinkBaseSchema.omit({ ...writers, id: true, assertedIn: true, createdAt: true })
+  .superRefine((link: Target, ctx) => {
+    if ([link.to, link.toOrg, link.toOrgId].filter((t) => t !== undefined).length !== 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["to"], message: "a link names exactly one of to, toOrg and toOrgId" });
+    }
+  });
 export type LinkInput = z.infer<typeof LinkInputSchema>;
+
+/** An organisation (1.5): a record in one scope. Contacts join it through
+ * `works_at` links asserted in that scope; a contact's `org` string resolves
+ * to one, deduplicated by domain and then by name. */
+export const OrganisationSchema = z.object({
+  ...provenance,
+  id: Id,
+  name: z.string().min(1),
+  /** A bare host name, e.g. `acme.com`; unique within the scope. */
+  domain: z.string().min(1).optional(),
+  handles: z.array(HandleSchema).default([]),
+  scope: ScopeSchema,
+  createdAt: Timestamp,
+  updatedAt: Timestamp,
+});
+export type Organisation = z.infer<typeof OrganisationSchema>;
+
+/** What a caller sends to upsert an organisation. With `id` it edits that
+ * record; without, it finds the matching one (domain, then name) or creates it. */
+export const OrganisationInputSchema = z.object({
+  id: Id.optional(),
+  name: z.string().trim().min(1),
+  domain: z.string().trim().min(1).optional(),
+  handles: z.array(HandleSchema).optional(),
+  source: SourceSchema.optional(),
+});
+export type OrganisationInput = z.infer<typeof OrganisationInputSchema>;
 
 export const VERDICTS = ["pending", "confirmed", "rejected"] as const;
 export const VerdictSchema = z.enum(VERDICTS);
@@ -230,6 +269,21 @@ export const CONTACTS_OPERATIONS = {
   listEvents: {
     request: z.object(read),
     response: z.object({ events: z.array(EventSchema) }),
+  },
+  listOrganisations: {
+    request: z.object({ ...read, query: z.string().optional() }),
+    response: z.object({ organisations: z.array(OrganisationSchema) }),
+  },
+  getOrganisation: {
+    request: z.object({ ...read, id: Id }),
+    response: z.union([
+      z.object({ organisation: OrganisationSchema, members: z.array(ContactSchema) }),
+      z.object({ organisation: z.null() }).strict(),
+    ]),
+  },
+  upsertOrganisation: {
+    request: z.object({ ...write, organisation: OrganisationInputSchema }),
+    response: z.object({ organisation: OrganisationSchema, created: z.boolean() }),
   },
   /** Creates or updates an intro. From an unapproved caller it becomes a proposal. */
   upsertIntro: {
