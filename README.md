@@ -99,10 +99,10 @@ decision, not a gap.
 - **Launch at login** — the packaged app (not the dev server) has a native
   "start at login" toggle in Settings, backed by the OS's own login-item
   mechanism, not a launchd/systemd script bolted on from outside.
-- **A real Settings screen** — follow-up window, appearance, autostart,
-  Google account status, database location, and secrets backend (Keychain
-  vs Portunus, when available) all live in one place, reachable any time
-  from the gear icon — not just during first-run setup.
+- **A real Settings screen** — follow-up window, autostart, Google account
+  status (and push-to-Google), database location, and secrets backend
+  (Keychain vs Portunus, when available) all live in one place, reachable
+  any time from the top bar — not just during first-run setup.
 - **Real loading/error feedback** — a shared toast for one-off events
   (sync/push results, delete failures, save confirmations) and real
   loading states on every view.
@@ -115,6 +115,7 @@ the full touch history per contact.
 
 ## MCP server (secondary integration surface)
 `src/mcp/server.ts` is a stdio MCP server exposing `rolodex_upsert`,
+`rolodex_get`, `rolodex_upsert_event`, `rolodex_list_events`,
 `rolodex_search`, `rolodex_followups`, `rolodex_log_interaction`,
 `rolodex_sync_google`, and `rolodex_delete` — add it to **any MCP-compatible
 agent host** (Claude Desktop, Claude Code, or your own harness — this is the
@@ -166,6 +167,46 @@ rolodex sync-google --direction both
 rolodex delete <contactId>
 rolodex --help
 ```
+
+## Service mode (`rolodex serve`, for a host such as Pantheon)
+
+`rolodex serve` runs rolodex headless, as a backend that speaks the host's
+contacts contract over signed HTTP:
+
+- `POST /v1/<operation>` for each contract operation.
+- An open `GET /v1/health`.
+- No UI and no MCP.
+
+Every call is authenticated with a bearer service token plus an HMAC
+signature over the method, path, body, scopes and timestamp. The scopes a
+call may read are signed by the host. Rolodex enforces them; it does not
+decide them.
+
+Configuration is env only: `ROLODEX_DB`, `ROLODEX_SERVICE_TOKEN_FILE` (the
+token is only ever read from a file), `ROLODEX_SECRETS_DIR` and `PORT`
+(default 4180).
+
+```sh
+podman build -t rolodex .
+podman run --rm -p 4180:4180 --read-only --tmpfs /tmp \
+  -v rolodex-data:/data -v ./secrets:/pantheon-secrets/rolodex:ro rolodex
+curl localhost:4180/v1/health
+```
+
+Deploy smoke checks live in `.pantheon/smoke.yaml`. A host such as Pantheon
+runs them inside the container after every new deploy:
+
+```sh
+node dist/serve/smoke.js health       # GET /v1/health is 200, ok:true, our contract schema
+node dist/serve/smoke.js auth-gate    # an unsigned call is refused (401)
+node dist/serve/smoke.js signed-read  # a call signed with the mounted token reads SQLite (200)
+```
+
+Each check is read-only. It prints only status codes, never the token.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ("Service mode") for the
+signature scheme, status codes and field mapping. The standalone app, MCP
+server and CLI are unchanged.
 
 ## Development
 ```sh

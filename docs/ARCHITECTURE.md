@@ -77,7 +77,7 @@ wizard, the DB-path resolver, and `SecretsAdapter`, never hardcoded or
 tracked in source.
 
 ## Data model (`src/lib/types.ts`)
-- **Contact** — `name, org, role, email, phone, met, what, angle, verdict, nextStep, tags, googleResourceName, timestamps`. `verdict` = strong / watch / referral-only / pass / none. `googleResourceName` links to Google People for idempotent sync. `met`/`what`/`angle`/`nextStep`/`tags`/`verdict` are **local-only** — Google has no equivalent fields for any of them.
+- **Contact** — `name, org, role, emails, phones, handles, met, what, angle, verdict, nextStep, tags, googleResourceName, timestamps`. `verdict` = strong / watch / referral-only / pass / none. `googleResourceName` links to Google People for idempotent sync. `met`/`what`/`angle`/`nextStep`/`tags`/`verdict` are **local-only** — Google has no equivalent fields for any of them.
 - **Interaction** — `contactId, at, note, channel` — the touch log that (eventually) powers follow-up detection.
 
 ## Desktop shell + local server (`src/shell/server.ts`)
@@ -211,7 +211,7 @@ the Node-version caveat below. DB defaults to
 `~/.local/share/rolodex/rolodex.db` (outside the repo); override with
 `ROLODEX_DB`, or let the wizard's Database screen resolve/persist a
 different path. All access goes through the `Store` class — nothing else
-writes SQL. `upsert` dedups by `googleResourceName` then email, and preserves
+writes SQL. `upsert` dedups by `googleResourceName`, email, phone and handle, and preserves
 `createdAt`.
 
 **Node-version caveat:** `node:sqlite`'s bundled SQLite build on Node 22.x
@@ -388,6 +388,172 @@ One consequence: there is no at-rest database encryption either. The SQLite
 file at `~/.local/share/rolodex/rolodex.db` (or wherever `ROLODEX_DB`/the
 wizard resolved it to) is plain, unencrypted SQLite, protected only by
 normal filesystem permissions.
+
+### Scopes, and where service mode supersedes this (contacts-memory cm-02)
+
+Every card now belongs to exactly one **scope**, written `kind:id`
+(`src/lib/scope.ts`; kinds are `client` and `user`, an extensible enum that
+mirrors, but never imports, the Pantheon contacts contract). Every `Store`
+method takes a `ScopeSet` `{ read, write? }` and enforces it in SQL through
+one helper, `scopeClause()`: reads see only `read` (plus `write`), writes
+outside `write` throw `ScopeDenied`, interactions inherit their card's scope,
+settings (including Google sync state) are keyed per scope, and cards never
+move between scopes.
+
+The standalone app described above is unchanged in behaviour: the shell,
+MCP server, CLI and Electron all bind the Store through `localStore()`
+(`src/lib/local-scope.ts`), i.e. `{ read: [user:local], write: user:local }`,
+and opening a v0.5 database migrates every existing row into `user:local`.
+The single-user model above therefore still holds for the standalone app.
+
+**Service mode supersedes "single-user" for that mode only (C1).** When
+rolodex runs as a service behind a host (Pantheon), one database holds many
+books and the host passes a per-request `ScopeSet`; isolation between those
+books is the Store's scope enforcement, not the OS account. Authentication
+and deciding which scopes a caller may hold remain the host's job — rolodex
+still has no login of its own. Known limitation: the Google OAuth token is
+still one instance-wide `SecretsAdapter` key; only the connected account and
+sync timestamps are per scope.
+
+### Links between cards (contacts-memory cm-03)
+
+Cards connect through a `links` table: `{from, to | toOrg, predicate, note,
+assertedIn}`, with `predicate` one of `same_as`, `knows`, `introduced`,
+`works_at`, `reports_to`, `colleague` (`toOrg`, a normalized org name, only
+for `works_at`). A link may cross scopes; it is recorded in the scope it was
+asserted in (the caller's write scope), and asserting one needs read on both
+endpoint cards.
+
+**A link is visible only when the caller can read `assertedIn` and both
+endpoint cards' scopes.** Otherwise it is omitted — no stub, no count, no
+"hidden" marker. All link reads go through one Store helper that applies
+the three conditions in SQL (`scopeClause()` again, pointed at the link's
+`assertedInKind`/`assertedInId` columns). `connections(depth ≤ 2)` walks
+only visible links, so it can never pass through an unreadable card;
+`candidates()` suggests possible `same_as` matches (normalized email, phone, typed handle,
+or name+org) from readable scopes only and never creates links. An endpoint
+that is missing and one that is unreadable fail identically (`NotFound`,
+same message). Deleting a card deletes every link touching it, wherever the
+link was asserted (H9). `toOrg` strings are unscoped by construction: an org
+name typed in one scope is the same string everywhere.
+
+### Service mode: `rolodex serve` (contacts-memory cm-04)
+
+`rolodex serve` (`src/serve/`) runs rolodex as a backend for a host
+(Pantheon core-api): the host's L2 contacts-slot contract over HTTP. The
+contract's schemas are copied, never imported, into
+`src/serve/contract.ts` (source commit noted in the file). There is one
+`POST /v1/<operation>` route per contract operation (`search`, `get`,
+`connections`, `candidates`, `followups`, `summary`, `upsert`, `log`,
+`link`, `unlink`, `delete`) and an open `GET /v1/health` that answers
+`{ok, version, schema}`. Serve mode has no wizard, no static UI and no MCP.
+The stdio MCP server is local-only and gets no remote mode (grill U5).
+Standalone mode is unchanged.
+
+**Rolodex does not decide who may see what; core-api does (grill U1).** The
+ScopeSet travels in the signed `X-Rolodex-Scopes` header and goes to the
+Store unchanged; the only conversion is from `{kind,id}` objects to
+`kind:id` strings. Rolodex enforces whatever set it receives and never
+widens, narrows or infers one. Which scopes a caller may hold is entirely
+core-api's decision, signed with the shared service token. A body may
+repeat the set as `scopes` (the contract's request shape), but it must
+match the header or the call gets a 400. The unsigned body can never change
+what is read.
+
+**Request authentication** (`src/serve/auth.ts`). Every route except health
+needs these headers:
+
+```
+Authorization:    Bearer <service token>
+X-Rolodex-Scopes: <JSON ScopeSet, contract shape: {"read":[{"kind":"client","id":"a"}],"write":{...}}>
+X-Rolodex-Ts:     <unix ms>
+X-Rolodex-Sig:    hex(HMAC-SHA256(token, METHOD + "\n" + path + "\n" + sha256hex(body) + "\n" + scopes + "\n" + ts))
+```
+
+- `path` is the URL pathname, and `scopes` and `ts` are the raw header
+  strings, so no JSON canonicalization is needed.
+- A wrong or missing token, a missing header, a bad signature, a `ts` more
+  than 60 s from the server clock in either direction, or a malformed
+  ScopeSet all get **401** `{"error":"unauthorized"}`. Nothing is read
+  before the request passes.
+- The token and signature compares are constant-time (`timingSafeEqual`
+  over SHA-256 digests, so length leaks nothing either).
+- The token is held in memory only. It is never logged, never echoed, and
+  never put in an error message. The log records method, path, status and
+  a reason, but no headers or bodies.
+
+Other answers:
+
+| Status | When |
+|---|---|
+| 400 | Invalid request |
+| 403 | No write scope, or a card or link outside the write scope |
+| 404 | Unknown route, or an unreadable card |
+| 405 | Wrong method |
+| 413 | Body over 1 MB |
+| 500 | Anything else, with no detail |
+
+**Contract ↔ card mapping** (`src/serve/adapter.ts`):
+
+- Field pairs are `title ↔ role`, `notes ↔ what` and `emails[0]/phones[0] ↔
+  email/phone`. The SQLite migration backfills ordered lists from the
+  standalone primary fields. Nonempty email and phone lists replace the
+  corresponding list. Empty lists retain the v1 omission behavior.
+- `contacts-slot/1.1` adds optional handles (linkedin, github, x, site,
+  other). LinkedIn URLs use HTTPS, www.linkedin.com and a lowercase path
+  without trailing slashes, query or fragment. A nameless update uses its
+  handles to select a card in the write scope and retains its other handles.
+  A miss returns 400. A named update may replace the handle list.
+- Rolodex's `contacts-slot/1.2` adds `upsertEvent` and `listEvents`. Send
+  `event` with a title, kind, ISO timestamp `at`, location `where`, optional
+  URL and source, and the complete list of `{contactId, role}` attendees.
+  Replacing a roster requires immediate write permission, like unlink.
+  All attendees must belong to the write scope. Reuse the ID or source
+  reference for edits. Listing returns names alongside IDs and roles.
+- A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
+  A detail read resolves `metAt`. Omitted fields survive edits, including
+  verdict and Google IDs. Legacy notes have null time and location.
+- `candidates`:
+  - Computed from readable cards with the same rules as
+    `Store.candidates()`.
+  - Score is `1 − Π(1 − w)`, with weights email 0.9, handle 0.9, phone 0.8,
+    name+org 0.6.
+  - A visible `same_as` link confirms a pair. A stored rejection of a
+    proposed `same_as` link marks an otherwise unconfirmed pair `rejected`.
+    Other matches are `pending`. See [signed review](review.md).
+- `followups` lists interactions whose `followUpAt` is due. A later
+  interaction on the same card closes one.
+- `summary.lastSync` is the later of a scope's Google `lastPullAt` and
+  `lastPushAt`.
+
+**Configuration** (`src/serve/config.ts`) comes from the environment only:
+
+| Variable | Default | Notes |
+|---|---|---|
+| `ROLODEX_DB` | `/data/rolodex.db` | |
+| `ROLODEX_SERVICE_TOKEN_FILE` | `/pantheon-secrets/rolodex/service-token` | The token is always read from a file; a set `ROLODEX_SERVICE_TOKEN` env var is refused. Minimum 16 characters. |
+| `ROLODEX_SECRETS_DIR` | `/pantheon-secrets/rolodex` | |
+| `PORT` | `4180` | |
+
+Serve mode binds `0.0.0.0`; the standalone shell still binds loopback.
+
+**Secrets in serve mode (grill H5).** Google OAuth material comes from
+files the platform injects under `ROLODEX_SECRETS_DIR`, one file per
+`SecretsAdapter` key, via `createFileSecretsAdapter()`. It never comes from
+the keychain or the portunus CLI. That adapter is read-only (`set` and
+`delete` throw) and refuses keys that could leave the directory. Serve mode
+does not expose Google sync yet. Wiring sync in later must handle the
+read-only adapter: `google-sync.ts` persists refreshed tokens with
+`secrets.set`.
+
+**Container** (`Dockerfile`):
+
+- `node:24-slim`, whose bundled SQLite has FTS5; the build fails if it
+  doesn't.
+- Runs as the non-root `node` user.
+- The only writable path is the `/data` volume, so the image works with
+  `--read-only`. Give SQLite a tmpfs `/tmp`.
+- A plain Dockerfile, so `podman build` works without buildx.
 
 ## Data-integrity and security posture (non-negotiable)
 1. **You own the data** — local SQLite, exportable, no lock-in.

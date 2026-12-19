@@ -4,443 +4,487 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>rolodex</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <meta name="description" content="Open-source relationship rolodex you run locally: own your contacts in SQLite, sync with Google Contacts, and search or log interactions through a real UI." />
+  <meta name="theme-color" content="#E8EAE3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1A211D" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="Open-source relationship rolodex you run locally: own your contacts in SQLite, sync with Google Contacts, and search or log touchpoints through a real UI." />
   <meta property="og:title" content="rolodex" />
-  <meta property="og:description" content="Open-source relationship rolodex you run locally: own your contacts in SQLite, sync with Google Contacts, and search or log interactions through a real UI." />
+  <meta property="og:description" content="Open-source relationship rolodex you run locally: own your contacts in SQLite, sync with Google Contacts, and search or log touchpoints through a real UI." />
   <meta property="og:type" content="website" />
   <style>
+    /* Brand tokens (.pHive/brand/tokens.json). One theme, light and dark by
+       the OS setting. Every text pair here passes WCAG AA on --paper,
+       --card and --card-2 in its own scheme. */
+    @font-face {
+      font-family: "Fraunces";
+      src: url("/assets/fraunces-600.woff2") format("woff2");
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
     :root {
       color-scheme: light dark;
-      --border: #d9d9df;
-      --muted: #6b6b76;
-      --bg: #fff;
-      --fg: #1b1b1f;
-      --accent: #2f5ed9;
-      --accent-bg: #eef2fd;
-      --danger: #b3261e;
-      --danger-bg: #fdecea;
-      --ok-bg: #e7f6ec;
-      --ok-fg: #1e7b34;
-      --row-hover: #f4f5f8;
-      --chip-bg: #eef0f4;
-      --accent-fg: #fff;
-      --disabled: #c9c9d1;
-    }
-    /* Brass theme — colors only, no font changes (kept to the system-font
-       stack so this stays a fully local/offline app). Tokens are taken
-       verbatim from the app-icon-picker artifact, whose dark half the owner
-       specifically liked: a light paper palette here, and a deep-green/
-       brass-gold palette under prefers-color-scheme:dark below. This is one
-       theme-aware theme, not two separate selectable themes. --accent-fg is
-       the one token with no equivalent in that artifact — plain white
-       button text fails contrast against the lighter dark-mode gold, so it
-       flips to a dark ink there instead. */
-    :root[data-theme="brass"] {
-      --border: #c7c2ac;
-      --muted: #55605a;
-      --bg: #e8eae3;
-      --fg: #1c2420;
-      --accent: #92651e;
-      --accent-bg: rgba(146, 101, 30, 0.12);
-      --row-hover: #dee1d6;
-      --chip-bg: #f4f5ef;
-      --accent-fg: #f4f5ef;
+      --paper: #E8EAE3;
+      --card: #F4F5EF;
+      --card-2: #DEE1D6;
+      --ink: #1C2420;
+      --ink-soft: #4F5A54;
+      --rule: #C7C2AC;
+      --field-edge: #8A8672; /* 3:1 against card: --rule is decorative only */
+      --primary: #3F4E40;
+      --on-primary: #F4F5EF;
+      --brass: #92651E;
+      --brass-text: #7E5617;
+      --danger: #A32A1F;
+      --danger-bg: #F6E3DF;
+      --ok: #1F6B32;
+      --verdict-strong: #1F6B32;
+      --verdict-watch: #7A5A0C;
+      --verdict-referral: #2F5AA8;
+      --focus: #7E5617;
+      --shadow: 0 1px 0 rgba(28, 36, 32, 0.06), 0 8px 24px -12px rgba(28, 36, 32, 0.18);
+      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --r-sm: 6px; --r: 10px; --r-pill: 999px;
+      --dur-fast: 120ms; --dur: 180ms; --dur-slow: 260ms;
+      --ease: cubic-bezier(.2, .7, .2, 1); --ease-pop: cubic-bezier(.3, 1.3, .5, 1);
     }
     @media (prefers-color-scheme: dark) {
-      :root[data-theme="brass"] {
-        --border: #3a483e;
-        --muted: #a6b0a7;
-        --bg: #1a211d;
-        --fg: #e9eae3;
-        --accent: #d19b4c;
-        --accent-bg: rgba(209, 155, 76, 0.16);
-        --row-hover: #29342c;
-        --chip-bg: #212b24;
-        --accent-fg: #1a211d;
+      :root {
+        --paper: #1A211D;
+        --card: #212B24;
+        --card-2: #29342C;
+        --ink: #E9EAE3;
+        --ink-soft: #A6B0A7;
+        --rule: #3A483E;
+        --field-edge: #6E7F72;
+        --primary: #A9C2A5;
+        --on-primary: #1A211D;
+        --brass: #D19B4C;
+        --brass-text: #D9A65A;
+        --danger: #F08C7E;
+        --danger-bg: #3A2421;
+        --ok: #6FCB8A;
+        --verdict-strong: #6FCB8A;
+        --verdict-watch: #E2B65A;
+        --verdict-referral: #8DB0F2;
+        --focus: #D9A65A;
+        --shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
       }
-      /* .verdict-* are bare text color on the page background, not pills
-         with their own background box — their light-mode colors (dark
-         green/amber/blue) read fine on a light page but go near-invisible
-         against brass dark mode's near-black --bg, so they get lightened
-         variants here. --danger/--ok-* (used only inside self-contained
-         colored boxes, e.g. the error banner) don't have this problem —
-         those boxes carry their own background regardless of page theme. */
-      :root[data-theme="brass"] .verdict-strong { color: #3fae62; }
-      :root[data-theme="brass"] .verdict-watch { color: #d1a13f; }
-      :root[data-theme="brass"] .verdict-referral-only { color: #6f9aef; }
     }
+
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      color: var(--fg);
-      background: var(--bg);
-      min-width: 960px;
+      margin: 0; min-width: 320px;
+      font-family: var(--font-body); font-size: 1rem; line-height: 1.5;
+      color: var(--ink); background: var(--paper);
+      -webkit-font-smoothing: antialiased;
     }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    a { color: var(--accent); }
-    .topbar {
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar .brand { font-weight: 600; font-size: 1rem; }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .back-link, .cancel-link {
-      background: none; border: none; color: var(--accent); font: inherit; cursor: pointer;
-      padding: 6px 4px; border-radius: 6px;
-    }
-    .back-link:focus-visible, .cancel-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    button {
-      font: inherit;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--accent);
-      color: var(--accent-fg);
-      padding: 8px 14px;
-      min-height: 32px;
-      cursor: pointer;
-    }
-    button.secondary { background: transparent; color: var(--fg); }
-    button.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
-    button.danger:hover { background: var(--danger); color: #fff; }
-    button:disabled { background: var(--disabled); border-color: var(--disabled); cursor: not-allowed; }
-    button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-      outline: 2px solid var(--accent); outline-offset: 2px;
-    }
-    main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 80px; }
-    .page-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .page-header h1 { font-size: 1.5rem; margin: 0 0 4px; }
-    #count { color: var(--muted); font-size: 0.95rem; }
-    .search { position: relative; display: flex; align-items: center; }
-    .search input {
-      min-width: 240px;
-      padding: 8px 32px 8px 28px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: inherit;
-    }
-    .search-icon { position: absolute; left: 8px; opacity: 0.6; font-size: 0.85rem; pointer-events: none; }
-    .search-clear {
-      position: absolute; right: 2px; min-width: 32px; min-height: 32px; padding: 0;
-      background: none; border: none; color: var(--muted); font-size: 1rem; border-radius: 6px; cursor: pointer;
-    }
-    .search-clear:hover { background: var(--row-hover); }
-    #result-summary { color: var(--muted); font-size: 0.9rem; margin: -8px 0 16px; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .empty-state {
-      min-height: 360px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 12px;
-      color: var(--muted);
-    }
-    .empty-state .icon { font-size: 2.5rem; }
-    .empty-state h2 { margin: 0; color: var(--fg); font-size: 1.1rem; }
-    .empty-state p { margin: 0 0 8px; max-width: 32ch; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    a { color: var(--brass-text); text-underline-offset: 2px; }
+    h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+    h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -48px; z-index: 200; background: var(--card); padding: 8px 12px; border-radius: var(--r-sm); }
+    .skip-link:focus { top: 8px; }
 
-    /* Contact table */
+    /* Buttons: <button> and <a class="button"> share one look. */
+    button, .button {
+      font: inherit; font-weight: 600; font-size: 0.94rem; line-height: 1.2;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 8px 16px; border-radius: var(--r-sm);
+      border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary);
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+    }
+    button:active:not(:disabled), .button:active { transform: translateY(1px) scale(0.98); }
+    button.secondary, .button.secondary { background: var(--card); color: var(--ink); border-color: var(--rule); }
+    button.secondary:hover:not(:disabled), .button.secondary:hover { border-color: var(--ink-soft); }
+    button.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    button.danger:hover:not(:disabled) { background: var(--danger-bg); }
+    button.link {
+      background: none; border: none; color: var(--brass-text); padding: 6px 0; min-height: 32px; font-weight: 600;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button svg, .button svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    input, textarea {
+      font: inherit; color: inherit; background: var(--card);
+      border: 1px solid var(--field-edge); border-radius: var(--r-sm); padding: 9px 11px; min-height: 40px; width: 100%;
+      transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+    }
+    input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent); }
+    textarea { resize: vertical; min-height: 84px; }
+    label { font-size: 0.88rem; font-weight: 600; }
+
+    /* Top bar: brand, primary nav, sync and add. Static markup, never
+       re-rendered, so it survives every navigation. */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--paper) 92%, transparent);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 10px 24px;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; border-radius: var(--r-sm); }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; }
+    .brand-name { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .topnav { display: flex; gap: 4px; }
+    .topnav a {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px;
+      border-radius: var(--r-sm); color: var(--ink-soft); font-weight: 600; font-size: 0.94rem; text-decoration: none; white-space: nowrap;
+      transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+    }
+    .topnav a:hover { color: var(--ink); background: var(--card-2); }
+    .topnav a[aria-current="page"] { color: var(--ink); background: var(--card); box-shadow: inset 0 -2px 0 var(--brass); }
+    .nav-count {
+      min-width: 22px; padding: 1px 7px; border-radius: var(--r-pill); font-size: 0.78rem; line-height: 1.4; text-align: center;
+      background: var(--primary); color: var(--on-primary);
+    }
+    .shortcuts { border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); padding: 22px 24px 18px; width: min(520px, calc(100vw - 32px)); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45); }
+    .shortcuts::backdrop { background: rgba(20, 26, 22, 0.45); }
+    .shortcuts h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; margin: 0 0 12px; }
+    .shortcuts dl { margin: 0 0 16px; display: grid; gap: 8px; }
+    .shortcuts dl div { display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; align-items: baseline; }
+    .shortcuts dt { white-space: nowrap; }
+    .shortcuts dd { margin: 0; color: var(--ink-soft); }
+    .shortcuts form { display: flex; justify-content: flex-end; }
+    kbd { font-family: var(--font-mono); font-size: 0.8rem; border: 1px solid var(--field-edge); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--paper); color: var(--ink); }
+    .list-foot { margin: 14px 0 0; color: var(--ink-soft); font-size: 0.88rem; }
+    .list-foot button { font-size: 0.88rem; }
+    table.contacts tbody tr:focus-within { background: var(--card-2); box-shadow: inset 3px 0 0 var(--brass); }
+    .nav-count.bump { animation: bump var(--dur-slow) var(--ease-pop); }
+    @keyframes bump { 40% { transform: scale(1.25); } }
+    .topbar-actions { display: flex; gap: 8px; }
+    #sync-now.busy svg { animation: spin 0.9s linear infinite; }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 96px; }
+    #content:focus, h1[tabindex="-1"]:focus { outline: none; }
+    [hidden] { display: none !important; }
+    /* Enter motion is transform-only: text is never drawn at partial opacity, so a
+       screenshot or contrast scan taken mid-transition still sees full-strength ink. */
+    .view { animation: view-in var(--dur-slow) var(--ease) both; }
+    @keyframes view-in { from { transform: translateY(6px); } to { transform: none; } }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .page-sub { color: var(--ink-soft); margin: 6px 0 0; font-size: 0.95rem; }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 14px; padding: 6px 2px; min-height: 32px;
+      background: none; border: none; color: var(--brass-text); font-weight: 600; font-size: 0.94rem; text-decoration: none; cursor: pointer;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Search */
+    .searchbar { position: relative; margin-bottom: 14px; }
+    .searchbar svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+    .searchbar input { min-height: 48px; padding: 10px 84px 10px 44px; font-size: 1.02rem; border-radius: var(--r); box-shadow: var(--shadow); }
+    .searchbar .kbd-hint {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft);
+      border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; pointer-events: none;
+    }
+    .searchbar input:not(:placeholder-shown) ~ .kbd-hint { display: none; }
+    .search-clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      min-height: 36px; min-width: 36px; padding: 0; background: none; border: none; color: var(--ink-soft); font-size: 1.2rem;
+    }
+    .search-clear:hover { color: var(--ink); background: var(--card-2); }
+    .result-summary { color: var(--ink-soft); font-size: 0.9rem; min-height: 1.4em; margin: 0 0 10px; }
+
+    /* Contact list: a table on wide screens, stacked rows on phones. */
+    .contacts-card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
     table.contacts { width: 100%; border-collapse: collapse; }
     table.contacts th {
-      text-align: left; font-size: 0.85rem; color: var(--muted); font-weight: 600;
-      padding: 8px 12px; border-bottom: 1px solid var(--border);
+      text-align: left; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft);
+      font-weight: 600; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: var(--card);
     }
-    table.contacts tbody tr {
-      cursor: pointer; min-height: 40px;
+    table.contacts td { padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    table.contacts tbody tr:last-child td { border-bottom: none; }
+    table.contacts tbody tr { cursor: pointer; transition: background-color var(--dur-fast) var(--ease); }
+    table.contacts tbody tr:hover { background: var(--card-2); }
+    table.contacts.entering tbody tr { animation: row-in var(--dur-slow) var(--ease) both; animation-delay: calc(var(--i, 0) * 18ms); }
+    @keyframes row-in { from { transform: translateY(4px); } to { transform: none; } }
+    .person-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .person-cell > div { min-width: 0; }
+    .row-link { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .row-link:hover { text-decoration: underline; }
+    .row-sub { color: var(--ink-soft); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    td.c-next { color: var(--ink); max-width: 340px; }
+    td.c-next .clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    td.c-touch { color: var(--ink-soft); white-space: nowrap; font-size: 0.92rem; }
+    .muted { color: var(--ink-soft); }
+    .avatar {
+      flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.82rem; letter-spacing: 0.02em;
+      background: var(--card-2); color: var(--ink); border: 1px solid var(--rule);
     }
-    table.contacts tbody tr:hover, table.contacts tbody tr:focus-visible { background: var(--row-hover); }
-    table.contacts tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    table.contacts td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    table.contacts td.next-step { color: var(--muted); }
+    .avatar[data-tone="1"] { box-shadow: inset 0 -3px 0 var(--brass); }
+    .avatar[data-tone="2"] { box-shadow: inset 0 -3px 0 var(--verdict-strong); }
+    .avatar[data-tone="3"] { box-shadow: inset 0 -3px 0 var(--verdict-referral); }
+    .avatar-lg { width: 56px; height: 56px; font-size: 1.1rem; }
+    @media (max-width: 720px) {
+      table.contacts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      table.contacts, table.contacts tbody, table.contacts tr, table.contacts td { display: block; }
+      table.contacts tbody tr { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+      table.contacts td { padding: 0; border: none; }
+      table.contacts td.c-person { grid-column: 1 / -1; }
+      table.contacts td.c-verdict { grid-column: 1; grid-row: 2; margin: 8px 0 0 48px; }
+      table.contacts td.c-touch { grid-column: 2; grid-row: 2; align-self: end; margin-top: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+      table.contacts td.c-next { grid-column: 1 / -1; grid-row: 3; margin: 4px 0 0 48px; max-width: none; }
+      table.contacts td.c-next:empty { display: none; }
+    }
 
-    .verdict-badge { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .verdict-strong { color: #1e7b34; }
-    .verdict-watch { color: #a3720b; }
-    .verdict-referral-only { color: #2f5ed9; }
-    .verdict-pass { color: var(--muted); }
-    .verdict-none { color: var(--muted); }
+    .verdict { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; font-size: 0.9rem; }
+    .verdict-strong { color: var(--verdict-strong); }
+    .verdict-watch { color: var(--verdict-watch); }
+    .verdict-referral-only { color: var(--verdict-referral); }
+    .verdict-pass, .verdict-none { color: var(--ink-soft); font-weight: 400; }
 
-    /* Detail screen */
-    .detail-header h1 { margin: 0 0 2px; font-size: 1.75rem; }
-    .detail-header .subordinate { color: var(--muted); margin: 0 0 24px; }
-    .detail-columns { display: flex; gap: 40px; align-items: flex-start; }
-    .detail-columns .col { flex: 1 1 0; min-width: 0; }
-    .detail-columns h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 24px 0 8px; }
-    .detail-columns h2:first-of-type { margin-top: 0; }
-    .field-row { margin: 0 0 10px; }
-    .field-row .label { color: var(--muted); font-size: 0.85rem; margin-right: 6px; }
-    .field-row .value { font-size: 1rem; }
+    .empty-state {
+      min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 10px; color: var(--ink-soft); padding: 32px 16px;
+    }
+    .empty-state .icon { width: 56px; height: 56px; border-radius: 50%; background: var(--card-2); display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--brass-text); }
+    .empty-state h2 { margin: 6px 0 0; color: var(--ink); font-size: 1.25rem; }
+    .empty-state p { margin: 0 0 8px; max-width: 40ch; }
+    .empty-state .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    /* Contact page */
+    .person-head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .person-id { flex: 1 1 auto; min-width: 0; }
+    .person-id h1 { font-size: 1.9rem; overflow-wrap: anywhere; }
+    .person-sub { color: var(--ink-soft); margin: 2px 0 0; }
+    .detail-grid {
+      display: grid; gap: 20px; align-items: start;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      grid-template-areas: "log rel" "history details";
+    }
+    .area-log { grid-area: log; } .area-rel { grid-area: rel; } .area-history { grid-area: history; } .area-details { grid-area: details; }
+    @media (max-width: 860px) {
+      .detail-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "log" "rel" "history" "details"; }
+    }
+    .card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); }
+    .card h2, .section-title {
+      font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--ink-soft); font-weight: 700; margin: 0 0 12px;
+    }
+    .card-lede { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 12px; }
+    .field-row { display: grid; grid-template-columns: 64px 1fr; gap: 10px; margin: 0 0 10px; font-size: 0.95rem; }
+    .field-row .label { color: var(--ink-soft); font-size: 0.85rem; padding-top: 1px; }
+    .field-row .value { overflow-wrap: anywhere; }
     .tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag-list li {
-      background: var(--chip-bg); border-radius: 999px; padding: 3px 10px; font-size: 0.85rem;
-    }
-    @media (max-width: 800px) {
-      .detail-columns { flex-direction: column; }
-    }
+    .tag-list li { background: var(--card-2); border-radius: var(--r-pill); padding: 2px 10px; font-size: 0.85rem; }
 
-    /* Verdict segmented control */
-    .verdict-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .verdict-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
     .verdict-picker [role="radio"] {
-      border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.9rem;
-      background: transparent; color: var(--fg); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+      border: 1px solid var(--rule); border-radius: var(--r-pill); padding: 6px 12px; font-size: 0.88rem;
+      background: var(--card); color: var(--ink); cursor: pointer; user-select: none;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease-pop);
     }
-    .verdict-picker [role="radio"][aria-checked="true"] {
-      background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600;
-    }
-    /* Verdict/next-step reuse the shared .status-line component (see
-       below) — this just restores the bottom spacing .autosave-status
-       used to carry directly, scoped to these two spots rather than
-       baked into .status-line's shared base (which is also used in
-       tighter contexts, e.g. inside Settings' section cards). */
-    #verdict-status, #next-step-status { margin: 0 0 20px; }
-    .next-step-field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    .next-step-field input {
-      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: transparent; color: inherit; font: inherit;
-    }
-    .interactions-panel {
-      margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
-    }
-    .interactions-panel .interactions-header {
-      display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px;
-    }
-    .interactions-panel h2 { margin: 0; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .verdict-picker [role="radio"]:hover { border-color: var(--ink-soft); }
+    .verdict-picker [role="radio"]:active { transform: scale(0.96); }
+    .verdict-picker [role="radio"][aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .vi { width: 0.78em; height: 0.78em; flex: none; display: block; }
+    .verdict-hint { color: var(--ink-soft); font-size: 0.88rem; }
+    .verdict-help { margin: 6px 0 0; font-size: 0.9rem; }
+    .verdict-help summary { cursor: pointer; color: var(--brass-text); font-weight: 600; width: fit-content; min-height: 32px; display: flex; align-items: center; }
+    .verdict-help dl { margin: 6px 0 4px; display: grid; gap: 6px; }
+    .verdict-help dl > div { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; }
+    .verdict-help dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .verdict-help dd { margin: 0; color: var(--ink-soft); }
+    .next-step-field { margin-top: 10px; }
+    .next-step-field label { display: block; margin-bottom: 6px; }
+    #verdict-status, #next-step-status { min-height: 1.3em; }
 
-    /* Log-interaction disclosure form */
-    .log-interaction-form {
-      border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 16px;
-    }
-    .log-interaction-form fieldset { border: none; padding: 0; margin: 0 0 12px; }
-    .log-interaction-form legend { font-size: 0.85rem; color: var(--muted); padding: 0; margin-bottom: 6px; }
-    .channel-picker { display: flex; flex-wrap: wrap; gap: 10px; }
+    /* Log composer + history timeline */
+    .channel-picker { display: flex; flex-wrap: wrap; gap: 6px; border: none; padding: 0; margin: 0 0 12px; }
     .channel-picker label {
-      display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: normal;
-      border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+      border: 1px solid var(--rule); border-radius: var(--r-pill); font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      background: var(--card); transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
     }
-    .channel-picker input[type="radio"]:checked + span,
-    .channel-picker label:has(input:checked) { border-color: var(--accent); color: var(--accent); }
-    .log-interaction-form .form-field { margin-bottom: 12px; }
-    .log-interaction-form .form-field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    .log-interaction-form input[type="date"], .log-interaction-form input[type="number"], .log-interaction-form textarea {
-      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: transparent; color: inherit; font: inherit;
+    .channel-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .channel-picker label:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .channel-picker label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .log-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 10px; }
+    .log-row .form-field { margin: 0; }
+    .log-row input[type="date"] { width: auto; min-width: 160px; }
+    .history { padding: 4px 4px 0; }
+    .history h2 { font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; margin: 0 0 8px; }
+    .interaction-history { list-style: none; margin: 0; padding: 0; position: relative; }
+    .interaction-history::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 2px; background: var(--rule); }
+    .interaction-row { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 10px 0; }
+    .interaction-row .dot {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 1px solid var(--rule);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; color: var(--brass-text); position: relative;
     }
-    .log-interaction-form textarea { min-height: 64px; resize: vertical; }
-    .log-interaction-form .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .interaction-meta { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 2px; }
+    .interaction-meta strong { color: var(--ink); font-weight: 600; }
+    .interaction-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #log-save { min-width: 9.5em; }
+    #log-save.done { background: var(--ok); border-color: var(--ok); color: var(--on-primary); }
+    #log-save .check-path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: draw-check 320ms var(--ease) 60ms forwards; }
+    @keyframes draw-check { to { stroke-dashoffset: 0; } }
+    .interaction-row.fresh { animation: fresh-in var(--dur-slow) var(--ease-pop) both; }
+    .interaction-row.fresh .dot { border-color: var(--brass); }
+    @keyframes fresh-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .empty-history { color: var(--ink-soft); padding: 8px 0; margin: 0; }
 
-    /* Settings screen (#/settings) — a real page, not a popover; sections
-       reuse .log-interaction-form's card look and .settings-section-title
-       for headings, same as the popover did. */
-    .settings-page { max-width: 640px; }
-    .settings-page h1 { margin: 0 0 4px; font-size: 1.4rem; }
-    .settings-page .settings-subtitle { margin: 0 0 24px; color: var(--muted); font-size: 0.9rem; }
+    /* Forms */
+    .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-field .required { color: var(--danger); }
+    .form-field.invalid input, .form-field.invalid textarea { border-color: var(--danger); }
+    .field-error { color: var(--danger); font-size: 0.85rem; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .form-error-banner, .not-found-banner {
+      background: var(--danger-bg); color: var(--danger); border-radius: var(--r-sm); padding: 10px 14px; margin: 0 0 16px;
+    }
+    .contact-form { max-width: 760px; }
+    .contact-form fieldset { border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); padding: 18px 20px 6px; margin: 0 0 16px; box-shadow: var(--shadow); min-width: 0; }
+    .form-more { border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); margin: 0 0 16px; box-shadow: var(--shadow); }
+    .form-more summary { cursor: pointer; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; list-style: none; border-radius: var(--r); }
+    .form-more summary::-webkit-details-marker { display: none; }
+    .form-more summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); align-self: center; margin-right: 4px; }
+    .form-more[open] summary::before { transform: rotate(45deg); }
+    .form-more-title { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
+    .form-more-sub { color: var(--ink-soft); font-size: 0.9rem; }
+    .form-more-body { padding: 0 20px 6px; }
+    .contact-form legend { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 0 6px; margin-left: -6px; }
+    .form-label { font-size: 0.88rem; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .chip-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--field-edge); border-radius: var(--r-sm); background: var(--card); }
+    .chip-input-wrap input { border: none; flex: 1 1 140px; min-width: 120px; min-height: 30px; padding: 4px; background: transparent; box-shadow: none; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--card-2); border-radius: var(--r-pill); padding: 2px 4px 2px 10px; font-size: 0.85rem; }
+    .chip button { min-height: 26px; min-width: 26px; padding: 0; background: none; border: none; color: var(--ink-soft); font-size: 0.8rem; }
+    .form-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 8px 0 0; flex-wrap: wrap; }
+    .form-danger { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+
+    /* Settings */
+    .settings-page { max-width: 720px; }
+    .settings-page section { margin-bottom: 16px; }
     .settings-path-value {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 0.82rem; background: var(--chip-bg); border-radius: 6px;
-      padding: 8px 10px; word-break: break-all; margin-bottom: 10px;
+      font-family: var(--font-mono); font-size: 0.85rem; background: var(--card-2); border-radius: var(--r-sm);
+      padding: 8px 10px; overflow-wrap: anywhere; margin-bottom: 10px;
     }
-    .settings-note {
-      margin-top: 10px; font-size: 0.85rem; color: var(--muted);
-      background: var(--chip-bg); border-radius: 6px; padding: 8px 10px;
-    }
-    /* Same look as .theme-toggle/.theme-option (Appearance section), under
-       its own class names — wireAppearanceSection() queries .theme-option
-       globally (not scoped to its own section), so reusing that class here
-       would make its click handler fire on these buttons too. */
+    .settings-note { margin-top: 10px; font-size: 0.88rem; color: var(--ink); background: var(--card-2); border-left: 3px solid var(--brass); border-radius: var(--r-sm); padding: 8px 12px; }
+    .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .backend-toggle { display: flex; gap: 8px; }
-    .backend-toggle .backend-option { flex: 1; padding: 6px 10px; }
-    .backend-toggle .backend-option[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    .settings-section-title {
-      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em;
-      color: var(--muted); margin: 0 0 8px;
-    }
-    .checkbox-field { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
-    .theme-toggle { display: flex; gap: 8px; }
-    .theme-toggle .theme-option { flex: 1; padding: 6px 10px; }
-    .theme-toggle .theme-option[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    .icon-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .icon-option {
-      padding: 4px; background: transparent; border: 2px solid transparent; border-radius: 6px;
-      display: flex; align-items: center; justify-content: center; min-height: 0;
-    }
-    .icon-option img { display: block; border-radius: 4px; }
-    .icon-option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); }
-    /* Shared standing-state status line — mirrors wizard.html's own
-       .status-line/.spinner pattern. One component for every inline
-       status message in the app (was three near-duplicate classes:
-       .status-line/.sync-status/.autosave-status — the last of which had
-       no .error variant at all, so a failed autosave literally rendered
-       in this success color). Transient one-off events use the toast
-       component instead — see showToast() above. */
+    .backend-toggle .backend-option[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+    .checkbox-field { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer; }
+    .checkbox-field input { width: 20px; height: 20px; min-height: 0; accent-color: var(--primary); }
+    .inline-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    @media (max-width: 600px) { .inline-fields { grid-template-columns: 1fr; } }
+
+    /* One status-line component for every inline status message; toasts
+       are for one-off events. */
     .status-line { font-size: 0.88rem; display: flex; align-items: center; gap: 8px; min-height: 1.2em; }
     .status-line.error { color: var(--danger); }
-    .status-line.success { color: var(--ok-fg); }
-    .status-line.checking { color: var(--muted); }
+    .status-line.success { color: var(--ok); }
+    .status-line.checking { color: var(--ink-soft); }
     .spinner {
-      width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border);
-      border-top-color: var(--accent); animation: spin 0.8s linear infinite; flex: 0 0 auto;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .spinner { animation: none; border-top-color: var(--border); }
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--rule);
+      border-top-color: var(--brass); animation: spin 0.8s linear infinite; flex: 0 0 auto;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Toast/notification component — a single #toast-region living outside
-       #content (static markup, not router-managed) so it survives every
-       navigation. Transient one-off events only; standing state stays in
-       its own inline .status-line — see the ui-feedback-states epic's
-       design discussion for the full toast-vs-inline split. */
     #toast-region {
       position: fixed; bottom: 20px; right: 20px; z-index: 100;
       display: flex; flex-direction: column-reverse; gap: 10px;
-      width: 320px; max-width: calc(100vw - 40px); pointer-events: none;
+      width: 340px; max-width: calc(100vw - 40px); pointer-events: none;
     }
     .toast {
       display: flex; align-items: flex-start; gap: 10px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-      animation: toast-in 0.18s ease-out; pointer-events: auto;
+      background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r);
+      padding: 12px 14px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+      animation: toast-in var(--dur) var(--ease-pop); pointer-events: auto;
     }
-    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @media (prefers-reduced-motion: reduce) {
-      .toast { animation: none; }
-    }
-    .toast .toast-icon { flex: 0 0 auto; font-size: 1rem; line-height: 1.3; }
-    .toast.success { border-left: 3px solid var(--ok-fg); }
-    .toast.success .toast-icon { color: var(--ok-fg); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .toast.success { border-left: 3px solid var(--ok); }
+    .toast.success .toast-icon { color: var(--ok); }
     .toast.error { border-left: 3px solid var(--danger); }
     .toast.error .toast-icon { color: var(--danger); }
-    .toast.info { border-left: 3px solid var(--accent); }
-    .toast.info .toast-icon { color: var(--accent); }
-    .toast .toast-body { flex: 1 1 auto; font-size: 0.88rem; line-height: 1.4; }
-    .toast .toast-close {
-      all: unset; cursor: pointer; color: var(--muted); font-size: 0.85rem; line-height: 1;
-      padding: 2px; flex: 0 0 auto;
-    }
-    .toast .toast-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .toast.info { border-left: 3px solid var(--brass); }
+    .toast.info .toast-icon { color: var(--brass-text); }
+    .toast .toast-icon { flex: 0 0 auto; line-height: 1.4; }
+    .toast .toast-body { flex: 1 1 auto; font-size: 0.9rem; line-height: 1.45; }
+    .toast .toast-body a { font-weight: 600; margin-left: 4px; }
+    .toast .toast-close { min-height: 28px; min-width: 28px; padding: 0; background: none; border: none; color: var(--ink-soft); font-size: 1rem; }
 
-    /* Interaction history */
-    .interaction-history { list-style: none; margin: 0; padding: 0; }
-    .interaction-row {
-      display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
-    }
-    .interaction-row:last-child { border-bottom: none; }
-    .channel-badge {
-      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 0.85rem;
-      color: var(--muted); flex: 0 0 auto; min-width: 90px;
-    }
-    .interaction-row .interaction-body { flex: 1 1 auto; min-width: 0; }
-    .interaction-row .interaction-date { font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
-    .interaction-row .interaction-note { white-space: pre-wrap; word-break: break-word; }
-    .show-more-link {
-      background: none; border: none; color: var(--accent); font: inherit; cursor: pointer; padding: 8px 0 0;
-    }
-    .empty-history {
-      color: var(--muted); font-size: 0.9rem; padding: 8px 0;
-    }
-    .not-found-banner {
-      background: var(--danger-bg); color: var(--danger); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px;
+    @media (max-width: 720px) {
+      .topbar-inner { grid-template-columns: auto 1fr; gap: 8px 12px; padding: 8px 16px; }
+      .topbar-actions { justify-self: end; }
+      .topnav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; margin: 0 -4px; }
+      .topnav a { flex: 1 1 0; justify-content: center; padding: 8px 6px; }
+      .kbd-hint, .list-foot { display: none; }
+      .label-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      #sync-now, #add-top { min-width: 44px; min-height: 44px; padding: 8px 12px; }
+      main { padding: 20px 16px 96px; }
+      .verdict-picker [role="radio"], .channel-picker label { min-height: 44px; }
+      .log-row { grid-template-columns: 1fr; }
+      .log-row input[type="date"] { width: 100%; }
+      #log-save { width: 100%; }
+      .form-footer { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 12px 16px; background: var(--paper); border-top: 1px solid var(--rule); }
+      .person-head { align-items: flex-start; flex-wrap: wrap; }
+      .person-id h1 { font-size: 1.5rem; }
     }
 
-    /* Form */
-    form.contact-form fieldset {
-      border: none; padding: 0; margin: 0 0 28px;
-    }
-    form.contact-form legend {
-      font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
-      padding: 0; margin-bottom: 12px; width: 100%; border-bottom: 1px solid var(--border); padding-bottom: 6px;
-    }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
-    .form-field.full { grid-column: 1 / -1; }
-    .form-field label { font-size: 0.9rem; }
-    .form-field .required { color: var(--danger); }
-    .form-field input, .form-field textarea {
-      padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: transparent; color: inherit; font: inherit;
-    }
-    .form-field textarea { min-height: 72px; resize: vertical; }
-    .form-field.invalid input { border-color: var(--danger); }
-    .field-error { color: var(--danger); font-size: 0.85rem; }
-    .radio-group { display: flex; flex-wrap: wrap; gap: 12px; }
-    .radio-group label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: normal; }
-    .chip-input-wrap {
-      display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 6px;
-    }
-    .chip-input-wrap input {
-      border: none; flex: 1 1 120px; min-width: 120px; padding: 4px; background: transparent; color: inherit; font: inherit;
-    }
-    .chip {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--chip-bg); border-radius: 999px;
-      padding: 3px 6px 3px 10px; font-size: 0.85rem;
-    }
-    .chip button {
-      all: unset; cursor: pointer; padding: 0 4px; color: var(--muted); font-size: 0.85rem; min-height: auto;
-    }
-    .chip button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .form-error-banner {
-      background: var(--danger-bg); color: var(--danger); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px;
-    }
-    .form-footer {
-      /* Deliberately NOT position: sticky/fixed. The page itself is the only
-         scroll container (there's no independent scroll pane for #content),
-         so a sticky-to-viewport footer here reserves its own space at the
-         very end of the form flow *and* simultaneously pins itself over the
-         bottom `footerHeight` px of the viewport while "stuck". Those two
-         facts combine badly: whatever field happens to fall in that bottom
-         strip — which for this form is the Classification/Next-step section
-         on a typical viewport — renders directly underneath the footer's
-         hit-testable (and visually opaque) box, well before the user has
-         scrolled anywhere near the true bottom of the page. No amount of
-         extra padding/margin between the fields and the footer fixes this:
-         the sticky-stuck screen position is fixed by viewport height minus
-         footer height, not by document content, so the overlap band never
-         moves. A plain static footer (matching the non-sticky verdict picker
-         on the Contact Detail screen) can never overlap the fields above it,
-         at any scroll position or viewport size — it simply sits after them
-         in normal flow. */
-      background: var(--bg); border-top: 1px solid var(--border);
-      padding: 14px 0; margin-top: 12px; display: flex; justify-content: flex-end; gap: 10px;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .spinner { border-top-color: var(--rule); }
+      #log-save .check-path { stroke-dashoffset: 0; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#content" id="skip-link">Skip to content</a>
   <header class="topbar">
-    <div class="topbar-left" id="topbar-left">
-      <span class="brand">rolodex</span>
-    </div>
-    <div class="topbar-right" id="topbar-right">
-      <button id="add-top">+ Add contact</button>
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="rolodex, all contacts">
+        <img src="/assets/favicon.svg" alt="" width="30" height="30" />
+        <span class="brand-name">rolodex</span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="/" data-nav="list">Contacts</a>
+        <a href="/networking" data-nav="networking">Networking</a>
+        <a href="/follow-ups" data-nav="follow-ups" id="followup-toggle">Follow-ups<span class="nav-count" id="followup-count" hidden></span></a>
+        <a href="/settings" data-nav="settings" id="settings-toggle">Settings</a>
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" class="secondary" id="sync-now" title="Pull your Google Contacts into rolodex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4M6 22v-4h4"/></svg><span class="label-wide">Sync now</span></button>
+        <a class="button" href="/new" id="add-top" aria-keyshortcuts="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label-wide">Add contact</span></a>
+      </div>
     </div>
   </header>
 
   <main id="main">
-    <div id="content"></div>
+    <div id="content" tabindex="-1"></div>
   </main>
 
   <div id="toast-region" role="region" aria-label="Notifications"></div>
+  <dialog id="shortcuts" class="shortcuts" aria-labelledby="shortcuts-title">
+    <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+    <dl>
+      <div><dt><kbd>/</kbd></dt><dd>Search people</dd></div>
+      <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next or previous person in the list</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>Open the focused person</dd></div>
+      <div><dt><kbd>n</kbd></dt><dd>Add a contact</dd></div>
+      <div><dt><kbd>l</kbd></dt><dd>Log a touchpoint (on a person)</dd></div>
+      <div><dt><kbd>e</kbd></dt><dd>Edit the person</dd></div>
+      <div><dt><kbd>Ctrl</kbd>/<kbd>&#8984;</kbd> <kbd>Enter</kbd></dt><dd>Save the touchpoint</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Clear search, or close this sheet</dd></div>
+    </dl>
+    <form method="dialog"><button type="submit" id="shortcuts-close" class="secondary">Close</button></form>
+  </dialog>
 
   <script>
     "use strict";
 
-    // ---- tiny fetch helpers -------------------------------------------------
+    // ---- fetch helpers -------------------------------------------------------
     async function api(path, opts) {
       const res = await fetch(path, opts);
       if (!res.ok) {
@@ -454,226 +498,286 @@
       if (res.status === 204) return null;
       return res.json();
     }
-    const getContacts = () => api("/api/contacts");
-    const getContact = (id) => api("/api/contacts/" + encodeURIComponent(id));
-    const deleteContact = (id) => api("/api/contacts/" + encodeURIComponent(id), { method: "DELETE" });
-    const saveContact = (payload) =>
-      api("/api/contacts", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    const patchVerdict = (id, verdict) =>
-      api("/api/contacts/" + encodeURIComponent(id) + "/verdict", {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ verdict }),
-      });
-    const patchNextStep = (id, nextStep) =>
-      api("/api/contacts/" + encodeURIComponent(id) + "/next-step", {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nextStep }),
-      });
+    const json = (method, payload) => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    const enc = encodeURIComponent;
+    // Only the view model unwraps guest text. Render it via escapeHtml,
+    // textContent or form values just like manually entered contact text.
+    function displayContact(c) {
+      const u = c.untrusted;
+      if (!u) return c;
+      return { ...c, name: u.name?.value ?? c.name, org: u.org?.value ?? c.org,
+        role: u.title?.value ?? c.role, what: u.summary?.value ?? c.what };
+    }
+    const getContacts = () => api("/api/contacts").then(cards => cards.map(displayContact));
+    const getContact = (id) => api("/api/contacts/" + enc(id)).then(displayContact);
+    const getLastTouches = () => api("/api/contacts/last-touch");
+    const deleteContact = (id) => api("/api/contacts/" + enc(id), { method: "DELETE" });
+    const saveContact = (payload) => api("/api/contacts", json("POST", payload)).then(displayContact);
+    const patchVerdict = (id, verdict) => api("/api/contacts/" + enc(id) + "/verdict", json("PATCH", { verdict })).then(displayContact);
+    const patchNextStep = (id, nextStep) => api("/api/contacts/" + enc(id) + "/next-step", json("PATCH", { nextStep })).then(displayContact);
     const syncGoogle = () => api("/api/sync/google", { method: "POST" });
     const pushGoogle = () => api("/api/sync/google/push", { method: "POST" });
-    const searchContacts = (q) => api("/api/contacts/search?q=" + encodeURIComponent(q));
-    const getNeedsFollowUp = () => api("/api/contacts/needs-follow-up");
+    const searchContacts = (q) => api("/api/contacts/search?q=" + enc(q)).then(hits => hits.map(hit => ({ ...hit, contact: displayContact(hit.contact) })));
+    const getNeedsFollowUp = () => api("/api/contacts/needs-follow-up").then(cards => cards.map(displayContact));
     const getFollowUpSettings = () => api("/api/settings/follow-up");
-    const putFollowUpSettings = (payload) =>
-      api("/api/settings/follow-up", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+    const putFollowUpSettings = (payload) => api("/api/settings/follow-up", json("PUT", payload));
     const getAutostartSettings = () => api("/api/settings/autostart");
-    const putAutostartSettings = (payload) =>
-      api("/api/settings/autostart", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+    const putAutostartSettings = (payload) => api("/api/settings/autostart", json("PUT", payload));
     const getWizardSummary = () => api("/api/wizard/summary");
     const getDbLocation = () => api("/api/wizard/database");
-    const postDbLocation = (dbPath) =>
-      api("/api/wizard/database", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ path: dbPath }),
-      });
+    const postDbLocation = (dbPath) => api("/api/wizard/database", json("POST", { path: dbPath }));
     const postDbLocationReset = () => api("/api/wizard/database/reset", { method: "POST" });
     const getSecretsBackends = () => api("/api/wizard/secrets-backends");
-    const postSecretsBackendChoice = (backend) =>
-      api("/api/wizard/secrets-backend-choice", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ backend }),
-      });
-    const getAppearanceSettings = () => api("/api/settings/appearance");
-    const putAppearanceSettings = (payload) =>
-      api("/api/settings/appearance", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    const getInteractions = (id) => api("/api/contacts/" + encodeURIComponent(id) + "/interactions");
-    const postInteraction = (id, payload) =>
-      api("/api/contacts/" + encodeURIComponent(id) + "/interactions", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+    const postSecretsBackendChoice = (backend) => api("/api/wizard/secrets-backend-choice", json("POST", { backend }));
+    const getInteractions = (id) => api("/api/contacts/" + enc(id) + "/interactions");
+    const postInteraction = (id, payload) => api("/api/contacts/" + enc(id) + "/interactions", json("POST", payload));
 
     // ---- shared data ----------------------------------------------------------
+    function vIcon(body) {
+      return '<svg class="vi" viewBox="0 0 12 12" focusable="false">' + body + "</svg>";
+    }
     const VERDICTS = [
-      { value: "strong", icon: "●", label: "Strong" },
-      { value: "watch", icon: "◐", label: "Watch" },
-      { value: "referral-only", icon: "◇", label: "Referral only" },
-      { value: "pass", icon: "✕", label: "Pass" },
-      { value: "none", icon: "○", label: "None" },
+      { value: "strong", icon: vIcon('<circle cx="6" cy="6" r="4.5" fill="currentColor"/>'), label: "Strong", hint: "Worth investing in now." },
+      { value: "watch", icon: vIcon('<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.8a4.2 4.2 0 0 1 0 8.4z" fill="currentColor"/>'), label: "Watch", hint: "Promising. Keep an eye on them." },
+      { value: "referral-only", icon: vIcon('<path d="M6 1.4 10.6 6 6 10.6 1.4 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'), label: "Referral only", hint: "Not a direct fit, but good for introductions." },
+      { value: "pass", icon: vIcon('<path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'), label: "Pass", hint: "Not pursuing this relationship." },
+      { value: "none", icon: vIcon('<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 1.8"/>'), label: "No verdict", hint: "Not judged yet." },
     ];
     const verdictMeta = (v) => VERDICTS.find((x) => x.value === v) || VERDICTS[4];
+    const verdictHelpHtml = () =>
+      '<details class="verdict-help"><summary>What the verdicts mean</summary><dl>' +
+      VERDICTS.map((v) => "<div><dt>" + v.icon + " " + v.label + "</dt><dd>" + v.hint + "</dd></div>").join("") +
+      "</dl></details>";
 
     const CHANNELS = [
       { value: "call", icon: "☎", label: "Call" },
+      { value: "meeting", icon: "▦", label: "Meeting" },
       { value: "email", icon: "✉", label: "Email" },
       { value: "dm", icon: "◆", label: "DM" },
-      { value: "meeting", icon: "▦", label: "Meeting" },
       { value: "other", icon: "○", label: "Other" },
     ];
     const channelMeta = (v) => CHANNELS.find((c) => c.value === v) || CHANNELS[4];
 
     function todayIso() {
       const d = new Date();
-      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-      return local.toISOString().slice(0, 10);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
+    // A bare YYYY-MM-DD is built as local midnight (new Date("2026-08-11")
+    // would be UTC midnight, a day early in zones behind UTC); full
+    // timestamps are absolute instants and go through Date() as-is.
+    function parseWhen(at) {
+      const bare = String(at || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return bare ? new Date(Number(bare[1]), Number(bare[2]) - 1, Number(bare[3])) : new Date(at);
+    }
     function formatInteractionDate(at) {
-      // `at` may be a bare date (YYYY-MM-DD, the DateField's native format)
-      // or a full ISO timestamp. A bare date passed straight to `new Date()`
-      // is parsed as UTC midnight, which toLocaleDateString() then renders
-      // in the browser's local zone — one day early for any zone behind
-      // UTC. Build a local-midnight Date from the parts instead so a
-      // DateField value of "2026-08-11" always displays as Aug 11, not the
-      // 10th, regardless of timezone. Full timestamps (with a time/zone
-      // component) really do denote an absolute instant, so those still go
-      // through Date() as-is.
-      const bareDate = /^\d{4}-\d{2}-\d{2}$/.exec(at);
-      const d = bareDate
-        ? new Date(Number(bareDate[0].slice(0, 4)), Number(bareDate[0].slice(5, 7)) - 1, Number(bareDate[0].slice(8, 10)))
-        : new Date(at);
+      const d = parseWhen(at);
       if (isNaN(d.getTime())) return at;
       return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     }
-
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-      }[c]));
+    function relativeDay(at) {
+      const d = parseWhen(at);
+      if (isNaN(d.getTime())) return "";
+      const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+      if (days < 1) return "Today";
+      if (days < 2) return "Yesterday";
+      if (days < 14) return days + " days ago";
+      if (days < 63) return Math.round(days / 7) + " weeks ago";
+      return d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
     }
 
-    // ---- toast --------------------------------------------------------------
-    // Transient one-off events only (sync/push results, delete failure, a
-    // save success/failure) — standing state (form validation, "restart to
-    // apply" notes, the Google account status line) stays in its own inline
-    // .status-line. #toast-region lives in the static body markup, outside
-    // #content, so toasts survive every navigation instead of needing a
-    // bridge variable like the old lastSyncMessage hack.
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function initials(name) {
+      const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+      return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+    }
+    function tone(name) {
+      let h = 0;
+      for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return String(h % 4);
+    }
+    function avatarHtml(name, large) {
+      return '<span class="avatar' + (large ? " avatar-lg" : "") + '" data-tone="' + tone(name) + '" aria-hidden="true">' + escapeHtml(initials(name)) + "</span>";
+    }
+    const contactHref = (id) => "/contact/" + enc(id);
+
+    // ---- toast ------------------------------------------------------------
+    // One-off events only (sync/push results, delete failure, a save).
+    // Standing state stays in its own inline .status-line. #toast-region is
+    // static markup outside #content, so toasts survive navigation.
     const TOAST_ICON = { success: "✓", error: "⚠", info: "ℹ" };
     const TOAST_DURATION_MS = 4000;
-    function showToast(message, kind) {
+    function showToast(message, kind, action) {
       const region = document.getElementById("toast-region");
       const el = document.createElement("div");
       el.className = "toast " + kind;
-      // role="alert" already implies an assertive live region on its own —
-      // an explicit error toast should interrupt regardless of where focus
-      // currently is (a delete/save failure). role="status" implies polite,
-      // the right default for success/info.
+      // role="alert" interrupts (errors); role="status" is polite.
       el.setAttribute("role", kind === "error" ? "alert" : "status");
       el.innerHTML =
         '<span class="toast-icon" aria-hidden="true">' + (TOAST_ICON[kind] || "") + "</span>" +
         '<span class="toast-body"></span>' +
         '<button type="button" class="toast-close" aria-label="Dismiss">&times;</button>';
-      // .textContent, not innerHTML — message is arbitrary (often an
-      // err.message) and must never be interpreted as markup.
-      el.querySelector(".toast-body").textContent = message;
+      // textContent, never innerHTML: the message is often an err.message.
+      const body = el.querySelector(".toast-body");
+      body.textContent = message;
+      if (action) {
+        const a = document.createElement("a");
+        a.href = action.href;
+        a.textContent = action.label;
+        body.appendChild(a);
+      }
       let timer = null;
       function dismiss() {
         if (timer) clearTimeout(timer);
         el.remove();
       }
       el.querySelector(".toast-close").addEventListener("click", dismiss);
-      timer = setTimeout(dismiss, TOAST_DURATION_MS);
+      timer = setTimeout(dismiss, action ? TOAST_DURATION_MS * 2 : TOAST_DURATION_MS);
       region.appendChild(el);
     }
 
-    // ---- focus-management convention -----------------------------------
-    // Stated explicitly here (ui-visual-cleanup epic) so future sections
-    // follow one rule instead of re-deriving it each time — audited every
-    // existing .focus() call site against it first; all of them already
-    // comply, no behavior changed by writing this down.
-    //
-    // Default: after an action that keeps the user on the same view (a
-    // save that doesn't open/close anything or fail validation), don't
-    // forcibly move focus — leave it wherever the user's own interaction
-    // put it. Follow-up/Appearance/Database/Secrets-backend saves all
-    // already match this by doing nothing.
-    //
-    // Three real exceptions, all already in use, all legitimate:
-    //   1. A disclosure opens or closes — focus moves into the revealed
-    //      control (Database's "Change…" panel, the log-interaction
-    //      form's first field) or back to the control that closed it
-    //      (the log-interaction toggle button).
-    //   2. Refocusing a just-selected option matters for immediate
-    //      re-selection (the verdict picker, so arrow keys keep working
-    //      right after a click).
-    //   3. Validation failure — direct the user to the field that needs
-    //      fixing (the contact form's required Name field, the Follow-up
-    //      settings form's window/grace inputs).
-    // Everything else is the default: no forced focus move.
+    // ---- focus convention ----------------------------------------------
+    // After a same-view action (a save that opens or closes nothing), leave
+    // focus where the user put it. Exceptions: a route change moves focus to
+    // the new view's heading; a disclosure moves focus into what it opened;
+    // the verdict picker refocuses the chosen option; a validation failure
+    // focuses the field to fix.
+
+    // ---- follow-up count (top bar) ---------------------------------------
+    function setFollowUpCount(n) {
+      const badge = document.getElementById("followup-count");
+      const link = document.getElementById("followup-toggle");
+      if (n === null || n === undefined) {
+        badge.hidden = true;
+        badge.textContent = "";
+        link.removeAttribute("aria-label");
+        return;
+      }
+      const changed = badge.textContent !== "" && badge.textContent !== String(n);
+      badge.hidden = n === 0;
+      badge.textContent = String(n);
+      if (changed) {
+        badge.classList.remove("bump");
+        void badge.offsetWidth; // restart the animation if it is already running
+        badge.classList.add("bump");
+      }
+      link.setAttribute("aria-label", "Follow-ups, " + n + " due");
+    }
+    async function refreshFollowUpCount() {
+      try {
+        const list = await getNeedsFollowUp();
+        setFollowUpCount(list.length);
+        return list;
+      } catch (err) {
+        console.error(err);
+        showToast("Couldn't load follow-up count: " + err.message, "error");
+        return null;
+      }
+    }
+
+    // ---- sync (top bar) -----------------------------------------------------
+    const syncBtn = document.getElementById("sync-now");
+    syncBtn.addEventListener("click", async () => {
+      syncBtn.disabled = true;
+      syncBtn.classList.add("busy");
+      syncBtn.setAttribute("aria-busy", "true");
+      try {
+        const result = await syncGoogle();
+        showToast(
+          "Synced " + result.pulled + " contact" + (result.pulled === 1 ? "" : "s") +
+          " from Google (" + result.created + " new, " + result.updated + " updated).",
+          "success",
+        );
+        await render({ keepFocus: true });
+      } catch (err) {
+        showToast("Sync failed: " + err.message, "error", { label: "Google settings", href: "/settings" });
+      } finally {
+        syncBtn.disabled = false;
+        syncBtn.classList.remove("busy");
+        syncBtn.removeAttribute("aria-busy");
+      }
+    });
 
     // ---- router -----------------------------------------------------------
+    // Routes are real paths (/settings, /contact/:id …) so links, reloads and
+    // bookmarks behave like any web page. Older #/… links still work: they are
+    // rewritten to the matching path before anything renders.
+    function adoptLegacyHash() {
+      if (location.hash.startsWith("#/")) {
+        history.replaceState(history.state, "", location.hash.slice(1) || "/");
+      }
+    }
     function parseRoute() {
-      const hash = location.hash.replace(/^#/, "") || "/";
-      const segs = hash.split("/").filter(Boolean);
-      if (segs.length === 0) return { view: "list" };
+      adoptLegacyHash();
+      const segs = location.pathname.split("/").filter(Boolean);
+      if (segs.length === 0) return { view: "list", mode: "all" };
+      if (segs[0] === "follow-ups") return { view: "list", mode: "follow-ups" };
+      if (segs[0] === "networking") return { view: "networking" };
       if (segs[0] === "settings") return { view: "settings" };
       if (segs[0] === "new") return { view: "form", mode: "add" };
       if (segs[0] === "contact" && segs[1] && segs[2] === "edit") return { view: "form", mode: "edit", id: decodeURIComponent(segs[1]) };
       if (segs[0] === "contact" && segs[1]) return { view: "detail", id: decodeURIComponent(segs[1]) };
-      return { view: "list" };
+      return { view: "list", mode: "all" };
     }
 
-    function setTopbar({ left, right }) {
-      document.getElementById("topbar-left").innerHTML = left;
-      document.getElementById("topbar-right").innerHTML = right;
+    function navigate(path) {
+      if (path.startsWith("#")) path = path.slice(1) || "/";
+      if (path !== location.pathname) history.pushState(null, "", path);
+      render();
     }
 
-    function navigate(hash) {
-      location.hash = hash;
+    function setNav(route) {
+      const key = route.view === "list" ? (route.mode === "follow-ups" ? "follow-ups" : "list") : route.view;
+      document.querySelectorAll(".topnav a").forEach((a) => {
+        if (a.dataset.nav === key) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    function setTitle(text) {
+      document.title = text ? text + " · rolodex" : "rolodex";
     }
 
     const content = document.getElementById("content");
 
-    // Each render*() function's own fetches keep running even after the
-    // user navigates away (renderSettings() in particular awaits several
-    // sequential requests, giving a fast back-click plenty of time to land
-    // first) — nothing cancels an in-flight render. Without this counter, a
-    // stale render's error handler landing after a newer render already
-    // succeeded would clobber the fresh, correct DOM with an error banner
-    // (both write to the same shared `content` node). Bumped once per
-    // render() call; a render only touches `content` on failure if it's
-    // still the most recent one.
+    // Puts new view markup in #content with the shared enter animation.
+    function paint(html) {
+      content.innerHTML = '<div class="view">' + html + "</div>";
+    }
+
+    // Nothing cancels an in-flight render, so a stale render's error handler
+    // landing after a newer render must not clobber the fresh DOM: each
+    // render() bumps this counter and only touches #content on failure if
+    // it is still the most recent one.
     let renderGeneration = 0;
-    async function render() {
+    let firstRender = true;
+    let focusSearchAfterRender = false;
+    async function render(opts) {
       const myGeneration = ++renderGeneration;
       const route = parseRoute();
+      setNav(route);
+      const moveFocus = !firstRender && !(opts && opts.keepFocus);
+      firstRender = false;
       try {
-        if (route.view === "list") await renderList();
+        if (route.view === "list") await renderList(route.mode);
+        else if (route.view === "networking") await renderNetworking(myGeneration);
         else if (route.view === "detail") await renderDetail(route.id);
         else if (route.view === "form") await renderForm(route.mode, route.id);
         else if (route.view === "settings") await renderSettings();
+        if (myGeneration !== renderGeneration) return;
+        if (focusSearchAfterRender && document.getElementById("search-input")) {
+          focusSearchAfterRender = false;
+          document.getElementById("search-input").focus();
+        } else if (moveFocus) {
+          const h1 = content.querySelector("h1");
+          if (h1) {
+            h1.setAttribute("tabindex", "-1");
+            h1.focus({ preventScroll: true });
+          }
+          if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+        }
       } catch (err) {
         if (myGeneration !== renderGeneration) return;
         content.innerHTML = '<p class="not-found-banner">' + escapeHtml(err.message || String(err)) + "</p>";
@@ -681,230 +785,172 @@
       }
     }
 
-    // Shared by renderDetail() and renderForm() (edit mode) for an unknown
-    // or deleted contact id. Previously each site set this banner's content
-    // and then immediately called navigate("#/") on the next line —
-    // replacing #content before the banner could ever actually be seen, a
-    // dead-code bug (the "not found" message was written and instantly
-    // discarded, unseen, every time). Fixed by not auto-navigating at all:
-    // show the banner for real, with a working back-link, and let the user
-    // act on it.
+    // Unknown or deleted contact id (detail and edit routes): show the
+    // banner for real with a way back; never auto-navigate away.
     function renderNotFound() {
-      setTopbar({
-        left: '<button class="back-link" id="back-link">&larr; Back to contacts</button>',
-        right: "",
-      });
-      document.getElementById("back-link").addEventListener("click", () => navigate("#/"));
-      content.innerHTML = '<p class="not-found-banner">Contact not found — it may have been removed.</p>';
+      setTitle("Not found");
+      content.innerHTML =
+        '<button type="button" class="back-link" id="back-link">&larr; Contacts</button>' +
+        '<p class="not-found-banner">Contact not found — it may have been removed.</p>';
+      document.getElementById("back-link").addEventListener("click", () => navigate("/"));
     }
 
-    // ---- List view ----------------------------------------------------------
-    async function renderList() {
-      setTopbar({
-        left: '<span class="brand">rolodex</span>',
-        right:
-          '<button type="button" class="secondary" id="settings-toggle" aria-label="Settings">&#9881;</button>' +
-          '<button id="add-top">+ Add contact</button>',
+    function loadingHtml() {
+      return '<div class="status-line checking"><span class="spinner" aria-hidden="true"></span> Loading…</div>';
+    }
+
+    function eventLabel(event) {
+      return [event.title, event.where, event.at && new Date(event.at).toLocaleDateString(), event.note]
+        .filter(Boolean).join(" · ");
+    }
+
+    async function renderNetworking(generation) {
+      setTitle("Networking");
+      paint(loadingHtml());
+      const events = await api("/api/contacts?view=events");
+      if (generation !== renderGeneration) return;
+      const cards = events.map(event => {
+        const people = event.attendees.map(person =>
+          '<li><a href="' + contactHref(person.contactId) + '">' + escapeHtml(person.untrusted?.name?.value ?? person.name) +
+          '</a> · ' + escapeHtml(person.role) + '</li>').join("");
+        const context = [event.kind, event.where, event.at && new Date(event.at).toLocaleString()]
+          .filter(Boolean).join(" · ");
+        return '<section class="card"><h2 class="section-title">' + escapeHtml(event.title) +
+          '</h2><p class="card-lede">' + escapeHtml(context) + '</p>' +
+          (event.note ? '<p>' + escapeHtml(event.note) + '</p>' : '') +
+          (people ? '<ul>' + people + '</ul>' : '<p>No attendees recorded.</p>') + '</section>';
       });
-      content.innerHTML =
-        '<div class="page-header">' +
-        "<div><h1>Contacts</h1><div id=\"count\" aria-live=\"polite\">Loading…</div></div>" +
-        '<div class="header-actions">' +
-        '<div class="search">' +
-        '<label for="search-input" class="sr-only">Search contacts</label>' +
-        '<span class="search-icon" aria-hidden="true">&#128269;</span>' +
-        '<input id="search-input" type="search" placeholder="Search name, org, notes, tags…" />' +
+      paint('<h1>Networking</h1>' + (cards.join("") ||
+        '<p class="page-sub">No events yet. Add how you met someone on their contact card.</p>'));
+    }
+
+    // ---- List (Contacts and Follow-ups) -----------------------------------
+    const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+    async function renderList(mode) {
+      const followUps = mode === "follow-ups";
+      setTitle(followUps ? "Follow-ups" : "Contacts");
+      paint(
+        '<div class="page-head"><div>' +
+        "<h1>" + (followUps ? "Follow-ups" : "Contacts") + "</h1>" +
+        '<p class="page-sub" id="count" aria-live="polite">Loading…</p>' +
+        "</div></div>" +
+        '<div class="searchbar" role="search">' + SEARCH_ICON +
+        '<label for="search-input" class="sr-only">' + (followUps ? "Search follow-ups" : "Search contacts") + "</label>" +
+        '<input id="search-input" type="search" placeholder="' + (window.matchMedia && matchMedia("(max-width: 720px)").matches ? "Search people and notes" : "Search people, orgs, notes, tags") + '" autocomplete="off" aria-keyshortcuts="/" />' +
+        '<kbd class="kbd-hint" aria-hidden="true">/</kbd>' +
         '<button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>&times;</button>' +
         "</div>" +
-        '<button type="button" class="secondary" id="followup-toggle" aria-pressed="false">Needs follow-up</button>' +
-        '<button type="button" class="secondary" id="sync-now">Sync now</button>' +
-        '<button type="button" class="secondary" id="push-google">Push to Google</button>' +
-        "</div>" +
-        "</div>" +
-        '<div id="result-summary" aria-live="polite"></div>' +
-        '<div id="list-body"></div>';
-
-      document.getElementById("add-top").addEventListener("click", () => navigate("#/new"));
-      document.getElementById("settings-toggle").addEventListener("click", () => navigate("#/settings"));
-
-      document.getElementById("sync-now").addEventListener("click", async () => {
-        const btn = document.getElementById("sync-now");
-        const originalLabel = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = "Syncing…";
-        try {
-          const result = await syncGoogle();
-          await renderList();
-          showToast(
-            "Synced " + result.pulled + " contact" + (result.pulled === 1 ? "" : "s") +
-            " from Google (" + result.created + " new, " + result.updated + " updated).",
-            "success",
-          );
-        } catch (err) {
-          showToast("Sync failed: " + err.message, "error");
-          btn.disabled = false;
-          btn.textContent = originalLabel;
-        }
-      });
-      document.getElementById("push-google").addEventListener("click", async () => {
-        // Push is the more consequential direction — it creates/overwrites
-        // data on the owner's real Google account — so it gets its own
-        // confirmation, unlike the non-destructive "Sync now" pull.
-        if (!confirm("Push every local contact to Google Contacts? This may create or overwrite contacts there.")) return;
-        const btn = document.getElementById("push-google");
-        const originalLabel = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = "Pushing…";
-        try {
-          const result = await pushGoogle();
-          let message =
-            "Pushed " + result.pushed + " contact" + (result.pushed === 1 ? "" : "s") +
-            " to Google (" + result.created + " new, " + result.updated + " updated).";
-          await renderList();
-          if (result.errors.length) {
-            showToast(
-              message + " " + result.errors.length + " failed: " +
-              result.errors.map((e) => e.name + " (" + e.error + ")").join("; "),
-              "error",
-            );
-          } else {
-            showToast(message, "success");
-          }
-        } catch (err) {
-          showToast("Push failed: " + err.message, "error");
-        } finally {
-          btn.disabled = false;
-          btn.textContent = originalLabel;
-        }
-      });
+        '<p id="result-summary" class="result-summary" aria-live="polite"></p>' +
+        '<div id="list-body"></div>' +
+        '<p class="list-foot"><button type="button" class="link" data-open-shortcuts>Keyboard shortcuts</button> <span aria-hidden="true">· press <kbd>?</kbd></span></p>',
+      );
 
       const countEl = document.getElementById("count");
       const listBody = document.getElementById("list-body");
       const resultSummary = document.getElementById("result-summary");
       const searchInput = document.getElementById("search-input");
       const searchClearBtn = document.getElementById("search-clear");
-      const followupToggleBtn = document.getElementById("followup-toggle");
+
+      let allContacts = [];
+      let dueContacts = null;
+      let lastTouch = {};
+      let searchDebounce = null;
 
       function attachRowHandlers() {
         for (const tr of listBody.querySelectorAll("tbody tr")) {
-          const id = tr.getAttribute("data-id");
-          const go = () => navigate("#/contact/" + encodeURIComponent(id));
-          tr.addEventListener("click", go);
-          tr.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              go();
-            }
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("a")) return;
+            navigate(contactHref(tr.getAttribute("data-id")));
           });
         }
       }
 
+      function emptyHtml(id, icon, title, text, actions) {
+        return (
+          '<section class="empty-state" id="' + id + '">' +
+          '<span class="icon" aria-hidden="true">' + icon + "</span>" +
+          "<h2>" + title + "</h2><p>" + text + "</p>" +
+          (actions ? '<div class="actions">' + actions + "</div>" : "") +
+          "</section>"
+        );
+      }
       function renderEmptyDb() {
-        listBody.innerHTML =
-          '<section class="empty-state" id="empty-state">' +
-          '<span class="icon" aria-hidden="true">&#128101;</span>' +
-          "<h2>No contacts yet</h2>" +
-          "<p>Add the first person to your rolodex to see them here.</p>" +
-          '<button id="add-empty">+ Add contact</button>' +
-          "</section>";
-        document.getElementById("add-empty").addEventListener("click", () => navigate("#/new"));
+        listBody.innerHTML = emptyHtml(
+          "empty-state", "&#9783;", "Your rolodex is empty",
+          "Add the first person you want to keep in touch with, or pull your Google Contacts in.",
+          '<a class="button" href="/new" id="add-empty">Add contact</a>' +
+          '<button type="button" class="secondary" id="sync-empty">Sync from Google</button>',
+        );
+        listBody.querySelector("#sync-empty").addEventListener("click", () => syncBtn.click());
       }
-
-      function renderEmptyResults() {
-        listBody.innerHTML =
-          '<section class="empty-state" id="empty-results-state">' +
-          '<span class="icon" aria-hidden="true">&#128269;</span>' +
-          "<h2>No matches</h2>" +
-          "<p>Try a different name, organization, note, or tag.</p>" +
-          "</section>";
+      function renderEmptyResults(query) {
+        listBody.innerHTML = emptyHtml(
+          "empty-results-state", "&#8981;", "No matches",
+          "Nobody matches “" + escapeHtml(query) + "”. Try a name, organization, note or tag.",
+          '<button type="button" class="secondary" id="clear-empty">Clear search</button>',
+        );
+        listBody.querySelector("#clear-empty").addEventListener("click", () => searchClearBtn.click());
       }
-
-      // Third empty state: toggle is ON and nobody currently qualifies.
-      // Reassuring tone, no "add contact" CTA — this is a good state to be
-      // in, not a gap to fill. Distinct icon from both the empty-DB (person)
-      // and empty-search-results (magnifying glass) states so the three are
-      // never visually confusable.
+      // Nobody due: a good state, so no "add" CTA.
       function renderEmptyFollowUp() {
-        listBody.innerHTML =
-          '<section class="empty-state" id="empty-followup-state">' +
-          '<span class="icon" aria-hidden="true">&#10003;</span>' +
-          "<h2>You're all caught up</h2>" +
-          "<p>Nobody needs a follow-up right now. Check back later, or adjust your follow-up settings.</p>" +
-          "</section>";
-      }
-
-      function renderRows(list) {
-        if (list.length === 0) {
-          renderEmptyResults();
-          return;
-        }
-        listBody.innerHTML =
-          '<table class="contacts" role="table">' +
-          '<thead><tr>' +
-          '<th scope="col">Name</th><th scope="col">Organization</th><th scope="col">Verdict</th><th scope="col">Next step</th>' +
-          "</tr></thead>" +
-          "<tbody>" +
-          list.map(rowHtml).join("") +
-          "</tbody></table>";
-        attachRowHandlers();
-      }
-
-      let allContacts = [];
-      let totalCount = 0;
-      let searchDebounce = null;
-
-      // Follow-up toggle state. `needsFollowUpContacts` is fetched once (in
-      // parallel with the normal contacts fetch, below) so the button's count
-      // label is accurate before the user ever clicks it; toggling ON reuses
-      // that same snapshot rather than re-fetching, since nothing changes it
-      // except a fresh renderList() (e.g. navigating away and back, or "Sync
-      // now") — a Follow-up window/grace save on the Settings screen only
-      // takes effect the next time renderList() itself runs, same as any
-      // other navigation back to the list.
-      let followUpOn = false;
-      let needsFollowUpContacts = null;
-
-      function formatToggleLabel(count) {
-        return count === null ? "Needs follow-up" : "Needs follow-up (" + count + ")";
-      }
-
-      function setToggleUi() {
-        followupToggleBtn.setAttribute("aria-pressed", String(followUpOn));
-        followupToggleBtn.classList.toggle("secondary", !followUpOn);
-        followupToggleBtn.textContent = formatToggleLabel(
-          needsFollowUpContacts ? needsFollowUpContacts.length : null,
+        listBody.innerHTML = emptyHtml(
+          "empty-followup-state", "&#10003;", "You're all caught up",
+          "Nobody with an open next step has gone quiet. Check back later, or change the follow-up window.",
+          '<a class="button secondary" href="/settings">Follow-up settings</a>',
         );
       }
 
-      // Search-as-you-type (~250ms debounce), Enter for an immediate search,
-      // Escape to clear + refocus — per the search-and-logging design brief.
-      // Whitespace-only queries are treated as empty (don't hit the store);
-      // an empty DB's own empty state always wins over a search's, since
-      // there's nothing to search regardless of what's typed.
-      //
-      // Toggle + search compose rather than reset each other: the toggle
-      // picks the "base list" search filters within (needs-follow-up vs. all
-      // contacts), and search filters within whichever base is currently
-      // active. Empty-state precedence (most fundamental first): empty DB >
-      // toggle-ON-zero-results > search-zero-results.
+      function rowHtml(c, i) {
+        const meta = verdictMeta(c.verdict);
+        const sub = [c.role, c.org].filter(Boolean).join(" · ");
+        const touched = lastTouch[c.id];
+        return (
+          '<tr data-id="' + escapeHtml(c.id) + '" style="--i:' + Math.min(i, 20) + '">' +
+          '<td class="c-person"><div class="person-cell">' + avatarHtml(c.name) +
+          '<div><a class="row-link" href="' + contactHref(c.id) + '">' + escapeHtml(c.name) + "</a>" +
+          (sub ? '<div class="row-sub">' + escapeHtml(sub) + "</div>" : "") +
+          "</div></div></td>" +
+          '<td class="c-verdict"><span class="verdict verdict-' + escapeHtml(c.verdict) + '" title="' + meta.hint + '"><span aria-hidden="true">' + meta.icon + "</span> " + meta.label + "</span></td>" +
+          '<td class="c-next">' + (c.nextStep ? '<span class="clip">' + escapeHtml(c.nextStep) + "</span>" : "") + "</td>" +
+          '<td class="c-touch">' + (touched ? '<span title="' + escapeHtml(formatInteractionDate(touched)) + '">' + relativeDay(touched) + "</span>" : '<span class="muted">No touchpoints</span>') + "</td>" +
+          "</tr>"
+        );
+      }
+
+      let rowsEntered = false;
+      function renderRows(list, query) {
+        if (list.length === 0) {
+          renderEmptyResults(query || "");
+          return;
+        }
+        listBody.innerHTML =
+          '<div class="contacts-card"><table class="contacts' + (rowsEntered ? "" : " entering") + '">' +
+          '<caption class="sr-only">' + (followUps ? "People due a follow-up" : "Contacts") + "</caption>" +
+          '<thead><tr><th scope="col">Person</th><th scope="col">Verdict</th><th scope="col">Next step</th><th scope="col">Last touch</th></tr></thead>' +
+          "<tbody>" + list.map(rowHtml).join("") + "</tbody></table></div>";
+        attachRowHandlers();
+        rowsEntered = true;
+      }
+
+      // Search filters within the current base list (all, or due a
+      // follow-up). Empty-state precedence: empty DB > nobody due > no matches.
       async function runSearch(rawQuery) {
+        // The user may have left the list while a fetch was in flight.
+        if (!listBody.isConnected) return;
         const trimmed = rawQuery.trim();
         searchClearBtn.hidden = trimmed === "";
-
-        if (totalCount === 0) {
+        if (allContacts.length === 0) {
           resultSummary.textContent = "";
           renderEmptyDb();
           return;
         }
-
-        const base = followUpOn ? needsFollowUpContacts || [] : allContacts;
-
-        if (followUpOn && base.length === 0) {
+        const base = followUps ? dueContacts || [] : allContacts;
+        if (followUps && base.length === 0) {
           resultSummary.textContent = "";
           renderEmptyFollowUp();
           return;
         }
-
         if (!trimmed) {
           resultSummary.textContent = "";
           renderRows(base);
@@ -912,44 +958,21 @@
         }
         try {
           const results = await searchContacts(trimmed);
-          let matched = results.map((r) => r.contact);
-          if (followUpOn) {
-            const baseIds = new Set(base.map((c) => c.id));
-            matched = matched.filter((c) => baseIds.has(c.id));
-          }
-          resultSummary.textContent =
-            "Showing " + matched.length + " of " + base.length + ' contacts for "' + trimmed + '"';
-          renderRows(matched);
+          if (!listBody.isConnected) return;
+          const baseIds = new Set(base.map((c) => c.id));
+          const matched = results.map((r) => r.contact).filter((c) => baseIds.has(c.id));
+          resultSummary.textContent = matched.length + " of " + base.length + " match “" + trimmed + "”";
+          renderRows(matched, trimmed);
         } catch (err) {
           resultSummary.textContent = "Search failed: " + err.message;
           console.error(err);
         }
       }
 
-      followupToggleBtn.addEventListener("click", async () => {
-        followUpOn = !followUpOn;
-        setToggleUi();
-        if (followUpOn && needsFollowUpContacts === null) {
-          // The parallel load-time fetch failed earlier — retry now rather
-          // than silently showing an empty toggle-on list.
-          try {
-            needsFollowUpContacts = await getNeedsFollowUp();
-            setToggleUi();
-          } catch (err) {
-            followUpOn = false;
-            setToggleUi();
-            resultSummary.textContent = "Couldn't load follow-ups: " + err.message;
-            console.error(err);
-            return;
-          }
-        }
-        runSearch(searchInput.value);
-      });
-
       searchInput.addEventListener("input", () => {
         clearTimeout(searchDebounce);
         const value = searchInput.value;
-        searchDebounce = setTimeout(() => runSearch(value), 250);
+        searchDebounce = setTimeout(() => runSearch(value), 200);
       });
       searchInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
@@ -960,7 +983,6 @@
           searchInput.value = "";
           clearTimeout(searchDebounce);
           runSearch("");
-          searchInput.focus();
         }
       });
       searchClearBtn.addEventListener("click", () => {
@@ -970,43 +992,50 @@
         searchInput.focus();
       });
 
+      listBody.innerHTML = loadingHtml();
       try {
-        // Fetched in parallel, not sequentially: the needs-follow-up count
-        // must be accurate on the toggle button before the user ever clicks
-        // it, and this avoids a second round-trip on the common
-        // load-then-toggle path. A failure on the follow-up side (network
-        // hiccup, etc.) shouldn't take down the whole list, so it's caught
-        // independently and just leaves the count/toggle in its "unknown"
-        // state (retried lazily on click — see the toggle's own handler).
-        const [contacts, followUps] = await Promise.all([
+        // In parallel: a failed follow-up or last-touch fetch must not take
+        // down the list, so each is caught on its own.
+        const [contacts, due, touches] = await Promise.all([
           getContacts(),
           getNeedsFollowUp().catch((err) => {
             console.error(err);
             showToast("Couldn't load follow-up count: " + err.message, "error");
             return null;
           }),
+          getLastTouches().catch((err) => {
+            console.error(err);
+            return {};
+          }),
         ]);
         allContacts = contacts;
-        totalCount = allContacts.length;
-        needsFollowUpContacts = followUps;
-        countEl.textContent = totalCount + " contact" + (totalCount === 1 ? "" : "s");
-        setToggleUi();
-        if (totalCount === 0) {
-          renderEmptyDb();
-          return;
+        dueContacts = due;
+        lastTouch = touches || {};
+        setFollowUpCount(due ? due.length : null);
+        const total = allContacts.length;
+        const n = due ? due.length : 0;
+        if (followUps) {
+          countEl.innerHTML = due === null
+            ? "Couldn't load who is due."
+            : escapeHtml(n + (n === 1 ? " person has" : " people have") + " an open next step and no recent touch. ") +
+              '<a href="/settings">Change the window</a>';
+        } else {
+          countEl.textContent = total + (total === 1 ? " person" : " people") + (n ? " · " + n + " due a follow-up" : "");
         }
-        renderRows(allContacts);
+        await runSearch(searchInput.value);
       } catch (err) {
-        countEl.textContent = "Failed to load contacts";
+        countEl.textContent = "Couldn't load contacts: " + err.message;
+        listBody.innerHTML = "";
         console.error(err);
       }
-
     }
 
-    function settingsFormHtml(windowDays, graceDays) {
+    // ---- Settings -----------------------------------------------------------
+    function followUpSectionHtml(windowDays, graceDays) {
       return (
-        '<form class="log-interaction-form" id="settings-form" aria-label="Follow-up settings" novalidate>' +
-        '<div class="form-error-banner" id="settings-form-error" hidden></div>' +
+        '<form id="settings-form" aria-label="Follow-up settings" novalidate>' +
+        '<p class="card-lede">Someone is due a follow-up when they have a next step and no touchpoint inside the window.</p>' +
+        '<div class="inline-fields">' +
         '<div class="form-field" id="settings-window-field">' +
         '<label for="settings-window">Follow-up window (days)</label>' +
         '<input type="number" id="settings-window" min="1" step="1" inputmode="numeric" ' +
@@ -1014,138 +1043,31 @@
         '<span class="field-error" id="settings-window-error" hidden>Enter a positive whole number.</span>' +
         "</div>" +
         '<div class="form-field" id="settings-grace-field">' +
-        '<label for="settings-grace">Grace period (days)</label>' +
+        '<label for="settings-grace">Grace period for new contacts (days)</label>' +
         '<input type="number" id="settings-grace" min="1" step="1" inputmode="numeric" ' +
         'value="' + escapeHtml(String(graceDays)) + '" aria-describedby="settings-grace-error" />' +
         '<span class="field-error" id="settings-grace-error" hidden>Enter a positive whole number.</span>' +
         "</div>" +
+        "</div>" +
         '<div class="form-actions">' +
-        '<button type="button" class="secondary" id="settings-cancel">Cancel</button>' +
+        '<button type="button" class="secondary" id="settings-cancel">Reset</button>' +
         '<button type="submit" id="settings-save">Save</button>' +
         "</div>" +
-        "</form>"
+        "</form>" +
+        '<div class="status-line" id="follow-up-save-status" aria-live="polite"></div>'
       );
     }
 
-    // The Appearance section — a theme toggle plus a 10-thumbnail grid over
-    // the app-icon candidates preserved at .pHive/design/app-icon/renditions/
-    // (see that epic's brief for how they were generated). Selecting either
-    // control PUTs the full {theme, iconId} pair (server.ts's route wants
-    // both together, matching what GET / injects on every load) and applies
-    // immediately client-side via applyAppearance() below — the server-side
-    // injection in GET / is what makes a plain reload/reopen correct too,
-    // this is just for not needing one.
-    const ICON_CANDIDATE_COUNT = 10;
-    function appearanceSectionHtml(theme, iconId) {
-      const themeButtons = ["default", "brass"]
-        .map(
-          (t) =>
-            '<button type="button" class="secondary theme-option" data-theme-option="' + t + '" ' +
-            'aria-pressed="' + (t === theme) + '">' + (t === "default" ? "Default" : "Brass") + "</button>",
-        )
-        .join("");
-      const iconButtons = Array.from({ length: ICON_CANDIDATE_COUNT }, (_, i) => i + 1)
-        .map(
-          (n) =>
-            '<button type="button" class="icon-option" data-icon-id="' + n + '" ' +
-            'aria-pressed="' + (n === iconId) + '" aria-label="Icon option ' + n + '">' +
-            '<img src="/assets/icon-c' + n + '-32.png" alt="" width="32" height="32" /></button>',
-        )
-        .join("");
-      return (
-        '<div class="log-interaction-form" id="appearance-section">' +
-        '<h3 class="settings-section-title">Appearance</h3>' +
-        '<div class="form-error-banner" id="appearance-error" hidden></div>' +
-        '<div class="form-field">' +
-        '<label id="appearance-theme-label">Theme</label>' +
-        '<div class="theme-toggle" role="group" aria-labelledby="appearance-theme-label">' + themeButtons + "</div>" +
-        "</div>" +
-        '<div class="form-field">' +
-        '<label id="appearance-icon-label">App icon</label>' +
-        '<div class="icon-grid" role="group" aria-labelledby="appearance-icon-label">' + iconButtons + "</div>" +
-        "</div>" +
-        "</div>"
-      );
-    }
-
-    // Rewrites the <head> favicon links and the <html> data-theme attribute
-    // in place — the same values GET / would inject on a fresh load, just
-    // applied without one. Browsers cache favicons aggressively, so a tab
-    // that's already open may not visibly repaint until its next
-    // navigation/reload; that's a known browser limitation, not a bug here.
-    function applyAppearance(theme, iconId) {
-      if (theme === "brass") document.documentElement.setAttribute("data-theme", "brass");
-      else document.documentElement.removeAttribute("data-theme");
-      const linkSwaps = [
-        ['link[rel="icon"][sizes="any"]', "/assets/icon-c" + iconId + ".ico"],
-        ['link[rel="icon"][sizes="32x32"]', "/assets/icon-c" + iconId + "-32.png"],
-        ['link[rel="icon"][sizes="16x16"]', "/assets/icon-c" + iconId + "-16.png"],
-        ['link[rel="apple-touch-icon"]', "/assets/icon-c" + iconId + "-180.png"],
-      ];
-      for (const [selector, href] of linkSwaps) {
-        const el = document.querySelector(selector);
-        if (el) el.setAttribute("href", href);
-      }
-    }
-
-    // Tracks the settings page's current appearance selection so a save PUTs
-    // the full {theme, iconId} pair even though theme and icon are two
-    // separate button groups — the server route (and GET /'s injection)
-    // always wants both together.
-    function wireAppearanceSection(theme, iconId) {
-      let current = { theme, iconId };
-      const errorBanner = document.getElementById("appearance-error");
-
-      function setPressedState() {
-        document.querySelectorAll(".theme-option").forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(btn.dataset.themeOption === current.theme));
-        });
-        document.querySelectorAll(".icon-option").forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(Number(btn.dataset.iconId) === current.iconId));
-        });
-      }
-
-      async function save(next) {
-        const prev = current;
-        current = next;
-        setPressedState();
-        applyAppearance(current.theme, current.iconId);
-        try {
-          await putAppearanceSettings(current);
-          errorBanner.hidden = true;
-        } catch (err) {
-          // Revert on failure, matching the follow-up form's
-          // keep-the-page-usable-with-error behavior on save failure.
-          current = prev;
-          setPressedState();
-          applyAppearance(current.theme, current.iconId);
-          errorBanner.hidden = false;
-          errorBanner.textContent = "Couldn't save: " + err.message;
-        }
-      }
-
-      document.querySelectorAll(".theme-option").forEach((btn) => {
-        btn.addEventListener("click", () => save({ theme: btn.dataset.themeOption, iconId: current.iconId }));
-      });
-      document.querySelectorAll(".icon-option").forEach((btn) => {
-        btn.addEventListener("click", () => save({ theme: current.theme, iconId: Number(btn.dataset.iconId) }));
-      });
-    }
-
-    // The Autostart section — only ever rendered when GET /api/settings/
-    // autostart reports supported:true, i.e. running inside the packaged
-    // Electron app (src/electron/main.ts injects the real
-    // app.setLoginItemSettings-backed implementation; a plain `npm run
-    // shell` dev server has no OS concept of "autostart" at all, so there
-    // is nothing useful to show there — omitted entirely rather than shown
-    // disabled).
+    // Autostart: rendered only inside the packaged Electron app, which
+    // injects a real login-item implementation. The dev server has no such
+    // concept, so the section is omitted there rather than shown disabled.
     function autostartSectionHtml(enabled) {
       return (
-        '<div class="log-interaction-form" id="autostart-section">' +
-        '<h3 class="settings-section-title">Startup</h3>' +
+        '<div class="card" id="autostart-section">' +
+        '<h2 class="section-title">Startup</h2>' +
         '<label class="checkbox-field">' +
         '<input type="checkbox" id="autostart-toggle"' + (enabled ? " checked" : "") + " />" +
-        " Start rolodex at login" +
+        " Start rolodex when I log in" +
         "</label>" +
         "</div>"
       );
@@ -1160,9 +1082,7 @@
         try {
           await putAutostartSettings({ enabled: desired });
         } catch (err) {
-          // Revert the checkbox on failure rather than showing a
-          // checked/unchecked state that doesn't match what's actually
-          // registered with the OS.
+          // Revert so the box never disagrees with what the OS has.
           toggle.checked = !desired;
           console.error(err);
           showToast("Couldn't save: " + err.message, "error");
@@ -1172,43 +1092,36 @@
       });
     }
 
-    // The Google section — a real three-state account status line (Signed
-    // in / Client configured, not signed in / Not configured — computed
-    // server-side from GET /api/wizard/summary's googleConfigured +
-    // googleSignedIn, since googleConfigured alone can't distinguish
-    // "configured but never signed in" from "fully connected") plus a
-    // "Reconnect Google" entry point for establishing/re-establishing the
-    // connection without rerunning the first-run wizard. Reuses the exact
-    // same server route (POST /api/wizard/google/connect) and
-    // connecting/cancel/success/error UX pattern already proven by
-    // wizard.html's runConnect(). The reconnect-actions area starts empty —
-    // wireGoogleSection() (called right after this is dropped into the DOM)
-    // renders the idle button into it, so there is exactly one place that
-    // creates that button and attaches its listener.
+    // Google: a three-state status line (signed in / client configured /
+    // not configured), plus push and (re)connect. Pull lives in the top bar
+    // as "Sync now"; push overwrites data on Google, so it sits here, behind
+    // a confirmation.
     function googleAccountStatusText(status) {
       if (status === "signed-in") return { kind: "success", text: "✓ Signed in." };
       if (status === "configured") return { kind: "", text: "Client configured, not signed in yet." };
       return { kind: "", text: "Not configured." };
     }
-    function googleSectionHtml(status) {
+    function lastSyncText(sync) {
+      if (!sync) return "";
+      const when = (at) => { const d = relativeDay(at); return /^(Today|Yesterday)$/.test(d) ? d.toLowerCase() : d; };
+      const parts = [];
+      if (sync.lastPullAt) parts.push("last pulled " + when(sync.lastPullAt));
+      if (sync.lastPushAt) parts.push("last pushed " + when(sync.lastPushAt));
+      return parts.length ? " " + parts.join(", ").replace(/^l/, "L") + "." : " Not synced yet.";
+    }
+    function googleSectionHtml(status, sync) {
       const initial = googleAccountStatusText(status);
+      if (status === "signed-in") initial.text += escapeHtml(lastSyncText(sync));
       return (
-        '<div class="log-interaction-form" id="google-section">' +
-        '<h3 class="settings-section-title">Google account</h3>' +
+        '<div id="google-section">' +
+        '<p class="card-lede">Sync now, in the top bar, pulls your Google Contacts in. Your verdicts, angles and next steps stay local and survive every sync.</p>' +
         '<div class="status-line' + (initial.kind ? " " + initial.kind : "") + '" id="google-account-status">' + initial.text + "</div>" +
         '<div id="google-reconnect-status" class="status-line" aria-live="polite"></div>' +
-        '<div class="form-actions" id="google-reconnect-actions"></div>' +
+        '<div class="settings-actions" id="google-reconnect-actions"></div>' +
         "</div>"
       );
     }
 
-    // AbortController for an in-flight "Reconnect Google" request, if any —
-    // tracked at module scope (not just inside runReconnect()'s own
-    // closure) purely so a future caller could abort it from elsewhere; the
-    // settings page itself doesn't need to abort on navigate-away today
-    // since showGoogleStatus()'s own `if (!el) return` guard already makes
-    // a stale in-flight update after leaving the page a safe no-op, not a
-    // crash.
     let reconnectController = null;
 
     function showGoogleStatus(kind, html) {
@@ -1218,11 +1131,16 @@
       el.innerHTML = html;
     }
 
-    function setGoogleActionsIdle() {
+    function setGoogleActionsIdle(status) {
       const actions = document.getElementById("google-reconnect-actions");
       if (!actions) return;
-      actions.innerHTML = '<button type="button" class="secondary" id="reconnect-google-btn">Reconnect Google</button>';
+      const connected = status === "signed-in";
+      actions.innerHTML =
+        '<button type="button" class="secondary" id="reconnect-google-btn">' + (connected ? "Reconnect Google" : "Connect Google") + "</button>" +
+        (connected ? '<button type="button" class="secondary" id="push-google">Push all to Google…</button>' : "");
       document.getElementById("reconnect-google-btn").addEventListener("click", runReconnect);
+      const push = document.getElementById("push-google");
+      if (push) push.addEventListener("click", () => runPush(push));
     }
 
     function setGoogleActionsConnecting() {
@@ -1234,20 +1152,33 @@
       });
     }
 
-    // Runs the real OAuth loopback consent flow via the same
-    // POST /api/wizard/google/connect route the wizard's Google-connect
-    // step uses (src/shell/server.ts), and the same abort-propagation
-    // guarantee: aborting `controller` here aborts this fetch, which (per
-    // api()'s plain `await fetch(...)`) rejects with an AbortError that
-    // this function distinguishes from a real failure below — the server
-    // side of that guarantee (req.on("close") -> AbortSignal ->
-    // connectGoogleAccount) is entirely inside the shared route and does
-    // not change based on which UI called it.
+    async function runPush(btn) {
+      if (!confirm("Push every local contact to Google Contacts? This may create or overwrite contacts there.")) return;
+      btn.disabled = true;
+      btn.textContent = "Pushing…";
+      try {
+        const result = await pushGoogle();
+        const message =
+          "Pushed " + result.pushed + " contact" + (result.pushed === 1 ? "" : "s") +
+          " to Google (" + result.created + " new, " + result.updated + " updated).";
+        if (result.errors.length) {
+          showToast(message + " " + result.errors.length + " failed: " + result.errors.map((e) => (e.untrusted?.name?.value ?? e.name) + " (" + e.error + ")").join("; "), "error");
+        } else {
+          showToast(message, "success");
+        }
+      } catch (err) {
+        showToast("Push failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Push all to Google…";
+      }
+    }
+
+    // Runs the real OAuth loopback consent flow through the same route the
+    // wizard uses (POST /api/wizard/google/connect). Aborting the fetch
+    // aborts the server-side flow; an AbortError is a cancel, not a failure.
     async function runReconnect() {
-      showGoogleStatus(
-        "checking",
-        '<span class="spinner" aria-hidden="true"></span> Connecting… waiting for you to finish in your browser.',
-      );
+      showGoogleStatus("checking", '<span class="spinner" aria-hidden="true"></span> Connecting… finish signing in in your browser.');
       setGoogleActionsConnecting();
       const controller = new AbortController();
       reconnectController = controller;
@@ -1255,51 +1186,38 @@
         await api("/api/wizard/google/connect", { method: "POST", signal: controller.signal });
         reconnectController = null;
         showGoogleStatus("success", "&#10003; Google account connected.");
-        setGoogleActionsIdle();
-        // A successful connect means a fresh token was just stored — update
-        // the account-status line in place rather than re-fetching the
-        // whole wizard summary just for this one field.
+        setGoogleActionsIdle("signed-in");
         const statusEl = document.getElementById("google-account-status");
         if (statusEl) {
           const signedIn = googleAccountStatusText("signed-in");
-          statusEl.className = "status-line" + (signedIn.kind ? " " + signedIn.kind : "");
+          statusEl.className = "status-line " + signedIn.kind;
           statusEl.textContent = signedIn.text;
         }
       } catch (err) {
         reconnectController = null;
         if (err && err.name === "AbortError") {
-          showGoogleStatus("", "Connection canceled. You can try connecting again whenever you're ready.");
+          showGoogleStatus("", "Connection canceled. You can try again whenever you're ready.");
         } else {
           showGoogleStatus("error", escapeHtml((err && err.message) || "Something went wrong connecting your Google account."));
         }
-        setGoogleActionsIdle();
+        setGoogleActionsIdle("configured");
       }
     }
 
-    function wireGoogleSection() {
-      setGoogleActionsIdle();
-    }
-
-    // The Database location section — new this epic, not migrated from
-    // anywhere. Reuses the wizard's own GET/POST /api/wizard/database +
-    // POST .../reset routes verbatim (same writable-check gate: a rejected
-    // candidate never overwrites a working override). Unlike the wizard,
-    // this can never take effect live — `Store`/`secrets` are both
-    // memoized for the server process's lifetime (see the epic's design
-    // discussion) — so a successful change/reset shows a persistent
-    // "restart to apply" note instead of implying anything happened
-    // immediately.
+    // Database location: reuses the wizard's routes (same writable-check
+    // gate). Store is memoized per process, so a change applies next launch.
     function databaseSectionHtml() {
       return (
-        '<div class="log-interaction-form" id="database-section">' +
-        '<h3 class="settings-section-title">Database location</h3>' +
+        '<div class="card" id="database-section">' +
+        '<h2 class="section-title">Database location</h2>' +
+        '<p class="card-lede">Your whole rolodex is this one SQLite file. Back it up or move it whenever you like.</p>' +
         '<div class="settings-path-value" id="db-path-display">Checking&hellip;</div>' +
         '<div class="status-line" id="db-status" aria-live="polite"></div>' +
-        '<div class="form-actions">' +
-        '<button type="button" class="secondary" id="db-change-toggle">Change&hellip;</button>' +
+        '<div class="settings-actions">' +
+        '<button type="button" class="secondary" id="db-change-toggle" aria-expanded="false" aria-controls="db-change-panel">Change location&hellip;</button>' +
         '<button type="button" class="secondary" id="db-reset" hidden>Reset to default</button>' +
         "</div>" +
-        '<div class="form-field" id="db-change-panel" hidden>' +
+        '<div class="form-field" id="db-change-panel" hidden style="margin-top:12px">' +
         '<label for="db-path-input">New location (full file path)</label>' +
         '<input type="text" id="db-path-input" autocomplete="off" spellcheck="false" />' +
         '<div class="form-actions"><button type="button" id="db-path-apply">Check this location</button></div>' +
@@ -1318,7 +1236,7 @@
       const pathInput = document.getElementById("db-path-input");
       const applyNote = document.getElementById("db-apply-note");
 
-      function paint(result) {
+      function paintDb(result) {
         display.textContent = result.path;
         resetBtn.hidden = result.isDefault;
         if (result.writable) {
@@ -1334,52 +1252,47 @@
 
       changeToggle.addEventListener("click", () => {
         changePanel.hidden = !changePanel.hidden;
+        changeToggle.setAttribute("aria-expanded", String(!changePanel.hidden));
         if (!changePanel.hidden) pathInput.focus();
       });
 
       document.getElementById("db-path-apply").addEventListener("click", async () => {
         const candidate = pathInput.value.trim();
         if (!candidate) return;
-        status.className = "status-line";
+        status.className = "status-line checking";
         status.textContent = "Checking…";
         const result = await postDbLocation(candidate);
-        paint(result);
+        paintDb(result);
         if (result.writable) {
           applyNote.hidden = false;
           pathInput.value = "";
           changePanel.hidden = true;
+          changeToggle.setAttribute("aria-expanded", "false");
         }
       });
 
       resetBtn.addEventListener("click", async () => {
         if (!confirm("Reset the database location to the default path? This only changes where rolodex looks for data — it doesn't move or delete anything.")) return;
-        status.className = "status-line";
+        status.className = "status-line checking";
         status.textContent = "Checking…";
         const result = await postDbLocationReset();
-        paint(result);
+        paintDb(result);
         applyNote.hidden = false;
       });
 
-      getDbLocation().then(paint).catch((err) => {
+      getDbLocation().then(paintDb).catch((err) => {
         status.className = "status-line error";
         status.textContent = "Couldn't load: " + err.message;
       });
     }
 
-    // The Secrets backend section — new this epic, not migrated from
-    // anywhere. Only ever rendered when Portunus is actually available
-    // (same convention as the Autostart section: omitted entirely, not
-    // shown with a single disabled option, when there's no real choice to
-    // make) — reuses GET /api/wizard/secrets-backends (now also reporting
-    // currentBackend) and POST /api/wizard/secrets-backend-choice verbatim.
-    // No live secrets-check/troubleshooting UI here — that's the wizard's
-    // heavier first-run verification flow; this section is just the
-    // choice itself, same "restart to apply" note as the Database section
-    // since the choice can't take effect mid-process either.
+    // Secrets backend: rendered only when Portunus is available (no real
+    // choice otherwise). Applies next launch, like the database location.
     function secretsBackendSectionHtml(current) {
       return (
-        '<div class="log-interaction-form" id="secrets-backend-section">' +
-        '<h3 class="settings-section-title">Secrets backend</h3>' +
+        '<div class="card" id="secrets-backend-section">' +
+        '<h2 class="section-title">Secrets backend</h2>' +
+        '<p class="card-lede">Where your Google sign-in is kept. Never in a file, an env var or a log.</p>' +
         '<div class="backend-toggle" role="group" aria-label="Secrets backend">' +
         '<button type="button" class="secondary backend-option" data-backend-option="keychain" ' +
         'aria-pressed="' + (current === "keychain") + '">macOS Keychain</button>' +
@@ -1407,7 +1320,6 @@
             await postSecretsBackendChoice(backend);
             applyNote.hidden = false;
           } catch (err) {
-            // Revert on failure — nothing was actually persisted.
             current = prev;
             setPressed(current);
             console.error(err);
@@ -1417,92 +1329,59 @@
       });
     }
 
-    function rowHtml(c) {
-      const meta = verdictMeta(c.verdict);
-      const next = c.nextStep || "";
-      const truncated = next.length > 40 ? next.slice(0, 40) + "…" : next;
-      return (
-        '<tr tabindex="0" data-id="' + escapeHtml(c.id) + '">' +
-        "<td>" + escapeHtml(c.name) + "</td>" +
-        "<td>" + escapeHtml(c.org || "") + "</td>" +
-        '<td><span class="verdict-badge verdict-' + escapeHtml(c.verdict) + '">' +
-        meta.icon + " " + meta.label +
-        "</span></td>" +
-        '<td class="next-step" title="' + escapeHtml(next) + '">' + escapeHtml(truncated) + "</td>" +
-        "</tr>"
-      );
-    }
-
-    // ---- Settings view ----------------------------------------------------
-    // Replaces the old gear-icon popover with a real, navigable screen —
-    // same router/topbar/#content pattern renderList/renderDetail/renderForm
-    // already use, not a separate served page (see the settings-account-
-    // screen epic's design discussion for why). Sections land here one epic
-    // story at a time; today it's Follow-up + Appearance, migrated as-is
-    // from the popover's own HTML-builder/wiring functions (now top-level,
-    // shared with the still-present-but-dead popover code).
     async function renderSettings() {
-      setTopbar({
-        left: '<button class="back-link" id="back-link">&larr; Contacts</button>',
-        right: "",
-      });
-      document.getElementById("back-link").addEventListener("click", () => navigate("#/"));
-
-      content.innerHTML =
+      setTitle("Settings");
+      paint(
         '<div class="settings-page">' +
-        "<h1>Settings</h1>" +
-        '<p class="settings-subtitle">Follow-up window, appearance, and account settings.</p>' +
-        '<section aria-labelledby="follow-up-heading">' +
-        '<h2 class="settings-section-title" id="follow-up-heading">Follow-up window</h2>' +
-        '<div id="follow-up-section-body">Loading&hellip;</div>' +
-        "</section>" +
-        '<section>' +
-        '<div id="appearance-section-body">Loading&hellip;</div>' +
-        "</section>" +
-        '<section>' +
-        '<div id="autostart-section-body"></div>' +
-        "</section>" +
-        '<section>' +
+        '<div class="page-head"><div><h1>Settings</h1>' +
+        '<p class="page-sub">Google sync, follow-ups and where your data lives.</p></div></div>' +
+        '<section class="card" aria-labelledby="google-heading">' +
+        '<h2 class="section-title" id="google-heading">Google Contacts</h2>' +
         '<div id="google-section-body">Loading&hellip;</div>' +
         "</section>" +
-        '<section>' + databaseSectionHtml() + "</section>" +
-        '<section>' +
-        '<div id="secrets-backend-section-body"></div>' +
+        '<section class="card" aria-labelledby="follow-up-heading">' +
+        '<h2 class="section-title" id="follow-up-heading">Follow-ups</h2>' +
+        '<div id="follow-up-section-body">Loading&hellip;</div>' +
         "</section>" +
-        "</div>";
+        "<section>" + databaseSectionHtml() + "</section>" +
+        '<section id="autostart-section-body"></section>' +
+        '<section id="secrets-backend-section-body"></section>' +
+        '<section class="card" aria-labelledby="help-heading">' +
+        '<h2 class="section-title" id="help-heading">Help</h2>' +
+        '<p class="card-lede">How Rolodex works, its MCP tools and the CLI are on the ' +
+        '<a href="https://mdostal.github.io/rolodex/" target="_blank" rel="noopener">Rolodex site</a>. ' +
+        'Found a bug? <a href="https://github.com/mdostal/rolodex/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>. ' +
+        'Press <kbd>?</kbd> anywhere for keyboard shortcuts.</p>' +
+        "</section>" +
+        "</div>",
+      );
 
-      let saved = { windowDays: 30, graceDays: 14 };
-      try {
-        saved = await getFollowUpSettings();
-      } catch (err) {
-        console.error(err);
-      }
+      // Independent sections load in parallel; each fills its own slot.
+      const followUpP = getFollowUpSettings().catch((err) => { console.error(err); return { windowDays: 30, graceDays: 14 }; });
+      const autostartP = getAutostartSettings().catch((err) => { console.error(err); return { supported: false, enabled: false }; });
+      const summaryP = getWizardSummary().catch((err) => { console.error(err); return null; });
+      const backendsP = getSecretsBackends().catch((err) => { console.error(err); return null; });
+      wireDatabaseSection();
 
-      const body = document.getElementById("follow-up-section-body");
-      body.innerHTML =
-        settingsFormHtml(saved.windowDays, saved.graceDays) +
-        '<div class="status-line" id="follow-up-save-status" aria-live="polite"></div>';
-
+      let saved = await followUpP;
+      document.getElementById("follow-up-section-body").innerHTML = followUpSectionHtml(saved.windowDays, saved.graceDays);
       const windowInput = document.getElementById("settings-window");
       const graceInput = document.getElementById("settings-grace");
       const statusEl = document.getElementById("follow-up-save-status");
-
       function setStatus(kind, text) {
         statusEl.className = "status-line" + (kind ? " " + kind : "");
         statusEl.textContent = text;
       }
-
       function validatePositiveInt(input, fieldId, errorId) {
         const raw = input.value.trim();
-        const n = Number(raw);
-        const valid = raw !== "" && Number.isInteger(n) && n > 0;
+        const num = Number(raw);
+        const valid = raw !== "" && Number.isInteger(num) && num > 0;
         document.getElementById(fieldId).classList.toggle("invalid", !valid);
         document.getElementById(errorId).hidden = valid;
         if (valid) input.removeAttribute("aria-invalid");
         else input.setAttribute("aria-invalid", "true");
-        return valid ? n : null;
+        return valid ? num : null;
       }
-
       document.getElementById("settings-cancel").addEventListener("click", () => {
         windowInput.value = saved.windowDays;
         graceInput.value = saved.graceDays;
@@ -1510,7 +1389,6 @@
         validatePositiveInt(graceInput, "settings-grace-field", "settings-grace-error");
         setStatus("", "");
       });
-
       document.getElementById("settings-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const windowDays = validatePositiveInt(windowInput, "settings-window-field", "settings-window-error");
@@ -1525,6 +1403,7 @@
           await putFollowUpSettings({ windowDays, graceDays });
           saved = { windowDays, graceDays };
           setStatus("success", "Saved.");
+          refreshFollowUpCount();
         } catch (err) {
           setStatus("error", "Couldn't save: " + err.message);
         } finally {
@@ -1532,61 +1411,28 @@
         }
       });
 
-      let appearance = { theme: "default", iconId: 6 };
-      try {
-        appearance = await getAppearanceSettings();
-      } catch (err) {
-        console.error(err);
-      }
-      document.getElementById("appearance-section-body").innerHTML = appearanceSectionHtml(appearance.theme, appearance.iconId);
-      wireAppearanceSection(appearance.theme, appearance.iconId);
+      const summary = await summaryP;
+      const googleStatus = summary && summary.googleSignedIn ? "signed-in" : summary && summary.googleConfigured ? "configured" : "not-configured";
+      document.getElementById("google-section-body").innerHTML = googleSectionHtml(googleStatus, summary && summary.googleSync);
+      setGoogleActionsIdle(googleStatus);
 
-      let autostart = { supported: false, enabled: false };
-      try {
-        autostart = await getAutostartSettings();
-      } catch (err) {
-        console.error(err);
-      }
+      const autostart = await autostartP;
       if (autostart.supported) {
         document.getElementById("autostart-section-body").innerHTML = autostartSectionHtml(autostart.enabled);
         wireAutostartSection();
       }
 
-      let googleStatus = "not-configured";
-      try {
-        const summary = await getWizardSummary();
-        googleStatus = summary.googleSignedIn ? "signed-in" : summary.googleConfigured ? "configured" : "not-configured";
-      } catch (err) {
-        console.error(err);
-      }
-      document.getElementById("google-section-body").innerHTML = googleSectionHtml(googleStatus);
-      wireGoogleSection();
-
-      wireDatabaseSection();
-
-      try {
-        const backends = await getSecretsBackends();
-        if (backends.portunusAvailable) {
-          document.getElementById("secrets-backend-section-body").innerHTML = secretsBackendSectionHtml(backends.currentBackend);
-          wireSecretsBackendSection(backends.currentBackend);
-        }
-      } catch (err) {
-        console.error(err);
+      const backends = await backendsP;
+      if (backends && backends.portunusAvailable) {
+        document.getElementById("secrets-backend-section-body").innerHTML = secretsBackendSectionHtml(backends.currentBackend);
+        wireSecretsBackendSection(backends.currentBackend);
       }
     }
 
-    // ---- Detail view ----------------------------------------------------------
+    // ---- Contact page ---------------------------------------------------------
     async function renderDetail(id) {
-      setTopbar({
-        left: '<button class="back-link" id="back-link">&larr; Back to contacts</button>',
-        right: '<button class="danger secondary" id="delete-top">Delete</button><button id="edit-top">Edit</button>',
-      });
-      document.getElementById("back-link").addEventListener("click", () => navigate("#/"));
-
-      // Shown immediately, before the fetch — without this, a slow load
-      // just displays whatever the previous view was until getContact()
-      // resolves (flashes blank/stale, not "loading").
-      content.innerHTML = '<div class="status-line"><span class="spinner" aria-hidden="true"></span> Loading…</div>';
+      // Shown before the fetch, so a slow load never shows the previous view.
+      content.innerHTML = loadingHtml();
 
       let contact;
       try {
@@ -1595,7 +1441,6 @@
         renderNotFound();
         return;
       }
-
       let history = [];
       try {
         history = await getInteractions(id);
@@ -1603,125 +1448,123 @@
         console.error(err);
       }
 
-      document.getElementById("edit-top").addEventListener("click", () =>
-        navigate("#/contact/" + encodeURIComponent(id) + "/edit"),
-      );
-      document.getElementById("delete-top").addEventListener("click", async () => {
-        if (!confirm('Delete "' + contact.name + '" and their interaction history? This cannot be undone.')) return;
-        const btn = document.getElementById("delete-top");
-        btn.disabled = true;
-        try {
-          await deleteContact(id);
-          navigate("#/");
-        } catch (err) {
-          btn.disabled = false;
-          showToast("Couldn't delete: " + err.message, "error");
-        }
-      });
-
+      setTitle(contact.name);
       const tags = contact.tags || [];
-      content.innerHTML =
-        '<div class="detail-header">' +
-        "<h1>" + escapeHtml(contact.name) + "</h1>" +
-        '<p class="subordinate">' + escapeHtml([contact.role, contact.org].filter(Boolean).join(" · ")) + "</p>" +
-        "</div>" +
-        '<div class="detail-columns">' +
-        '<div class="col">' +
-        "<h2>Contact info</h2>" +
-        fieldRow("Email", contact.email) +
-        fieldRow("Phone", contact.phone) +
-        fieldRow("Met", contact.met) +
-        "<h2>About</h2>" +
-        fieldRow("What", contact.what) +
+      const sub = [contact.role, contact.org].filter(Boolean).join(" · ");
+      const details =
+        fieldRow("Email", contact.email, contact.email ? "mailto:" + contact.email : "") +
+        fieldRow("Phone", contact.phone, contact.phone ? "tel:" + contact.phone.replace(/[^\d+]/g, "") : "") +
+        fieldRow("Guest location", contact.untrusted?.met?.where?.value) +
+        fieldRow("Met at", contact.metAt && eventLabel(contact.metAt), "/networking") +
+        fieldRow("Does", contact.what) +
         fieldRow("Angle", contact.angle) +
-        "<h2>Tags</h2>" +
         (tags.length
-          ? '<ul class="tag-list" aria-label="Tags: ' + escapeHtml(tags.join(", ")) + '">' +
-            tags.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") +
-            "</ul>"
-          : '<p class="value" style="color:var(--muted)">No tags</p>') +
-        "</div>" +
-        '<div class="col">' +
+          ? '<div class="field-row"><span class="label">Tags</span><ul class="tag-list" aria-label="Tags">' +
+            tags.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>"
+          : "");
+      paint(
+        '<a class="back-link" id="back-link" href="/">&larr; Contacts</a>' +
+        '<header class="person-head">' + avatarHtml(contact.name, true) +
+        '<div class="person-id"><h1>' + escapeHtml(contact.name) + "</h1>" +
+        (sub ? '<p class="person-sub">' + escapeHtml(sub) + "</p>" : "") + "</div>" +
+        '<a class="button secondary" id="edit-top" href="' + contactHref(id) + '/edit">Edit</a>' +
+        "</header>" +
+        '<div class="detail-grid">' +
+        '<section class="card area-log" aria-labelledby="log-heading">' +
+        '<h2 id="log-heading">Log a touchpoint</h2>' +
+        logInteractionFormHtml() +
+        "</section>" +
+        '<section class="card area-rel" aria-labelledby="verdict-heading">' +
         '<h2 id="verdict-heading">Verdict</h2>' +
         '<div class="verdict-picker" role="radiogroup" aria-labelledby="verdict-heading" id="verdict-picker"></div>' +
-        '<div class="status-line" id="verdict-status" aria-live="polite"></div>' +
+        '<div class="status-line verdict-hint" id="verdict-status" aria-live="polite"></div>' +
+        verdictHelpHtml() +
         '<div class="next-step-field">' +
         '<label for="next-step-input">Next step</label>' +
-        '<input id="next-step-input" type="text" value="' + escapeHtml(contact.nextStep || "") + '" />' +
+        '<input id="next-step-input" type="text" placeholder="e.g. Send the proposal by Friday" value="' + escapeHtml(contact.nextStep || "") + '" />' +
         '<div class="status-line" id="next-step-status" aria-live="polite"></div>' +
         "</div>" +
-        '<div class="interactions-panel">' +
-        '<div class="interactions-header">' +
-        '<h2 id="interactions-heading">' + (history.length ? "Interactions (" + history.length + ")" : "Interactions") + "</h2>" +
-        '<button type="button" class="secondary" id="log-interaction-toggle" aria-expanded="false" aria-controls="log-interaction-form-wrap">+ Log interaction</button>' +
-        "</div>" +
-        '<div id="log-interaction-form-wrap"></div>' +
+        "</section>" +
+        '<section class="history area-history" aria-labelledby="interactions-heading">' +
+        '<h2 id="interactions-heading"></h2>' +
         '<div id="interaction-history-wrap"></div>' +
-        "</div>" +
-        "</div>" +
-        "</div>";
+        "</section>" +
+        '<section class="card area-details" aria-labelledby="details-heading">' +
+        '<h2 id="details-heading">Details</h2>' +
+        (details || '<p class="card-lede">No details yet. <a href="' + contactHref(id) + '/edit">Add email, phone or notes</a>.</p>') +
+        "</section>" +
+        "</div>",
+      );
 
       wireVerdictPicker(contact);
       wireNextStepField(contact);
       wireInteractionsPanel(contact, history);
     }
 
-    function fieldRow(label, value) {
+    function fieldRow(label, value, href) {
       if (!value) return "";
+      const v = escapeHtml(value);
       return (
-        '<p class="field-row"><span class="label">' + escapeHtml(label) + ":</span> " +
-        '<span class="value">' + escapeHtml(value) + "</span></p>"
+        '<p class="field-row"><span class="label">' + escapeHtml(label) + "</span> " +
+        '<span class="value">' + (href ? '<a href="' + escapeHtml(href) + '">' + v + "</a>" : v) + "</span></p>"
       );
     }
 
-    function wireVerdictPicker(contact) {
-      const picker = document.getElementById("verdict-picker");
-      const status = document.getElementById("verdict-status");
-      let current = contact.verdict;
+    function verdictPillsHtml(current) {
+      return VERDICTS.map(
+        (v) =>
+          '<span role="radio" tabindex="' + (v.value === current ? "0" : "-1") + '" ' +
+          'aria-checked="' + (v.value === current ? "true" : "false") + '" ' +
+          'data-value="' + v.value + '" title="' + v.hint + '"><span aria-hidden="true">' + v.icon + "</span> " + v.label + "</span>",
+      ).join("");
+    }
 
-      function draw() {
-        picker.innerHTML = VERDICTS.map(
-          (v) =>
-            '<span role="radio" tabindex="' + (v.value === current ? "0" : "-1") + '" ' +
-            'aria-checked="' + (v.value === current ? "true" : "false") + '" ' +
-            'data-value="' + v.value + '">' + v.icon + " " + v.label + "</span>",
-        ).join("");
-      }
-      draw();
-
-      async function choose(value) {
-        if (value === current) return;
-        const previous = current;
-        current = value;
-        draw();
-        picker.querySelector('[data-value="' + value + '"]').focus();
-        status.className = "status-line";
-        status.textContent = "Saving…";
-        try {
-          await patchVerdict(contact.id, value);
-          status.className = "status-line";
-          status.textContent = "";
-          showToast("Saved.", "success");
-        } catch (err) {
-          current = previous;
-          draw();
-          status.className = "status-line error";
-          status.textContent = "Failed to save: " + err.message;
-        }
-      }
-
-      picker.addEventListener("click", (e) => {
-        const el = e.target.closest('[role="radio"]');
-        if (el) choose(el.getAttribute("data-value"));
+    // Pill radio group: click, or arrow keys to move and pick (roving tabindex).
+    function wirePills(el, getCurrent, choose) {
+      el.addEventListener("click", (e) => {
+        const pill = e.target.closest('[role="radio"]');
+        if (pill) choose(pill.getAttribute("data-value"));
       });
-      picker.addEventListener("keydown", (e) => {
-        const idx = VERDICTS.findIndex((v) => v.value === current);
+      el.addEventListener("keydown", (e) => {
+        const idx = VERDICTS.findIndex((v) => v.value === getCurrent());
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           e.preventDefault();
           choose(VERDICTS[(idx + 1) % VERDICTS.length].value);
         } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
           e.preventDefault();
           choose(VERDICTS[(idx - 1 + VERDICTS.length) % VERDICTS.length].value);
+        }
+      });
+    }
+
+    function wireVerdictPicker(contact) {
+      const picker = document.getElementById("verdict-picker");
+      const status = document.getElementById("verdict-status");
+      let current = contact.verdict;
+      // The line under the pills says what the current verdict means, and
+      // doubles as the save status ("Saving…", or an error) while one is in flight.
+      const showHint = () => { status.className = "status-line verdict-hint"; status.textContent = verdictMeta(current).hint; };
+      const draw = () => { picker.innerHTML = verdictPillsHtml(current); };
+      draw();
+      showHint();
+
+      wirePills(picker, () => current, async (value) => {
+        if (value === current) return;
+        const previous = current;
+        current = value;
+        draw();
+        picker.querySelector('[data-value="' + value + '"]').focus();
+        status.className = "status-line checking";
+        status.textContent = "Saving…";
+        try {
+          await patchVerdict(contact.id, value);
+          showHint();
+          showToast("Saved.", "success");
+        } catch (err) {
+          current = previous;
+          draw();
+          status.className = "status-line error";
+          status.textContent = "Failed to save: " + err.message;
         }
       });
     }
@@ -1734,7 +1577,7 @@
       async function commit() {
         const value = input.value;
         if (value === lastSaved) return;
-        status.className = "status-line";
+        status.className = "status-line checking";
         status.textContent = "Saving…";
         try {
           await patchNextStep(contact.id, value);
@@ -1742,6 +1585,7 @@
           status.className = "status-line";
           status.textContent = "";
           showToast("Saved.", "success");
+          refreshFollowUpCount();
         } catch (err) {
           status.className = "status-line error";
           status.textContent = "Failed to save: " + err.message;
@@ -1760,16 +1604,17 @@
       });
     }
 
-    // ---- Log-interaction disclosure + history --------------------------------
-    const HISTORY_PAGE_SIZE = 5;
+    // ---- Log composer + history ---------------------------------------------
+    const HISTORY_PAGE_SIZE = 6;
 
-    function interactionRowHtml(i) {
+    function interactionRowHtml(i, fresh) {
       const meta = channelMeta(i.channel);
       return (
-        '<li class="interaction-row">' +
-        '<span class="channel-badge">' + meta.icon + " " + escapeHtml(meta.label) + "</span>" +
-        '<div class="interaction-body">' +
-        '<div class="interaction-date">' + escapeHtml(formatInteractionDate(i.at)) + "</div>" +
+        '<li class="interaction-row' + (fresh ? " fresh" : "") + '">' +
+        '<span class="dot" aria-hidden="true">' + meta.icon + "</span>" +
+        "<div>" +
+        '<div class="interaction-meta"><strong>' + escapeHtml(meta.label) + "</strong> · " +
+        '<time datetime="' + escapeHtml(i.at) + '">' + escapeHtml(formatInteractionDate(i.at)) + "</time></div>" +
         '<div class="interaction-note">' + escapeHtml(i.note) + "</div>" +
         "</div>" +
         "</li>"
@@ -1778,30 +1623,24 @@
 
     function logInteractionFormHtml() {
       return (
-        '<form class="log-interaction-form" id="log-interaction-form" aria-labelledby="interactions-heading" novalidate>' +
+        '<form id="log-interaction-form" aria-labelledby="log-heading" novalidate>' +
         '<div class="form-error-banner" id="log-form-error" hidden></div>' +
-        "<fieldset>" +
-        '<legend id="log-channel-legend">Channel</legend>' +
-        '<div class="channel-picker" role="radiogroup" aria-labelledby="log-channel-legend">' +
+        '<fieldset class="channel-picker">' +
+        '<legend class="sr-only">Channel</legend>' +
         CHANNELS.map(
           (c) =>
             '<label><input type="radio" name="log-channel" value="' + c.value + '"' +
-            (c.value === "other" ? " checked" : "") + " /> <span>" + c.icon + " " + escapeHtml(c.label) + "</span></label>",
+            (c.value === "call" ? " checked" : "") + ' /><span aria-hidden="true">' + c.icon + "</span> " + escapeHtml(c.label) + "</label>",
         ).join("") +
-        "</div>" +
         "</fieldset>" +
-        '<div class="form-field">' +
-        '<label for="log-date">Date</label>' +
-        '<input type="date" id="log-date" value="' + todayIso() + '" />' +
+        '<div class="form-field" id="log-note-field" style="margin-bottom:0">' +
+        '<label for="log-note">What happened? <span class="required" aria-hidden="true">*</span></label>' +
+        '<textarea id="log-note" required aria-required="true" aria-describedby="log-note-error" placeholder="e.g. Coffee chat. Wants an intro to their CTO in January."></textarea>' +
+        '<span class="field-error" id="log-note-error" hidden>Write a short note about the touchpoint.</span>' +
         "</div>" +
-        '<div class="form-field" id="log-note-field">' +
-        '<label for="log-note">Note <span class="required" aria-hidden="true">*</span></label>' +
-        '<textarea id="log-note" required aria-required="true" aria-describedby="log-note-error"></textarea>' +
-        '<span class="field-error" id="log-note-error" hidden>Note is required.</span>' +
-        "</div>" +
-        '<div class="form-actions">' +
-        '<button type="button" class="secondary" id="log-cancel">Cancel</button>' +
-        '<button type="submit" id="log-save">Save</button>' +
+        '<div class="log-row">' +
+        '<div class="form-field"><label for="log-date">Date</label><input type="date" id="log-date" value="' + todayIso() + '" /></div>' +
+        '<button type="submit" id="log-save">Log touchpoint</button>' +
         "</div>" +
         "</form>"
       );
@@ -1810,30 +1649,22 @@
     function wireInteractionsPanel(contact, initialHistory) {
       let history = initialHistory.slice();
       let expanded = false;
-      let formOpen = false;
-
       const heading = document.getElementById("interactions-heading");
-      const toggleBtn = document.getElementById("log-interaction-toggle");
-      const formWrap = document.getElementById("log-interaction-form-wrap");
       const historyWrap = document.getElementById("interaction-history-wrap");
+      const form = document.getElementById("log-interaction-form");
+      const noteEl = document.getElementById("log-note");
 
-      function updateHeading() {
-        heading.textContent = history.length ? "Interactions (" + history.length + ")" : "Interactions";
-      }
-
-      function renderHistory() {
+      function renderHistory(freshId) {
+        heading.textContent = history.length ? "History (" + history.length + ")" : "History";
         if (history.length === 0) {
-          historyWrap.innerHTML =
-            '<p class="empty-history">No interactions logged yet. Record your first touchpoint above.</p>';
+          historyWrap.innerHTML = '<p class="empty-history">No touchpoints yet. Log the first one above.</p>';
           return;
         }
         const visible = expanded ? history : history.slice(0, HISTORY_PAGE_SIZE);
         const remaining = history.length - visible.length;
         historyWrap.innerHTML =
-          '<ul class="interaction-history">' + visible.map(interactionRowHtml).join("") + "</ul>" +
-          (remaining > 0
-            ? '<button type="button" class="show-more-link" id="show-more-interactions">Show ' + remaining + " more</button>"
-            : "");
+          '<ul class="interaction-history">' + visible.map((i) => interactionRowHtml(i, i.id === freshId)).join("") + "</ul>" +
+          (remaining > 0 ? '<button type="button" class="link" id="show-more-interactions">Show ' + remaining + " more</button>" : "");
         const showMoreBtn = document.getElementById("show-more-interactions");
         if (showMoreBtn) {
           showMoreBtn.addEventListener("click", () => {
@@ -1843,95 +1674,57 @@
         }
       }
 
-      function wireForm() {
-        const form = document.getElementById("log-interaction-form");
-        const noteEl = document.getElementById("log-note");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const noteField = document.getElementById("log-note-field");
+        const noteError = document.getElementById("log-note-error");
+        const note = noteEl.value.trim();
+        if (!note) {
+          noteField.classList.add("invalid");
+          noteEl.setAttribute("aria-invalid", "true");
+          noteError.hidden = false;
+          noteEl.focus();
+          return;
+        }
+        noteField.classList.remove("invalid");
+        noteEl.removeAttribute("aria-invalid");
+        noteError.hidden = true;
 
-        document.getElementById("log-cancel").addEventListener("click", () => closeForm());
+        const channelEl = form.querySelector('input[name="log-channel"]:checked');
+        const dateEl = document.getElementById("log-date");
+        const payload = { note, channel: channelEl ? channelEl.value : "other", at: dateEl.value || todayIso() };
+        const errorBanner = document.getElementById("log-form-error");
+        const saveBtn = document.getElementById("log-save");
+        saveBtn.disabled = true;
+        try {
+          const created = await postInteraction(contact.id, payload);
+          errorBanner.hidden = true;
+          history = [created, ...history];
+          renderHistory(created.id);
+          // Clear and keep the composer ready for a second note.
+          noteEl.value = "";
+          dateEl.value = todayIso();
+          showToast("Touchpoint logged.", "success");
+          refreshFollowUpCount();
+          clearTimeout(saveBtn._doneTimer);
+          saveBtn.classList.add("done");
+          saveBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="check-path" d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Logged';
+          saveBtn._doneTimer = setTimeout(() => { saveBtn.classList.remove("done"); saveBtn.textContent = "Log touchpoint"; }, 1600);
+        } catch (err) {
+          // Keep what they typed; say what went wrong above the form.
+          errorBanner.hidden = false;
+          errorBanner.textContent = "Couldn't save: " + err.message;
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
 
-        form.addEventListener("submit", async (e) => {
+      // Enter in the note is a newline; Cmd/Ctrl+Enter submits.
+      noteEl.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
-          const noteField = document.getElementById("log-note-field");
-          const noteError = document.getElementById("log-note-error");
-          const note = noteEl.value.trim();
-          if (!note) {
-            noteField.classList.add("invalid");
-            noteEl.setAttribute("aria-invalid", "true");
-            noteError.hidden = false;
-            noteEl.focus();
-            return;
-          }
-          noteField.classList.remove("invalid");
-          noteEl.removeAttribute("aria-invalid");
-          noteError.hidden = true;
-
-          const channelEl = form.querySelector('input[name="log-channel"]:checked');
-          const dateEl = document.getElementById("log-date");
-          const payload = {
-            note,
-            channel: channelEl ? channelEl.value : "other",
-            at: dateEl.value || todayIso(),
-          };
-
-          const errorBanner = document.getElementById("log-form-error");
-          const saveBtn = document.getElementById("log-save");
-          saveBtn.disabled = true;
-          try {
-            const created = await postInteraction(contact.id, payload);
-            errorBanner.hidden = true;
-            history = [created, ...history];
-            updateHeading();
-            renderHistory();
-            // Success: form clears and stays open (supports logging two
-            // things back-to-back) — per the design brief, NOT collapsed.
-            noteEl.value = "";
-            dateEl.value = todayIso();
-            const otherRadio = form.querySelector('input[name="log-channel"][value="other"]');
-            if (otherRadio) otherRadio.checked = true;
-            noteEl.focus();
-          } catch (err) {
-            // Save fails: inline error banner above the form, contents preserved.
-            errorBanner.hidden = false;
-            errorBanner.textContent = "Couldn't save: " + err.message;
-          } finally {
-            saveBtn.disabled = false;
-          }
-        });
-
-        // Enter inside the (single-line) channel/date controls must not
-        // submit prematurely — browsers already withhold implicit submit for
-        // radio/date inputs, so nothing extra is needed there. Enter inside
-        // the note textarea inserts a newline (native behavior); Cmd/Ctrl+Enter
-        // is the explicit submit shortcut.
-        noteEl.addEventListener("keydown", (e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-            e.preventDefault();
-            form.requestSubmit();
-          }
-        });
-      }
-
-      function openForm() {
-        formOpen = true;
-        toggleBtn.setAttribute("aria-expanded", "true");
-        toggleBtn.textContent = "Cancel";
-        formWrap.innerHTML = logInteractionFormHtml();
-        wireForm();
-        const firstControl = formWrap.querySelector('input[type="radio"]');
-        if (firstControl) firstControl.focus();
-      }
-
-      function closeForm() {
-        formOpen = false;
-        formWrap.innerHTML = "";
-        toggleBtn.setAttribute("aria-expanded", "false");
-        toggleBtn.textContent = "+ Log interaction";
-        toggleBtn.focus();
-      }
-
-      toggleBtn.addEventListener("click", () => {
-        if (formOpen) closeForm();
-        else openForm();
+          form.requestSubmit();
+        }
       });
 
       renderHistory();
@@ -1941,11 +1734,7 @@
     async function renderForm(mode, id) {
       let existing = null;
       if (mode === "edit") {
-        // Shown immediately, before the fetch — same reasoning as
-        // renderDetail()'s loading state: without this, a slow load just
-        // displays whatever the previous view was until getContact()
-        // resolves.
-        content.innerHTML = '<div class="status-line"><span class="spinner" aria-hidden="true"></span> Loading…</div>';
+        content.innerHTML = loadingHtml();
         try {
           existing = await getContact(id);
         } catch (err) {
@@ -1954,80 +1743,72 @@
         }
       }
       const title = mode === "edit" ? "Edit contact" : "Add contact";
-      const cancelTarget = mode === "edit" ? "#/contact/" + encodeURIComponent(id) : "#/";
-
-      setTopbar({
-        left: '<button class="cancel-link" id="cancel-top">Cancel</button><span class="brand">' + title + "</span>",
-        right: '<button id="save-top" form="contact-form">Save</button>',
-      });
+      const cancelTarget = mode === "edit" ? contactHref(id) : "/";
+      setTitle(title);
 
       const v = existing || {};
       const tags = v.tags || [];
+      const clip = (t) => (t.length > 60 ? t.slice(0, 59) + "\u2026" : t);
+      const contactInfoPreview = [v.email, v.phone, tags.length ? tags.length + (tags.length === 1 ? " tag" : " tags") : ""]
+        .filter(Boolean).join(" \u00b7 ");
+      const contextPreview = clip(v.metAt ? "Met: " + eventLabel(v.metAt) : v.what || v.angle || "");
+      const text = (fid, label, value, type, extra) =>
+        '<div class="form-field"><label for="' + fid + '">' + label + "</label>" +
+        '<input id="' + fid + '" type="' + (type || "text") + '" value="' + escapeHtml(value || "") + '"' + (extra || "") + " /></div>";
+      const area = (fid, label, value, placeholder) =>
+        '<div class="form-field"><label for="' + fid + '">' + label + "</label>" +
+        '<textarea id="' + fid + '" placeholder="' + escapeHtml(placeholder) + '">' + escapeHtml(value || "") + "</textarea></div>";
 
-      content.innerHTML =
+      paint(
+        '<button type="button" class="back-link" id="cancel-top">&larr; ' + (mode === "edit" ? escapeHtml(v.name) : "Contacts") + "</button>" +
+        '<div class="page-head"><div><h1>' + title + "</h1></div></div>" +
         '<form class="contact-form" id="contact-form" novalidate>' +
         '<div class="form-error-banner" id="form-error" hidden></div>' +
-
-        "<fieldset>" +
-        "<legend>Identity</legend>" +
+        "<fieldset><legend>Who</legend>" +
         '<div class="form-field" id="name-field">' +
         '<label for="f-name">Name <span class="required" aria-hidden="true">*</span></label>' +
-        '<input id="f-name" name="name" type="text" aria-required="true" value="' + escapeHtml(v.name || "") + '" />' +
+        '<input id="f-name" name="name" type="text" aria-required="true" aria-describedby="name-error" autocomplete="off" value="' + escapeHtml(v.name || "") + '" />' +
         '<span class="field-error" id="name-error" hidden>Name is required.</span>' +
         "</div>" +
-        '<div class="form-grid">' +
-        '<div class="form-field"><label for="f-org">Organization</label><input id="f-org" type="text" value="' + escapeHtml(v.org || "") + '" /></div>' +
-        '<div class="form-field"><label for="f-role">Role</label><input id="f-role" type="text" value="' + escapeHtml(v.role || "") + '" /></div>' +
-        "</div>" +
+        '<div class="form-grid">' + text("f-org", "Organization", v.org) + text("f-role", "Role", v.role) + "</div>" +
         "</fieldset>" +
-
-        "<fieldset>" +
-        "<legend>Contact info</legend>" +
-        '<div class="form-grid">' +
-        '<div class="form-field"><label for="f-email">Email</label><input id="f-email" type="email" value="' + escapeHtml(v.email || "") + '" /></div>' +
-        '<div class="form-field"><label for="f-phone">Phone</label><input id="f-phone" type="tel" value="' + escapeHtml(v.phone || "") + '" /></div>' +
-        "</div>" +
-        "</fieldset>" +
-
-        "<fieldset>" +
-        "<legend>Context</legend>" +
-        '<div class="form-field"><label for="f-met">Met</label><input id="f-met" type="text" value="' + escapeHtml(v.met || "") + '" /></div>' +
-        '<div class="form-field"><label for="f-what">What</label><textarea id="f-what">' + escapeHtml(v.what || "") + "</textarea></div>" +
-        '<div class="form-field"><label for="f-angle">Angle</label><textarea id="f-angle">' + escapeHtml(v.angle || "") + "</textarea></div>" +
-        "</fieldset>" +
-
-        "<fieldset>" +
-        '<legend>Classification</legend>' +
+        "<fieldset><legend>Relationship</legend>" +
         '<div class="form-field">' +
-        '<span id="verdict-legend">Verdict</span>' +
-        '<div class="radio-group" role="radiogroup" aria-labelledby="verdict-legend">' +
-        VERDICTS.map(
-          (opt) =>
-            '<label><input type="radio" name="verdict" value="' + opt.value + '"' +
-            ((v.verdict || "none") === opt.value ? " checked" : "") +
-            " /> " + opt.icon + " " + opt.label + "</label>",
-        ).join("") +
+        '<span id="verdict-legend" class="form-label">Verdict</span>' +
+        '<div class="verdict-picker" role="radiogroup" aria-labelledby="verdict-legend" id="form-verdict"></div>' +
+        verdictHelpHtml() +
         "</div>" +
-        "</div>" +
+        text("f-next-step", "Next step", v.nextStep, "text", ' placeholder="What should happen next?"') +
+        "</fieldset>" +
+        // Optional groups stay folded; when editing, each summary previews what is inside.
+        '<details class="form-more" id="contact-more">' +
+        '<summary><span class="form-more-title">Contact info</span> <span class="form-more-sub">' +
+        escapeHtml(contactInfoPreview || "Email, phone and tags (optional)") + "</span></summary>" +
+        '<div class="form-more-body">' +
+        '<div class="form-grid">' + text("f-email", "Email", v.email, "email") + text("f-phone", "Phone", v.phone, "tel") + "</div>" +
         '<div class="form-field">' +
         '<label for="f-tag-input">Tags</label>' +
         '<div class="chip-input-wrap" id="chip-wrap">' +
-        tags.map(chipHtml).join("") +
-        '<input id="f-tag-input" type="text" placeholder="Add a tag…" />' +
+        '<input id="f-tag-input" type="text" placeholder="Type a tag, then Enter" />' +
         "</div>" +
         "</div>" +
-        "</fieldset>" +
-
-        "<fieldset>" +
-        "<legend>Next step</legend>" +
-        '<div class="form-field"><label for="f-next-step">Next step</label><input id="f-next-step" type="text" value="' + escapeHtml(v.nextStep || "") + '" /></div>' +
-        "</fieldset>" +
-
+        "</div></details>" +
+        '<details class="form-more" id="context-more">' +
+        '<summary><span class="form-more-title">Context</span> <span class="form-more-sub">' +
+        escapeHtml(contextPreview || "How you met, what they do, the angle (optional)") + "</span></summary>" +
+        '<div class="form-more-body">' +
+        text("f-met", v.metAt ? "Replace meeting with a new note" : "How you met", "", "text", ' placeholder="e.g. Intro from a mutual friend"') +
+        area("f-what", "What they do", v.what, "Their work, in a sentence or two") +
+        area("f-angle", "Angle", v.angle, "Why this relationship matters to you") +
+        "</div></details>" +
         '<div class="form-footer">' +
         '<button type="button" class="secondary" id="cancel-bottom">Cancel</button>' +
-        '<button type="submit">Save</button>' +
+        '<button type="submit" id="save-contact">' + (mode === "edit" ? "Save changes" : "Add contact") + "</button>" +
         "</div>" +
-        "</form>";
+        "</form>" +
+        // Delete sits apart from Save, below the form.
+        (mode === "edit" ? '<div class="form-danger"><button type="button" class="danger" id="delete-contact">Delete contact</button></div>' : ""),
+      );
 
       let dirty = false;
       content.querySelectorAll("input, textarea").forEach((el) => {
@@ -2041,21 +1822,33 @@
       document.getElementById("cancel-top").addEventListener("click", goCancel);
       document.getElementById("cancel-bottom").addEventListener("click", goCancel);
 
+      // Verdict: the same pill radio group as the contact page, kept local.
+      let verdict = v.verdict || "none";
+      const verdictEl = document.getElementById("form-verdict");
+      const drawVerdict = () => { verdictEl.innerHTML = verdictPillsHtml(verdict); };
+      drawVerdict();
+      wirePills(verdictEl, () => verdict, (value) => {
+        if (value === verdict) return;
+        verdict = value;
+        dirty = true;
+        drawVerdict();
+        verdictEl.querySelector('[data-value="' + value + '"]').focus();
+      });
+
       // Tags chip input
       let tagValues = tags.slice();
       const chipWrap = document.getElementById("chip-wrap");
       const tagInput = document.getElementById("f-tag-input");
       function redrawChips() {
         chipWrap.querySelectorAll(".chip").forEach((c) => c.remove());
-        tagValues.forEach((t) => {
-          tagInput.insertAdjacentHTML("beforebegin", chipHtml(t));
-        });
+        tagValues.forEach((t) => tagInput.insertAdjacentHTML("beforebegin", chipHtml(t)));
         chipWrap.querySelectorAll(".chip button").forEach((btn) => {
           btn.addEventListener("click", () => {
             const tag = btn.getAttribute("data-tag");
             tagValues = tagValues.filter((t) => t !== tag);
             dirty = true;
             redrawChips();
+            tagInput.focus();
           });
         });
       }
@@ -2077,6 +1870,23 @@
         }
       });
 
+      const deleteBtn = document.getElementById("delete-contact");
+      if (deleteBtn) {
+        deleteBtn.addEventListener("click", async () => {
+          if (!confirm('Delete "' + existing.name + '" and their touchpoint history? This cannot be undone.')) return;
+          deleteBtn.disabled = true;
+          try {
+            await deleteContact(id);
+            dirty = false;
+            showToast(existing.name + " was deleted.", "info");
+            navigate("/");
+          } catch (err) {
+            deleteBtn.disabled = false;
+            showToast("Couldn't delete: " + err.message, "error");
+          }
+        });
+      }
+
       const form = document.getElementById("contact-form");
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -2086,25 +1896,27 @@
         const name = nameEl.value.trim();
         if (!name) {
           nameField.classList.add("invalid");
+          nameEl.setAttribute("aria-invalid", "true");
           nameError.hidden = false;
           nameEl.focus();
           return;
         }
         nameField.classList.remove("invalid");
+        nameEl.removeAttribute("aria-invalid");
         nameError.hidden = true;
 
-        const verdictEl = form.querySelector('input[name="verdict"]:checked');
+        const val = (fid) => document.getElementById(fid).value.trim() || undefined;
         const payload = {
           name,
-          org: document.getElementById("f-org").value.trim() || undefined,
-          role: document.getElementById("f-role").value.trim() || undefined,
-          email: document.getElementById("f-email").value.trim() || undefined,
-          phone: document.getElementById("f-phone").value.trim() || undefined,
-          met: document.getElementById("f-met").value.trim() || undefined,
-          what: document.getElementById("f-what").value.trim() || undefined,
-          angle: document.getElementById("f-angle").value.trim() || undefined,
-          verdict: verdictEl ? verdictEl.value : "none",
-          nextStep: document.getElementById("f-next-step").value.trim() || undefined,
+          org: val("f-org"),
+          role: val("f-role"),
+          email: val("f-email"),
+          phone: val("f-phone"),
+          met: val("f-met"),
+          what: val("f-what"),
+          angle: val("f-angle"),
+          verdict,
+          nextStep: val("f-next-step"),
           tags: tagValues.length ? tagValues : undefined,
         };
         if (existing) {
@@ -2114,13 +1926,24 @@
         }
 
         const errorBanner = document.getElementById("form-error");
+        const saveBtn = document.getElementById("save-contact");
+        saveBtn.disabled = true;
         try {
           const saved = await saveContact(payload);
           dirty = false;
-          navigate("#/contact/" + encodeURIComponent(saved.id));
+          showToast(existing ? "Saved." : saved.name + " was added.", "success");
+          navigate(contactHref(saved.id));
         } catch (err) {
           errorBanner.hidden = false;
           errorBanner.textContent = "Couldn't save: " + err.message;
+          saveBtn.disabled = false;
+        }
+      });
+      // Cmd/Ctrl+Enter saves from anywhere in the form.
+      form.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          form.requestSubmit();
         }
       });
     }
@@ -2128,17 +1951,80 @@
     function chipHtml(tag) {
       return (
         '<span class="chip">' + escapeHtml(tag) +
-        '<button type="button" data-tag="' + escapeHtml(tag) + '" aria-label="Remove tag: ' + escapeHtml(tag) + '">✕</button>' +
+        '<button type="button" data-tag="' + escapeHtml(tag) + '" aria-label="Remove tag ' + escapeHtml(tag) + '">✕</button>' +
         "</span>"
       );
     }
 
-    // ---- boot ----------------------------------------------------------
-    // render() (via renderList/renderDetail/renderForm) always replaces the
-    // topbar's contents and wires its own listeners, so nothing needs to be
-    // bound to the static markup's button here.
-    window.addEventListener("hashchange", render);
+    // ---- keyboard shortcuts --------------------------------------------------
+    // "/" finds a person (from any view), "n" adds one. Never while typing.
+    document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        const search = document.getElementById("search-input");
+        if (search) search.focus();
+        else {
+          focusSearchAfterRender = true;
+          navigate("/");
+        }
+      } else if (e.key === "n") {
+        e.preventDefault();
+        navigate("/new");
+      } else if (e.key === "j" || e.key === "k") {
+        // Move between people in the list; Enter opens the focused one.
+        const links = Array.from(document.querySelectorAll("table.contacts .row-link"));
+        if (!links.length) return;
+        e.preventDefault();
+        const at = links.indexOf(document.activeElement);
+        const next = at === -1 ? 0 : Math.max(0, Math.min(links.length - 1, at + (e.key === "j" ? 1 : -1)));
+        links[next].focus();
+        links[next].closest("tr").scrollIntoView({ block: "nearest" });
+      } else if (e.key === "l" && document.getElementById("log-note")) {
+        e.preventDefault();
+        document.getElementById("log-note").focus();
+      } else if (e.key === "e" && document.getElementById("edit-top")) {
+        e.preventDefault();
+        document.getElementById("edit-top").click();
+      } else if (e.key === "?") {
+        e.preventDefault();
+        openShortcuts();
+      }
+    });
+
+    // ---- keyboard shortcuts sheet ("?") ------------------------------------------
+    const shortcutsDialog = document.getElementById("shortcuts");
+    function openShortcuts() {
+      if (shortcutsDialog.open) return;
+      if (typeof shortcutsDialog.showModal === "function") shortcutsDialog.showModal();
+      else shortcutsDialog.setAttribute("open", "");
+    }
+    document.getElementById("shortcuts-close").addEventListener("click", () => {
+      if (typeof shortcutsDialog.close === "function") shortcutsDialog.close();
+      else shortcutsDialog.removeAttribute("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest && e.target.closest("[data-open-shortcuts]")) openShortcuts();
+    });
+
+    // ---- boot ------------------------------------------------------------------
+    window.addEventListener("popstate", () => render());
+    window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) render(); });
+    // In-app links navigate without a page load. Modified clicks (new tab,
+    // new window, download) and anything not an app path keep their default.
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.target || a.hasAttribute("download")) return;
+      const href = a.getAttribute("href");
+      if (!href.startsWith("/") || href.startsWith("//") || href.startsWith("/api/") || href.startsWith("/assets/")) return;
+      e.preventDefault();
+      navigate(href);
+    });
     render();
+    if (parseRoute().view !== "list") refreshFollowUpCount();
   </script>
 </body>
 </html>

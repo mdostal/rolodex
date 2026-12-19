@@ -4,37 +4,77 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rolodex Setup</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="icon" href="/assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+  <meta name="theme-color" content="#E8EAE3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1A211D" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <meta name="description" content="First-run setup for rolodex, the open-source relationship rolodex you run locally: own your contacts in SQLite, sync with Google Contacts, and search or log interactions through a real UI." />
   <meta property="og:title" content="rolodex — Setup" />
   <meta property="og:description" content="First-run setup for rolodex, the open-source relationship rolodex you run locally: own your contacts in SQLite, sync with Google Contacts, and search or log interactions through a real UI." />
   <meta property="og:type" content="website" />
   <style>
-    /* Same token palette as src/shell/index.html, for visual continuity
-       between the wizard and the app it hands off into. */
+    /* Brand tokens (.pHive/brand/tokens.json), the same as src/shell/index.html,
+       so the wizard reads as the first screen of the app it hands off into.
+       The old variable names are kept and mapped onto the brand palette. */
+    @font-face {
+      font-family: "Fraunces"; font-style: normal; font-weight: 600; font-display: swap;
+      src: url("/assets/fraunces-600.woff2") format("woff2");
+    }
     :root {
       color-scheme: light dark;
-      --border: #d9d9df;
-      --muted: #6b6b76;
-      --bg: #fff;
-      --fg: #1b1b1f;
-      --accent: #2f5ed9;
-      --accent-bg: #eef2fd;
-      --danger: #b3261e;
-      --danger-bg: #fdecea;
-      --ok-bg: #e7f6ec;
-      --ok-fg: #1e7b34;
-      --card-bg: #fafafc;
-      --disabled: #c9c9d1;
+      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --paper: #E8EAE3;
+      --border: #8A8672;
+      --rule: #C7C2AC;
+      --muted: #4F5A54;
+      --bg: #F4F5EF;
+      --fg: #1C2420;
+      --accent: #3F4E40;
+      --on-accent: #F4F5EF;
+      --accent-bg: #DEE1D6;
+      --link: #7E5617;
+      --brass: #92651E;
+      --danger: #A32A1F;
+      --danger-bg: #F6E3DF;
+      --ok-bg: #E1EEDF;
+      --ok-fg: #1F6B32;
+      --card-bg: #E8EAE3;
+      --disabled: #B9BDB2;
+      --on-disabled: #2E3631;
+      --focus: #7E5617;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #1A211D;
+        --border: #6E7F72;
+        --rule: #3A483E;
+        --muted: #A6B0A7;
+        --bg: #212B24;
+        --fg: #E9EAE3;
+        --accent: #A9C2A5;
+        --on-accent: #1A211D;
+        --accent-bg: #29342C;
+        --link: #D9A65A;
+        --brass: #D19B4C;
+        --danger: #F08C7E;
+        --danger-bg: #3A2421;
+        --ok-bg: #1F3326;
+        --ok-fg: #6FCB8A;
+        --card-bg: #1A211D;
+        --disabled: #3A483E;
+        --on-disabled: #C9CFC7;
+        --focus: #D9A65A;
+      }
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-family: var(--font-ui);
       color: var(--fg);
       background: var(--card-bg);
       display: flex;
@@ -43,7 +83,7 @@
       min-height: 100vh;
     }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    a { color: var(--accent); }
+    a { color: var(--link); text-underline-offset: 2px; }
 
     /* Design brief calls for a fixed ~720x560 non-resizable modal-style
        window with a native title bar. This shell (saf-01) is a plain
@@ -58,17 +98,21 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      box-shadow: 0 1px 2px rgba(28,36,32,0.06), 0 12px 32px rgba(28,36,32,0.10);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .wizard-topbar {
       padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--rule);
       font-weight: 600;
+      display: flex; align-items: center; gap: 10px;
     }
-    .stepper { padding: 14px 24px; border-bottom: 1px solid var(--border); }
+    .wizard-topbar img { width: 26px; height: 26px; border-radius: 6px; }
+    .wizard-topbar .brand-name { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: -0.01em; }
+    .wizard-topbar .brand-sub { color: var(--muted); font-weight: 500; font-size: 0.9rem; }
+    .stepper { padding: 14px 24px; border-bottom: 1px solid var(--rule); }
     .stepper ol { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; }
     .stepper li {
       flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -79,23 +123,24 @@
       display: flex; align-items: center; justify-content: center; font-size: 0.75rem;
       background: var(--bg); color: var(--muted);
     }
-    .stepper .step-current .step-icon { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .stepper .step-current .step-icon { border-color: var(--brass); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 30%, transparent); color: var(--fg); font-weight: 700; }
     .stepper .step-done .step-icon { background: var(--ok-bg); border-color: var(--ok-fg); color: var(--ok-fg); }
     .stepper .step-current .step-label { color: var(--fg); font-weight: 600; }
 
     main#wizard-content {
       flex: 1 1 auto; padding: 28px 32px; overflow-y: auto; outline: none;
     }
-    main h1 { font-size: 1.4rem; margin: 0 0 8px; }
+    main h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 0 8px; }
     main .subtext { color: var(--muted); margin: 0 0 20px; line-height: 1.45; }
 
     .preview-list { margin: 0; padding-left: 20px; color: var(--fg); line-height: 1.6; }
-    .app-mark { font-size: 2.25rem; margin-bottom: 8px; }
+    .app-mark { margin-bottom: 12px; }
+    .app-mark img { width: 64px; height: 64px; border-radius: 14px; display: block; }
     .welcome { text-align: center; display: flex; flex-direction: column; align-items: center; }
     .welcome .preview-list { text-align: left; max-width: 40ch; }
 
     .path-display {
-      width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem;
+      width: 100%; font-family: var(--font-mono); font-size: 0.9rem;
       padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card-bg);
       color: var(--fg);
     }
@@ -106,7 +151,7 @@
     .error-detail { color: var(--muted); font-size: 0.82rem; margin: -6px 0 10px; }
     .db-actions { display: flex; gap: 16px; margin-bottom: 4px; }
     .link-button {
-      background: none; border: none; color: var(--accent); font: inherit; cursor: pointer;
+      background: none; border: none; color: var(--link); font: inherit; cursor: pointer;
       padding: 4px 2px; min-height: 24px; text-decoration: underline;
     }
     .change-panel { margin-top: 14px; padding: 14px; border: 1px dashed var(--border); border-radius: 8px; }
@@ -159,7 +204,7 @@
       padding: 6px 12px; min-height: 24px; cursor: pointer; font: inherit; font-size: 0.85rem;
     }
     details#troubleshooting { margin-top: 12px; font-size: 0.88rem; }
-    details#troubleshooting summary { cursor: pointer; color: var(--accent); }
+    details#troubleshooting summary { cursor: pointer; color: var(--link); }
     details#troubleshooting ul { padding-left: 20px; line-height: 1.6; }
 
     /* Only rendered when Portunus is detected (renderSecrets()) — a no-
@@ -169,37 +214,49 @@
       display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
       border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
     }
-    .secrets-backend-choice label:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+    .secrets-backend-choice label:has(input:checked) { border-color: var(--brass); background: var(--accent-bg); }
     .secrets-backend-choice input[type="radio"] { margin-top: 3px; flex: 0 0 auto; }
     .secrets-backend-choice .choice-title { font-weight: 600; }
     .secrets-backend-choice .choice-detail { color: var(--muted); font-size: 0.85rem; }
 
     .summary-list { list-style: none; margin: 0 0 8px; padding: 0; }
-    .summary-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .summary-list li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
     .summary-list li:last-child { border-bottom: none; }
     .summary-list .item-title { font-weight: 600; }
     .summary-list .item-detail { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
-    .summary-list code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+    .summary-list code { font-family: var(--font-mono); font-size: 0.85rem; }
 
     footer.wizard-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 24px; border-top: 1px solid var(--border); background: var(--bg);
+      padding: 14px 24px; border-top: 1px solid var(--rule); background: var(--bg);
     }
     button {
-      font: inherit; border-radius: 6px; border: 1px solid var(--border); background: var(--accent);
-      color: #fff; padding: 8px 16px; min-height: 32px; cursor: pointer;
+      font: inherit; font-weight: 600; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent);
+      color: var(--on-accent); padding: 8px 16px; min-height: 40px; cursor: pointer;
+      transition: background-color 120ms cubic-bezier(.2,.7,.2,1), border-color 120ms cubic-bezier(.2,.7,.2,1);
     }
-    button.secondary { background: transparent; color: var(--fg); }
-    button:disabled { background: var(--disabled); border-color: var(--disabled); cursor: not-allowed; color: #fff; }
-    button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible {
-      outline: 2px solid var(--accent); outline-offset: 2px;
+    button.secondary { background: transparent; color: var(--fg); border-color: var(--border); }
+    button.secondary:hover:not(:disabled) { background: var(--accent-bg); }
+    button:disabled { background: var(--disabled); border-color: var(--disabled); cursor: not-allowed; color: var(--on-disabled); }
+    button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--focus); outline-offset: 2px;
+    }
+    main#wizard-content:focus-visible { outline: none; }
+    @media (max-width: 760px) {
+      body { align-items: flex-start; }
+      .wizard-shell { min-height: 100vh; max-width: 100vw; border-radius: 0; border: none; }
+      main#wizard-content { padding: 22px 18px; }
+      .stepper .step-label { font-size: 0.7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
     #wizard-footer-right { display: flex; gap: 10px; }
   </style>
 </head>
 <body>
   <div class="wizard-shell">
-    <header class="wizard-topbar">Rolodex Setup</header>
+    <header class="wizard-topbar"><img src="/assets/favicon.svg" alt="" /><span class="brand-name">rolodex</span><span class="brand-sub">Setup</span></header>
     <nav class="stepper" aria-label="Setup progress">
       <ol id="stepper-list"></ol>
     </nav>
@@ -252,6 +309,20 @@
     // Google Client Secret lives on) somewhere outside the SecretsAdapter
     // call it already gets written through, which this story does not do.
     let reachedIndex = 0;
+
+    // Bumped by every render(). Each screen's render function awaits at
+    // least one request, and the user can navigate while it is in flight
+    // (Back, Escape, a hash edit). A continuation that resumes after its
+    // screen has been replaced must do nothing: its DOM is gone, and
+    // re-wiring the footer or calling navigate() from it would act on the
+    // screen the user is on now (PANT-2096). Screens capture
+    // currentRender() synchronously on entry and check it after each await.
+    let renderGeneration = 0;
+
+    function currentRender() {
+      const generation = renderGeneration;
+      return () => generation === renderGeneration;
+    }
 
     const content = document.getElementById("wizard-content");
     const backBtnEl = document.getElementById("wizard-back");
@@ -316,6 +387,14 @@
         location.replace("#/" + STEPS[reachedIndex].key);
         return; // hashchange re-fires render() with the corrected hash
       }
+      renderGeneration += 1;
+      const isCurrent = currentRender();
+      // The footer still carries the previous screen's handlers until the
+      // new screen wires its own. Make it inert first, so a click that
+      // lands in between is dropped rather than run as the old screen's
+      // action (finish's Back used to run google's "back to secrets").
+      backBtnEl.onclick = null;
+      document.querySelectorAll("#wizard-footer-right button").forEach((btn) => { btn.disabled = true; });
       renderStepper(idx);
       content.focus();
       try {
@@ -326,8 +405,9 @@
         else if (key === "secrets") await renderSecrets();
         else if (key === "finish") await renderFinish();
       } catch (err) {
-        content.innerHTML = '<p class="error-banner">' + escapeHtml(err.message || String(err)) + "</p>";
         console.error(err);
+        if (!isCurrent()) return; // a screen the user already left; not theirs to see
+        content.innerHTML = '<p class="error-banner">' + escapeHtml(err.message || String(err)) + "</p>";
       }
     }
 
@@ -361,7 +441,7 @@
     async function renderWelcome() {
       content.innerHTML =
         '<section class="welcome">' +
-        '<div class="app-mark" aria-hidden="true">&#128209;</div>' +
+        '<div class="app-mark" aria-hidden="true"><img src="/assets/favicon.svg" alt="" /></div>' +
         "<h1>Welcome to your rolodex.</h1>" +
         '<p class="subtext">A few quick steps to confirm where your data lives and connect Google — then you\'re straight into your contact list.</p>' +
         '<ul class="preview-list">' +
@@ -384,6 +464,7 @@
 
     // ---- Screen 2: Database location ------------------------------------
     async function renderDatabase() {
+      const isCurrent = currentRender();
       content.innerHTML =
         "<h1>Where should your contacts live?</h1>" +
         '<p class="subtext">Rolodex stores everything in a local SQLite file — nothing leaves this machine unless you connect Google.</p>' +
@@ -445,6 +526,7 @@
         status.className = "status-line checking";
         status.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking write access…';
         const result = await api("/api/wizard/database/reset", { method: "POST" });
+        if (!isCurrent()) return;
         document.getElementById("db-path-input").value = "";
         paint(result);
       });
@@ -459,15 +541,18 @@
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ path: candidate }),
         });
+        if (!isCurrent()) return;
         paint(result);
       });
 
       const initial = await api("/api/wizard/database");
+      if (!isCurrent()) return;
       paint(initial);
     }
 
     // ---- Screen 3: Google connect ----------------------------------------
     async function renderGoogle() {
+      const isCurrent = currentRender();
       content.innerHTML =
         "<h1>Connect Google Contacts</h1>" +
         '<p class="subtext">Optional — this saves your app\'s OAuth client so Rolodex can sync your Google contacts later. Skip and connect anytime from Settings.</p>' +
@@ -520,6 +605,7 @@
           // nothing server-side that has to happen for a skip to be valid.
           console.warn("wizard: /api/wizard/google/skip failed, skipping locally anyway", err);
         }
+        if (!isCurrent()) return; // the user went Back while the skip was in flight
         reachedIndex = Math.max(reachedIndex, 4);
         navigate("finish");
       }
@@ -548,10 +634,12 @@
             body: JSON.stringify({ clientId, clientSecret }),
           });
         } catch (err) {
+          if (!isCurrent()) return;
           showStatus("error", escapeHtml(err.message || "Something went wrong saving your credentials."));
           wireFooter();
           return;
         }
+        if (!isCurrent()) return;
 
         clientIdEl.disabled = true;
         clientSecretEl.disabled = true;
@@ -588,10 +676,12 @@
 
         try {
           await api("/api/wizard/google/connect", { method: "POST", signal: controller.signal });
+          if (!isCurrent()) return;
           showStatus("success", "&#10003; Google account connected.");
           reachedIndex = Math.max(reachedIndex, 4);
-          setTimeout(() => navigate("finish"), 700);
+          setTimeout(() => { if (isCurrent()) navigate("finish"); }, 700);
         } catch (err) {
+          if (!isCurrent()) return; // Back aborts the request; nothing left here to update
           if (err && err.name === "AbortError") {
             // Clean, retryable state — not an error banner.
             showStatus("", "Connection canceled. You can try connecting again whenever you're ready.");
@@ -627,6 +717,15 @@
     // /api/wizard/secrets-backends) reports true does renderSecretsWithChoice()
     // run instead, adding a real Keychain/Portunus choice.
     async function renderSecrets() {
+      const isCurrent = currentRender();
+      // Back works while the probe below is in flight; Next waits for the
+      // check. Whichever variant renders re-wires this footer itself.
+      setFooter({
+        backOnClick: () => navigate("database"),
+        primaryLabel: "Next",
+        primaryEnabled: false,
+        primaryOnClick: () => {},
+      });
       let portunusAvailable = false;
       try {
         const avail = await api("/api/wizard/secrets-backends");
@@ -638,12 +737,13 @@
         console.warn("wizard: /api/wizard/secrets-backends failed, defaulting to Keychain-only", err);
         portunusAvailable = false;
       }
-      if (portunusAvailable) await renderSecretsWithChoice();
-      else await renderSecretsNoChoice();
+      if (!isCurrent()) return;
+      if (portunusAvailable) await renderSecretsWithChoice(isCurrent);
+      else await renderSecretsNoChoice(isCurrent);
     }
 
     // ---- Screen 4a: Secrets check, no Portunus detected (today's screen) --
-    async function renderSecretsNoChoice() {
+    async function renderSecretsNoChoice(isCurrent) {
       content.innerHTML =
         "<h1>Checking secure storage</h1>" +
         '<p class="subtext">Rolodex stores credentials in your OS keychain, never in a plain file. This confirms it actually works before you finish.</p>' +
@@ -707,9 +807,9 @@
         document.getElementById("troubleshooting").hidden = true;
         try {
           const result = await api("/api/wizard/secrets-check", { method: "POST" });
-          paint(result);
+          if (isCurrent()) paint(result);
         } catch (err) {
-          paint(err.body || { ok: false, backend: "unknown", error: err.message });
+          if (isCurrent()) paint(err.body || { ok: false, backend: "unknown", error: err.message });
         }
       }
 
@@ -747,7 +847,7 @@
       ],
     };
 
-    async function renderSecretsWithChoice() {
+    async function renderSecretsWithChoice(isCurrent) {
       content.innerHTML =
         "<h1>Choose your secure storage</h1>" +
         '<p class="subtext">Rolodex stores credentials in a secure backend, never in a plain file. Portunus was detected on this machine — pick which backend to use, then confirm it actually works.</p>' +
@@ -834,12 +934,14 @@
             body: JSON.stringify({ backend: selectedBackend }),
           });
         } catch (err) {
+          if (!isCurrent()) return;
           persistError = err.message || "Couldn't save your choice.";
           document.getElementById("secrets-detail").innerHTML =
             '<p class="field-error">' + escapeHtml(persistError) + "</p>";
           updatePrimary();
           return;
         }
+        if (!isCurrent()) return; // the user went Back while the choice was saving
         reachedIndex = Math.max(reachedIndex, 3);
         navigate("google");
       }
@@ -861,9 +963,9 @@
           });
           // A stale response for a backend the user has since switched away
           // from must not clobber the currently-selected backend's status.
-          if (backend === selectedBackend) paint(result);
+          if (isCurrent() && backend === selectedBackend) paint(result);
         } catch (err) {
-          if (backend === selectedBackend) paint(err.body || { ok: false, backend: "unknown", error: err.message });
+          if (isCurrent() && backend === selectedBackend) paint(err.body || { ok: false, backend: "unknown", error: err.message });
         }
       }
 
@@ -896,14 +998,20 @@
 
     // ---- Screen 5: Finish ---------------------------------------------
     async function renderFinish() {
+      const isCurrent = currentRender();
       content.innerHTML =
         "<h1>You're all set.</h1>" +
         '<p class="subtext">Here\'s what got configured. You can change any of this later from Settings.</p>' +
         '<ul class="summary-list" id="summary-list"></ul>' +
         '<div id="finish-error"></div>';
 
+      // Wired before the summary request, not after it: Back must target
+      // google from the moment this screen is shown.
+      wireFinishFooter(false);
+
       const list = document.getElementById("summary-list");
       const summary = await api("/api/wizard/summary");
+      if (!isCurrent()) return;
 
       const googleItem = summary.googleConfigured
         ? {
@@ -943,16 +1051,17 @@
           // is the direct hand-off the design brief requires.
           location.href = "/";
         } catch (err) {
+          if (!isCurrent()) return;
           errorEl.innerHTML = '<p class="error-banner">' + escapeHtml(err.message || String(err)) + "</p>";
           wireFinishFooter();
         }
       }
 
-      function wireFinishFooter() {
+      function wireFinishFooter(primaryEnabled = true) {
         setFooter({
           backOnClick: () => navigate("google"),
           primaryLabel: "Open Rolodex →",
-          primaryEnabled: true,
+          primaryEnabled,
           primaryOnClick: onOpenClick,
         });
       }

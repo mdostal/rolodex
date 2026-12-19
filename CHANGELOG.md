@@ -2,6 +2,50 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Scoped Store (contacts-memory cm-02).** Every card belongs to one scope (`client:<id>` or `user:<id>`); every `Store` method takes a `ScopeSet` `{read, write?}` enforced in SQL, with `ScopeDenied` for writes outside the write scope. Existing databases migrate in place (idempotently) with every row in `user:local`, which is the only scope the standalone shell, MCP server, CLI and Electron app use. Settings and Google sync state are per scope. Dedupe now matches normalized email and phone digits, within the write scope only.
+- **Links between cards (contacts-memory cm-03).** `Store.link()/unlink()/links()/connections()/candidates()` connect cards (or a card and an org) across scopes with `same_as`, `knows`, `introduced`, `works_at`, `reports_to` or `colleague`. A link is visible only when the caller can read the scope it was asserted in and both endpoint cards; otherwise it is omitted entirely. `connections` walks visible links up to depth 2; `candidates` suggests possible `same_as` matches from readable scopes without creating links. Deleting a card deletes every link touching it. Not yet exposed in the standalone UI, MCP or CLI.
+- **Deploy smoke checks (`.pantheon/smoke.yaml`, PANT-1629).** Pantheon runs three read-only checks inside the container after every new deploy, all through `node dist/serve/smoke.js <check>`: `health` (`GET /v1/health` is 200 with `ok:true` and the contract schema), `auth-gate` (an unsigned call gets 401) and `signed-read` (a search signed with the mounted service token, in an empty `client:pantheon-smoke` scope, gets 200). If any check fails, the deploy rolls back. The output is status codes only, never the token.
+- **Service mode, `rolodex serve` (contacts-memory cm-04).**
+  - Implements the host's contacts contract over signed HTTP: one
+    `POST /v1/<operation>` route per operation, plus an open
+    `GET /v1/health`.
+  - Authentication is a bearer service token plus
+    `X-Rolodex-Scopes`/`X-Rolodex-Ts`/`X-Rolodex-Sig` (HMAC-SHA256 over
+    method, path, body hash, scopes and timestamp). Compares are
+    constant-time, and the timestamp must be within 60 s.
+  - The signed ScopeSet goes to the Store unchanged; core-api decides who
+    may see what.
+  - Config is env only, and the token is read from a file only. Google
+    OAuth material comes from injected files (`createFileSecretsAdapter`).
+  - A `Dockerfile` (node:24-slim, non-root, `/data` volume, works with a
+    read-only rootfs) is included.
+  - Store additions: `upsertDetailed`, `scopesOf`, `followupsDue`,
+    `allCandidates`, and an optional interaction `followUpAt`.
+  - Standalone mode and the stdio MCP are unchanged.
+
+### Fixed
+
+- **Setup wizard: navigating while a screen is still loading (PANT-2096).** Each wizard screen waits on a request, and going Back (or editing the hash) before it answered let the abandoned screen act on the one you had moved to: Back on Finish went to Secrets instead of Google, Back on Secrets could go to Welcome, a late secrets check replaced the Finish screen with an error, and a late "Skip for now" or backend-choice save pulled you forward again. Screens now ignore their own late responses once you have left them, and Back is wired as soon as a screen is shown.
+
+### Changed
+
+- **UI overhaul: one brand, clearer primary flows.** The app, setup wizard and Pages site share one palette (paper, ledger green, brass) and type (Fraunces headings), with light and dark themes that follow the OS. Tokens live in `.pHive/brand/tokens.json`.
+  - A persistent top bar holds Contacts, Follow-ups (with a due count), Settings, Sync now and Add contact on every screen.
+  - Contacts: a large search bar (`/` focuses it from anywhere), whole-row links, a Last touch column, and a phone layout without sideways scrolling.
+  - A contact page opens with the log-a-touchpoint form ready (Cmd/Ctrl+Enter saves), first on phones too. Verdict and next step are editable in place, and "What the verdicts mean" explains all five. The history is a timeline.
+  - Add and Edit contact keep the essentials up front: name, organization, role, verdict and next step. Email, phone and tags fold into Contact info, and how you met, what they do and the angle fold into Context. When editing, each folded section previews what it holds. On phones, Save and Cancel stay pinned to the bottom.
+  - Follow-ups is its own view (`/follow-ups`). Push to Google moved into Settings, and Delete moved to the edit form, below it and apart from Save.
+  - Settings has a Help card with links to the docs site and the issue tracker. The desktop app opens https links like these in the system browser and never opens a second app window.
+  - Screens have real paths (`/settings`, `/contact/:id`, …), so links, reloads and bookmarks land on the right screen. Older `#/…` links are rewritten to the matching path. The server serves the shell for exactly those paths; anything else is still a 404.
+  - New `GET /api/contacts/last-touch` for the list's Last touch column. The shell server accepts an injected `googleSync` so tests and sandboxes can stub Google.
+- **Pages site rebuilt** (`docs/`): an interactive preview with made-up people, a how-it-works diagram, a quickstart for the app, desktop, MCP, CLI and service mode, and a download link to the latest desktop release. Fonts are self-hosted. Stale copy is fixed: sync is two-way, there are six MCP tools, and the CLI and service mode are listed.
+
+### Removed
+
+- **Appearance settings.** The Brass theme toggle and the 10-candidate icon picker are gone, along with `GET/PUT /api/settings/appearance` and the server's theme and icon injection. The shipped icon (candidate 6) is now the only icon, redrawn as `assets/favicon.svg`. The unused `Store.getAppearance()/setAppearance()` methods remain for now.
+
 ## [0.5.0] - 2026-08-20
 
 ### Changed

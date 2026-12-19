@@ -21,4 +21,4 @@ meta_team:
   github_forwarding: false
 
 task_tracking:
-  adapter: null # no tracker configured yet
+  adapter: multica

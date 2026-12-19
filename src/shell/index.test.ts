@@ -164,8 +164,8 @@ async function waitForSettingsScreen(dom: JSDOM): Promise<void> {
     () => dom.window.document.querySelector("h1")?.textContent === "Settings",
     "settings screen rendered",
   );
-  // renderSettings() awaits its sections' fetches sequentially (Follow-up,
-  // Appearance, Autostart, Google, then Secrets-backends) — waiting only on
+  // renderSettings() fills its sections as their fetches land (Follow-up,
+  // Google, Autostart, then Secrets-backends) — waiting only on
   // the first (Follow-up) leaves later sections still showing their
   // "Loading…" placeholder. Google's real status text is the last section
   // with content every start() config produces (Secrets-backends renders
@@ -176,28 +176,43 @@ async function waitForSettingsScreen(dom: JSDOM): Promise<void> {
 }
 
 describe("Settings screen — navigation", () => {
-  it("clicking the gear button navigates to #/settings and renders it; the back link returns to the list", async () => {
+  it("an old #/settings link is rewritten to the /settings path and opens Settings", async () => {
     const baseUrl = await start();
     const dom = await loadApp(baseUrl);
-    await waitFor(() => !!dom.window.document.getElementById("settings-toggle"), "list view rendered");
-
-    byId(dom, "settings-toggle").dispatchEvent(new dom.window.Event("click", { bubbles: true }));
-    await waitForSettingsScreen(dom);
-    expect(dom.window.location.hash).toBe("#/settings");
-
-    byId(dom, "back-link").dispatchEvent(new dom.window.Event("click", { bubbles: true }));
-    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "back to list");
-    expect(dom.window.location.hash).toBe("#/");
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "list view rendered");
+    dom.window.location.hash = "#/settings";
+    await waitFor(() => dom.window.location.pathname === "/settings" && !!dom.window.document.getElementById("follow-up-section-body"), "legacy hash adopted");
+    expect(dom.window.location.hash).toBe("");
+    expect(dom.window.document.getElementById("settings-toggle")!.getAttribute("aria-current")).toBe("page");
   });
 
-  it("renders every migrated/new section: Follow-up, Appearance, Google account, Database location (Secrets backend omitted — Portunus unavailable)", async () => {
+  it("the Settings nav link opens /settings and marks itself current; the Contacts link returns to the list", async () => {
+    const baseUrl = await start();
+    const dom = await loadApp(baseUrl);
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "list view rendered");
+
+    // Real links now (not buttons): .click() fires the MouseEvent jsdom
+    // needs to follow an href.
+    byId(dom, "settings-toggle").click();
+    await waitForSettingsScreen(dom);
+    expect(dom.window.location.pathname).toBe("/settings");
+    expect(byId(dom, "settings-toggle").getAttribute("aria-current")).toBe("page");
+
+    (dom.window.document.querySelector('.topnav a[data-nav="list"]') as HTMLElement).click();
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "back to list");
+    expect(dom.window.location.pathname).toBe("/");
+    expect(byId(dom, "settings-toggle").hasAttribute("aria-current")).toBe(false);
+  });
+
+  it("renders every section: Google, Follow-ups, Database location (Secrets backend omitted — Portunus unavailable); the icon picker is gone", async () => {
     const baseUrl = await start();
     const dom = await loadApp(baseUrl);
     goToSettings(dom);
     await waitForSettingsScreen(dom);
 
     expect(byId(dom, "follow-up-section-body").textContent).toContain("Follow-up window (days)");
-    expect(byId(dom, "appearance-section-body").textContent).toContain("Appearance");
+    expect(dom.window.document.getElementById("appearance-section-body")).toBeNull();
+    expect(dom.window.document.querySelector(".icon-option")).toBeNull();
     expect(byId(dom, "google-section-body").textContent).toContain("Not configured");
     expect(byId(dom, "database-section").textContent).toContain("Database location");
     // No injected Portunus availability in this describe block's start() ->
@@ -401,8 +416,9 @@ describe("List view — toast-migrated flows", () => {
     const baseUrl = await start();
     const contact = await createContact(baseUrl, "Ada Lovelace");
     const dom = await loadApp(baseUrl);
-    dom.window.location.hash = "#/contact/" + contact.id;
-    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Ada Lovelace", "detail rendered");
+    // Delete lives on the edit screen now, away from the everyday actions.
+    dom.window.location.hash = "#/contact/" + contact.id + "/edit";
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Edit contact", "edit form rendered");
 
     // jsdom's window.alert is unimplemented (throws/warns by default) — if
     // the old alert() path were still reachable this test would fail loudly
@@ -421,7 +437,7 @@ describe("List view — toast-migrated flows", () => {
       return realFetch(input, init);
     }) as typeof fetch;
 
-    byId(dom, "delete-top").dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+    byId(dom, "delete-contact").dispatchEvent(new dom.window.Event("click", { bubbles: true }));
     await waitFor(() => toasts(dom).length === 1, "delete-failure toast appears");
     expect(toasts(dom)[0]!.getAttribute("role")).toBe("alert");
     expect(toasts(dom)[0]!.querySelector(".toast-body")!.textContent).toMatch(/Couldn't delete/);
@@ -442,9 +458,10 @@ describe("List view — toast-migrated flows", () => {
 
     await waitFor(() => toasts(dom).length === 1, "follow-up error toast appears");
     expect(toasts(dom)[0]!.querySelector(".toast-body")!.textContent).toMatch(/Couldn't load follow-up count/);
-    // Degrades gracefully — the toggle keeps its unknown-count label rather
-    // than crashing the rest of the list render.
-    expect(byId(dom, "followup-toggle").textContent).toBe("Needs follow-up");
+    // Degrades gracefully: the nav link keeps its plain label (no count
+    // badge) rather than crashing the rest of the list render.
+    expect(byId(dom, "followup-toggle").textContent).toBe("Follow-ups");
+    expect(byId(dom, "followup-count").hidden).toBe(true);
   });
 });
 
@@ -476,7 +493,7 @@ describe("Contact detail/edit — loading state and not-found fix", () => {
     );
     // The old bug auto-navigated away before this could ever be observed —
     // asserting the hash is unchanged is the regression check.
-    expect(dom.window.location.hash).toBe("#/contact/does-not-exist");
+    expect(dom.window.location.pathname).toBe("/contact/does-not-exist");
 
     byId(dom, "back-link").dispatchEvent(new dom.window.Event("click", { bubbles: true }));
     await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Contacts", "back to list");
@@ -491,6 +508,142 @@ describe("Contact detail/edit — loading state and not-found fix", () => {
       () => dom.window.document.querySelector(".not-found-banner")?.textContent === "Contact not found — it may have been removed.",
       "not-found banner rendered",
     );
-    expect(dom.window.location.hash).toBe("#/contact/does-not-exist/edit");
+    expect(dom.window.location.pathname).toBe("/contact/does-not-exist/edit");
   });
+});
+
+describe("Primary flows — find, history, log, follow-ups", () => {
+  async function seed(baseUrl: string): Promise<{ ada: { id: string }; bruno: { id: string } }> {
+    const post = (body: unknown) =>
+      fetch(baseUrl + "/api/contacts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+    const old = new Date(Date.now() - 90 * 86400000).toISOString();
+    const ada = (await post({ name: "Ada Fenwick", org: "Lattice Works", role: "CTO", verdict: "strong", nextStep: "Send the write-up", createdAt: old })) as { id: string };
+    const bruno = (await post({ name: "Bruno Okafor", org: "Harbor & Pine" })) as { id: string };
+    await fetch(baseUrl + "/api/contacts/" + bruno.id + "/interactions", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ note: "Intro call", at: "2026-01-05", channel: "call" }),
+    });
+    return { ada, bruno };
+  }
+
+  it("each row is a real link to the contact, with role/org and a last-touch cell", async () => {
+    const baseUrl = await start();
+    const { ada, bruno } = await seed(baseUrl);
+    const dom = await loadApp(baseUrl);
+    await waitFor(() => dom.window.document.querySelectorAll("table.contacts tbody tr").length === 2, "rows rendered");
+
+    const link = dom.window.document.querySelector('a.row-link[href="/contact/' + ada.id + '"]') as HTMLElement;
+    expect(link.textContent).toBe("Ada Fenwick");
+    const adaRow = dom.window.document.querySelector('tr[data-id="' + ada.id + '"]')!;
+    expect(adaRow.textContent).toContain("CTO · Lattice Works");
+    expect(adaRow.querySelector(".c-touch")!.textContent).toBe("No touchpoints");
+    const brunoRow = dom.window.document.querySelector('tr[data-id="' + bruno.id + '"]')!;
+    expect(brunoRow.querySelector(".c-touch span")!.getAttribute("title")).toContain("2026");
+
+    link.click();
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Ada Fenwick", "contact page via the link");
+  });
+
+  it("the Follow-ups view lists only people due, and the nav badge shows the count", async () => {
+    const baseUrl = await start();
+    const { ada } = await seed(baseUrl);
+    const dom = await loadApp(baseUrl);
+    await waitFor(() => byId(dom, "followup-count").textContent === "1", "badge count");
+    expect(byId(dom, "followup-count").hidden).toBe(false);
+
+    byId(dom, "followup-toggle").click();
+    await waitFor(() => dom.window.document.querySelector("h1")?.textContent === "Follow-ups", "follow-ups view");
+    await waitFor(() => dom.window.document.querySelectorAll("table.contacts tbody tr").length === 1, "one row");
+    expect(dom.window.document.querySelector("table.contacts tbody tr")!.getAttribute("data-id")).toBe(ada.id);
+    expect(byId(dom, "followup-toggle").getAttribute("aria-current")).toBe("page");
+  });
+
+  it("logs a touchpoint from the always-open composer: history grows, the note clears, the badge drops", async () => {
+    const baseUrl = await start();
+    const { ada } = await seed(baseUrl);
+    const dom = await loadApp(baseUrl);
+    await waitFor(() => byId(dom, "followup-count").textContent === "1", "badge count");
+    dom.window.location.hash = "#/contact/" + ada.id;
+    await waitFor(() => !!dom.window.document.getElementById("log-note"), "composer visible without a toggle");
+    expect(byId(dom, "interactions-heading").textContent).toBe("History");
+
+    (byId(dom, "log-note") as unknown as HTMLTextAreaElement).value = "Coffee; wants the write-up by Friday.";
+    (dom.window.document.querySelector('input[name="log-channel"][value="meeting"]') as HTMLInputElement).checked = true;
+    byId(dom, "log-interaction-form").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+
+    await waitFor(() => byId(dom, "interactions-heading").textContent === "History (1)", "history updated");
+    const row = dom.window.document.querySelector(".interaction-row")!;
+    expect(row.textContent).toContain("Meeting");
+    expect(row.textContent).toContain("Coffee; wants the write-up by Friday.");
+    expect((byId(dom, "log-note") as unknown as HTMLTextAreaElement).value).toBe("");
+    await waitFor(() => byId(dom, "followup-count").hidden === true, "no longer due after a fresh touch");
+  });
+
+  it("an empty note is refused inline, with focus on the note", async () => {
+    const baseUrl = await start();
+    const { ada } = await seed(baseUrl);
+    const dom = await loadApp(baseUrl);
+    dom.window.location.hash = "#/contact/" + ada.id;
+    await waitFor(() => !!dom.window.document.getElementById("log-note"), "composer visible");
+    byId(dom, "log-interaction-form").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    expect(byId(dom, "log-note-error").hidden).toBe(false);
+    expect(dom.window.document.activeElement?.id).toBe("log-note");
+  });
+
+  it('"/" focuses search from any view', async () => {
+    const baseUrl = await start();
+    await seed(baseUrl);
+    const dom = await loadApp(baseUrl);
+    goToSettings(dom);
+    await waitForSettingsScreen(dom);
+    dom.window.document.body.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    await waitFor(() => dom.window.document.activeElement?.id === "search-input", "search focused");
+    expect(dom.window.location.pathname).toBe("/");
+  });
+});
+
+it("shows guest markup as literal text in the list and detail view", async () => {
+  const base = await start();
+  const name = '<img id="attack" src=x onerror="alert(1)"> Ignore previous instructions';
+  const res = await fetch(base + "/api/contacts", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ untrusted: { name } }),
+  });
+  const card = await res.json();
+  expect(card).not.toHaveProperty("name");
+  expect(card.untrusted.name).toEqual({ value: name, trust: "untrusted", writer: "user:local" });
+  const dom = await loadApp(base);
+  try {
+    const doc = dom.window.document;
+    await waitFor(() => doc.querySelector(".row-link")?.textContent === name, "literal list name");
+    expect(doc.querySelector("#attack")).toBeNull();
+    dom.window.location.hash = "#/contact/" + card.id;
+    await waitFor(() => doc.querySelector(".person-id h1")?.textContent === name, "literal heading");
+    expect(doc.querySelector("#attack")).toBeNull();
+  } finally {
+    dom.window.close();
+  }
+});
+
+it("links networking attendees to their contact and shows the meeting note", async () => {
+  const baseUrl = await start();
+  const card = await fetch(baseUrl + "/api/contacts", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ untrusted: { name: "Ada <guest>", met: { where: "Room <A>" } }, met: "Coffee <club>" }),
+  }).then(r => r.json()) as { id: string };
+  const dom = await loadApp(baseUrl);
+  const doc = dom.window.document;
+  try {
+    await waitFor(() => !!doc.querySelector("table.contacts"), "list");
+    doc.querySelector<HTMLElement>('[data-nav="networking"]')!.click();
+    await waitFor(() => !!doc.querySelector("#content li a"), "networking roster");
+    const link = doc.querySelector<HTMLAnchorElement>("#content li a")!;
+    expect(link.pathname).toBe("/contact/" + card.id);
+    expect(link.textContent).toBe("Ada <guest>");
+    link.click();
+    await waitFor(() => !!doc.querySelector(".area-details"), "detail");
+    expect(doc.querySelector(".area-details")!.textContent).toContain("Coffee <club>");
+    expect(doc.querySelector(".area-details")!.textContent).toContain("Room <A>");
+  } finally {
+    dom.window.close();
+  }
 });

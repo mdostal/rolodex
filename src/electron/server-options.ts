@@ -29,3 +29,15 @@ export function createAutostartController(app: LoginItemController): NonNullable
 export function createOpenBrowserHandler(openExternal: (url: string) => Promise<void>): (url: string) => void {
   return (url) => void openExternal(url);
 }
+
+/** New-window requests from the shell (its links to the docs site and GitHub)
+ * open in the system browser. Only https URLs are handed over, and the app
+ * itself never opens a second Electron window. */
+export function createWindowOpenHandler(
+  openExternal: (url: string) => Promise<void>,
+): (details: { url: string }) => { action: "deny" } {
+  return ({ url }) => {
+    if (/^https:\/\//i.test(url)) void openExternal(url);
+    return { action: "deny" };
+  };
+}
