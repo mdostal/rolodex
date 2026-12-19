@@ -164,7 +164,9 @@ describe("visibility (acceptance)", () => {
 
     const A = ro("client:a");
     expect(store.get(A, op)).toBeUndefined();
-    const visible = store.links(A, a);
+    const all = store.links(A, a);
+    expect(all.filter((l) => l.toOrgId)).toEqual([expect.objectContaining({ predicate: "works_at", assertedIn: "client:a" })]);
+    const visible = all.filter((l) => l.toContactId);
     expect(visible).toHaveLength(1);
     expect(visible[0]).toMatchObject({ predicate: "colleague", toContactId: a2 });
     for (const depth of [1, 2]) {
@@ -269,7 +271,8 @@ describe("candidates()", () => {
     expect(got.find((c) => c.contact.id === byNameOrg)!.reasons).toEqual(["name+org"]);
     expect(JSON.stringify(got)).not.toContain(hidden);
     expect(JSON.stringify(got)).not.toContain(nameOnly);
-    expect(rawLinks(dbPath)).toHaveLength(0);
+    // Only the works_at links each card's org string keeps (PANT-2863).
+    expect(rawLinks(dbPath).every((l) => l.predicate === "works_at" && l.toOrgId)).toBe(true);
 
     store.link(all, { fromContactId: byEmail, toContactId: me, predicate: "same_as" });
     expect(store.candidates(all, me).map((c) => c.contact.id).sort()).toEqual([byPhone, byNameOrg].sort());
@@ -365,7 +368,9 @@ describe("property: no visible result references an unreadable card", () => {
       const readable = new Set<string>(write ? [...read, write] : read);
       const canRead = (id: string | undefined) => id === undefined || readable.has(scopeOf.get(id) ?? "-");
       const checkLink = (l: Link) => {
-        expect(readable.has(linkScope.get(l.id)!)).toBe(true);
+        // A card's own org link is asserted in the card's scope (PANT-2863).
+        const asserted = linkScope.get(l.id) ?? (l.source?.kind === "contact-org" ? scopeOf.get(l.fromContactId) : undefined);
+        expect(readable.has(asserted!)).toBe(true);
         expect(readable.has(l.assertedIn)).toBe(true);
         expect(canRead(l.fromContactId)).toBe(true);
         expect(canRead(l.toContactId)).toBe(true);

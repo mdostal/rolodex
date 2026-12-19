@@ -113,15 +113,19 @@ export function migrateOrganisations(db: DatabaseSync) {
     `);
     migrateProvenance(db);
     const writer: Writer = { caller: "migration", source: generatedSource("organisation-migration") };
-    // Links first: their org string is all they carry. The card pass below
-    // then finds the same record by name and adds the card's domain to it.
-    const links = db.prepare("SELECT id, toOrg, assertedInKind, assertedInId FROM links WHERE toOrg IS NOT NULL").all();
+    const cards = db.prepare("SELECT id, org, emails, scopeKind, scopeId FROM contacts WHERE org IS NOT NULL AND TRIM(org) <> '' ORDER BY rowid").all();
+    // Links first, so a card whose org already has a link gets no second one.
+    // A link only carries the normalized name; a card in the same scope with
+    // that org supplies the name as typed.
+    const typed = new Map<string, string>();
+    for (const c of cards) typed.set(`${c.scopeKind}:${c.scopeId}:${normalizeOrg(String(c.org))}`, String(c.org).trim());
+    const links = db.prepare("SELECT id, toOrg, assertedInKind, assertedInId FROM links WHERE toOrg IS NOT NULL ORDER BY rowid").all();
     for (const l of links) {
       const scope = { kind: l.assertedInKind, id: l.assertedInId } as ParsedScope;
-      const org = resolveOrganisation(db, scope, { name: String(l.toOrg) }, writer);
+      const name = typed.get(`${scope.kind}:${scope.id}:${l.toOrg}`) ?? String(l.toOrg);
+      const org = resolveOrganisation(db, scope, { name }, writer);
       db.prepare("UPDATE links SET toOrgId = ? WHERE id = ?").run(org.id, String(l.id));
     }
-    const cards = db.prepare("SELECT id, org, emails, scopeKind, scopeId FROM contacts WHERE org IS NOT NULL AND TRIM(org) <> '' ORDER BY rowid").all();
     for (const c of cards) {
       const scope = { kind: c.scopeKind, id: c.scopeId } as ParsedScope;
       const emails = c.emails ? JSON.parse(String(c.emails)) as string[] : [];
@@ -235,6 +239,5 @@ export function syncContactOrganisation(
   if (exists) return;
   db.prepare(`INSERT INTO links (id, fromContactId, toOrg, toOrgId, predicate, assertedInKind, assertedInId, createdAt, createdBy, updatedBy, source)
     VALUES (?,?,?,?,'works_at',?,?,?,?,?,?)`).run(randomUUID(), contactId, normalizeOrg(target.name)!, target.id,
-    scope.kind, scope.id, new Date().toISOString(), writer.caller, writer.caller,
-    JSON.stringify({ ...generatedSource(CONTACT_ORG_SOURCE), ...(writer.source.system !== "rolodex" ? { link: writer.source.ref } : {}) }));
+    scope.kind, scope.id, new Date().toISOString(), writer.caller, writer.caller, JSON.stringify(generatedSource(CONTACT_ORG_SOURCE)));
 }
