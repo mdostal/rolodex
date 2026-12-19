@@ -57,8 +57,13 @@ def _title_from(markdown: str, fallback: str) -> str:
     return match.group(1).strip() if match else fallback
 
 
+ACRONYMS = {"mcp": "MCP", "oauth": "OAuth", "ui": "UI"}
+
+
 def _humanize(slug: str) -> str:
-    return slug.replace("-", " ").capitalize()
+    words = slug.replace("-", " ").split()
+    words = [ACRONYMS.get(w.lower(), w) for w in words]
+    return " ".join([words[0][:1].upper() + words[0][1:], *words[1:]]) if words else slug
 
 
 def _design_topics() -> list[Path]:
@@ -144,7 +149,8 @@ def on_config(config):
         text = source.read_text(encoding="utf-8")
         title = _title_from(text, _humanize(epic.name))
         title = re.sub(r"^Design Discussion:\s*", "", title, flags=re.IGNORECASE)
-        title = _humanize(title) if title == epic.name else title
+        if title.startswith(epic.name):
+            title = _humanize(epic.name) + title[len(epic.name):]
         rel = source.relative_to(REPO_ROOT).as_posix()
         _generated[site] = text.rstrip() + f"\n\n---\n\nSource: [`{rel}`]({GITHUB_BLOB}{rel}) · " \
             f"full epic record: [`.pHive/epics/{epic.name}`]({GITHUB_TREE}.pHive/epics/{epic.name})\n"
@@ -187,7 +193,9 @@ def on_files(files, config):
 
     # Static sidecars next to their design pages.
     for topic in _design_topics():
-        for path in [*topic.glob("*.html"), *(topic / "renditions").glob("*.png")]:
+        renditions = [p for p in (topic / "renditions").glob("*.png")
+                      if p.stem.startswith("selected") or p.stem == "contact-sheet"]
+        for path in [*topic.glob("*.html"), *renditions]:
             rel = path.relative_to(topic).as_posix()
             site = f"process/design/{topic.name}/{rel}"
             _add(files, config, site, source=path)

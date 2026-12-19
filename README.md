@@ -7,6 +7,11 @@
 Built by [Mathew Dostal](https://mdostal.com) — fractional CTO, Dostal Technology.
 <!-- /shared:byline -->
 
+**Docs:** [mdostal.github.io/rolodex/start/](https://mdostal.github.io/rolodex/start/)
+covers usage, architecture and the integration contracts, plus a
+[Process / Design](https://mdostal.github.io/rolodex/process/) section with the
+design briefs, wireframes, brand guide and the decision behind each epic.
+
 **Your relationship rolodex, as a standalone app you run locally.** Own your
 contacts (local SQLite), sync them with your Google Contacts, and keep track
 of who you met, the verdict, and the next step — searchable, with a logged
@@ -215,6 +220,16 @@ npm run typecheck   # tsc --noEmit
 npm test            # vitest
 npm run build        # compile to dist/
 ```
+
+The docs site is built with mkdocs-material from `docs/`, this README, the
+changelog and the `.pHive/` design artifacts (see `mkdocs.yml` and
+`docs-site/hooks.py`). Preview it locally with:
+```sh
+pip install -r docs-site/requirements.txt
+mkdocs serve        # http://127.0.0.1:8000/rolodex/
+```
+Every push to `main` rebuilds and redeploys it to GitHub Pages
+(`.github/workflows/docs.yml`); pull requests get a strict build check.
 
 ## Status
 `v0.4.0` — the standalone app is the primary, working surface: shell +
