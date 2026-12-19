@@ -453,7 +453,10 @@ describe("contract operations", () => {
     const f = await call("followups", {}, { scopes: READ_A });
     expect(f.status).toBe(200);
     expect(f.json.followups).toEqual([
-      { contactId: a, interactionId: due.json.interaction.id, dueAt: past, summary: "sent deck" },
+      {
+        id: `interaction:${due.json.interaction.id}`, kind: "interaction",
+        contactId: a, interactionId: due.json.interaction.id, dueAt: past, summary: "sent deck",
+      },
     ]);
     // Another scope sees nothing.
     expect((await call("followups", {}, { scopes: { read: [{ kind: "client", id: "b" }] } })).json).toEqual({ followups: [] });
@@ -465,6 +468,58 @@ describe("contract operations", () => {
       { scopes: A },
     );
     expect((await call("followups", {}, { scopes: READ_A })).json).toEqual({ followups: [] });
+  });
+
+  it("claimFollowups: an item due today fires once and a later interaction closes it (PANT-2861)", async () => {
+    const a = await seed(A, "Due");
+    const at = new Date(now - 2 * 86_400_000).toISOString();
+    const dueAt = new Date(now - 3_600_000).toISOString();
+    const logged = await call("log", { interaction: { contactId: a, at, channel: "email", summary: "sent deck", followUpAt: dueAt } }, { scopes: A });
+    const item = { id: `interaction:${logged.json.interaction.id}`, kind: "interaction", contactId: a, dueAt };
+
+    const first = await call("claimFollowups", {}, { scopes: READ_A });
+    expect(first.status).toBe(200);
+    expect(first.json.followups).toEqual([expect.objectContaining({ ...item, notifiedAt: new Date(now).toISOString() })]);
+    expect((await call("claimFollowups", {}, { scopes: READ_A })).json.followups).toEqual([]);
+    // Still on the due list, marked notified; other scopes see and claim nothing.
+    expect((await call("followups", {}, { scopes: READ_A })).json.followups).toEqual([expect.objectContaining({ ...item, notifiedAt: expect.any(String) })]);
+    expect((await call("claimFollowups", {}, { scopes: { read: B.read } })).json.followups).toEqual([]);
+    // Scoped callers (Cardea, GigRadar) can't claim: only core drives the bus.
+    expect((await call("claimFollowups", {}, { token: CARDEA, scopes: A })).status).toBe(403);
+    expect((await call("claimFollowups", {}, { token: GIGRADAR, scopes: READ_A })).status).toBe(403);
+    expect((await call("summary", {}, { scopes: READ_A })).json.followupsDue).toBe(1);
+
+    await call("log", { interaction: { contactId: a, at: new Date(now - 1000).toISOString(), channel: "call", summary: "replied" } }, { scopes: A });
+    expect((await call("followups", {}, { scopes: READ_A })).json.followups).toEqual([]);
+  });
+
+  it("followups: an event's followUpAt is one item per attendee, closed per attendee (PANT-2861)", async () => {
+    const ada = await seed(A, "Ada");
+    const bo = await seed(A, "Bo");
+    const eventAt = new Date(now - 3 * 86_400_000).toISOString();
+    const followUpAt = new Date(now - 86_400_000).toISOString();
+    const saved = await call("upsertEvent", { event: {
+      kind: "meetup", title: "Engines night", at: eventAt, where: "London", followUpAt,
+      attendees: [{ contactId: ada, role: "guest" }, { contactId: bo, role: "guest" }],
+    } }, { scopes: A });
+    expect(saved.status).toBe(200);
+    const eventId = saved.json.event.id;
+    expect((await call("followups", {}, { scopes: READ_A })).json.followups).toEqual([ada, bo].map(contactId => ({
+      id: `event:${eventId}:${contactId}`, kind: "event", contactId, eventId, dueAt: followUpAt, summary: "Engines night",
+    })).sort((x, y) => x.id.localeCompare(y.id)));
+    // An interaction before the event does not close it; one after does.
+    await call("log", { interaction: { contactId: ada, at: new Date(now - 4 * 86_400_000).toISOString(), channel: "call", summary: "before" } }, { scopes: A });
+    expect((await call("followups", {}, { scopes: READ_A })).json.followups).toHaveLength(2);
+    await call("log", { interaction: { contactId: ada, at: new Date(now - 1000).toISOString(), channel: "call", summary: "after" } }, { scopes: A });
+    expect((await call("followups", {}, { scopes: READ_A })).json.followups).toMatchObject([{ contactId: bo, kind: "event" }]);
+
+    // Bo's item fires once; moving the event's follow-up time fires it again.
+    expect((await call("claimFollowups", {}, { scopes: READ_A })).json.followups).toMatchObject([{ contactId: bo }]);
+    expect((await call("claimFollowups", {}, { scopes: READ_A })).json.followups).toEqual([]);
+    const moved = new Date(now - 60_000).toISOString();
+    await call("upsertEvent", { event: { ...saved.json.event, followUpAt: moved, createdBy: undefined, updatedBy: undefined,
+      attendees: [{ contactId: ada, role: "guest" }, { contactId: bo, role: "guest" }] } }, { scopes: A });
+    expect((await call("claimFollowups", {}, { scopes: READ_A })).json.followups).toMatchObject([{ contactId: bo, dueAt: moved }]);
   });
 
   it("summary: candidate verdict counts, follow-ups due, last sync per read scope", async () => {

@@ -578,8 +578,28 @@ Other answers:
   - A visible `same_as` link confirms a pair. A stored rejection of a
     proposed `same_as` link marks an otherwise unconfirmed pair `rejected`.
     Other matches are `pending`. See [signed review](review.md).
-- `followups` lists interactions whose `followUpAt` is due. A later
-  interaction on the same card closes one.
+- `followups` is the due list (`contacts-slot/1.3`, PANT-2861). It holds
+  every open item whose `followUpAt` is at or before now, oldest first.
+  - An interaction's `followUpAt` makes one item, `interaction:<id>`. A
+    later interaction on the same card closes it.
+  - An event's `followUpAt` makes one item per attendee,
+    `event:<eventId>:<contactId>`. An interaction with that attendee
+    logged after the event closes it.
+  - An item carries `id`, `kind`, `contactId`, `dueAt`, the interaction or
+    event ID, a `summary` (the note or event title), and `notifiedAt` once
+    claimed.
+  - Intros join the list once they exist (PANT-2860).
+  - Cardea or GigRadar close an item by logging an interaction. A proposed
+    log closes it only once accepted, because proposals stay out of the
+    interaction history until then.
+- `claimFollowups` returns the due items never claimed before and records
+  them in `followup_notices`, keyed by item and due time. A claim runs in
+  one write transaction, so every process sharing the database fires an
+  item once. Moving the due time makes the item fire again. Only the core
+  token may claim; scoped callers get 403. Pantheon core polls it and emits
+  one `contacts:followup-due` per returned item. Rolodex never calls out.
+  Standalone, the shell claims every minute and shows a toast and a system
+  notification per item.
 - `summary.lastSync` is the later of a scope's Google `lastPullAt` and
   `lastPushAt`.
 
