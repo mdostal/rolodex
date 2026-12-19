@@ -536,7 +536,7 @@ describe("signed write provenance (PANT-2856)", () => {
     const edge = await write("link", { caller, source, link });
     expect(edge.json.link).toMatchObject(audit);
     expect((await write("link", { caller, source, link })).json).toEqual(edge.json);
-    expect((await write("link", { caller, source, link: { ...link, predicate: "introduced" } })).status).toBe(409);
+    expect((await write("link", { caller, source, link: { ...link, predicate: "reports_to" } })).status).toBe(409);
     expect((await call("get", { id })).json).toMatchObject({
       interactions: [log.json.interaction], links: [edge.json.link],
     });

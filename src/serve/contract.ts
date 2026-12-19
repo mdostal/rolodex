@@ -127,7 +127,7 @@ export type Interaction = z.infer<typeof InteractionSchema>;
 export const InteractionInputSchema = InteractionSchema.omit({ ...writers, id: true, scope: true });
 export type InteractionInput = z.infer<typeof InteractionInputSchema>;
 
-export const LINK_PREDICATES = ["same_as", "knows", "introduced", "works_at", "reports_to", "colleague"] as const;
+export const LINK_PREDICATES = ["same_as", "knows", "works_at", "reports_to", "colleague"] as const;
 export const LinkPredicateSchema = z.enum(LINK_PREDICATES);
 export type LinkPredicate = z.infer<typeof LinkPredicateSchema>;
 
