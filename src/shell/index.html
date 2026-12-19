@@ -194,6 +194,13 @@
     .result-summary { color: var(--ink-soft); font-size: 0.9rem; min-height: 1.4em; margin: 0 0 10px; }
 
     /* Contact list: a table on wide screens, stacked rows on phones. */
+    .due-followups { background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--brass); border-radius: var(--r); padding: 12px 16px; margin: 0 0 16px; }
+    .due-followups h2 { font-size: 1rem; margin: 0 0 6px; }
+    .due-list { list-style: none; margin: 0; padding: 0; }
+    .due-list li { padding: 4px 0; overflow-wrap: anywhere; }
+    .due-what { color: var(--ink); }
+    .due-when, .due-hint { color: var(--ink-soft); font-size: 0.85rem; }
+    .due-hint { margin: 6px 0 0; }
     .contacts-card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
     table.contacts { width: 100%; border-collapse: collapse; }
     table.contacts th {
@@ -310,7 +317,7 @@
     .channel-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .channel-picker label:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
     .channel-picker label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .log-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 10px; }
+    .log-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-top: 10px; }
     .log-row .form-field { margin: 0; }
     .log-row input[type="date"] { width: auto; min-width: 160px; }
     .history { padding: 4px 4px 0; }
@@ -519,6 +526,9 @@
     const pushGoogle = () => api("/api/sync/google/push", { method: "POST" });
     const searchContacts = (q) => api("/api/contacts/search?q=" + enc(q)).then(hits => hits.map(hit => ({ ...hit, contact: displayContact(hit.contact) })));
     const getNeedsFollowUp = () => api("/api/contacts/needs-follow-up").then(cards => cards.map(displayContact));
+    const withDisplayContact = (items) => items.map(f => ({ ...f, contact: displayContact(f.contact) }));
+    const getDueFollowups = () => api("/api/followups/due").then(withDisplayContact);
+    const claimDueFollowups = () => api("/api/followups/claim", { method: "POST" }).then(withDisplayContact);
     const getFollowUpSettings = () => api("/api/settings/follow-up");
     const putFollowUpSettings = (payload) => api("/api/settings/follow-up", json("PUT", payload));
     const getAutostartSettings = () => api("/api/settings/autostart");
@@ -675,6 +685,81 @@
         showToast("Couldn't load follow-up count: " + err.message, "error");
         return null;
       }
+    }
+
+    // ---- follow-ups that come due (PANT-2861) ------------------------------
+    // Each follow-up date that passes fires one local notification: the claim
+    // route hands back only items never notified before, so a reload or a
+    // second window does not repeat one. Logging a later touchpoint closes it.
+    const DUE_POLL_MS = 60 * 1000;
+    function dueLabel(f) {
+      return "Follow up with " + f.contact.name + (f.summary ? ": " + f.summary : "");
+    }
+    function notifyDue(f) {
+      showToast(dueLabel(f) + " ", "info", { href: contactHref(f.contactId), label: "Open" });
+      if (typeof Notification === "undefined") return;
+      const fire = () => {
+        const n = new Notification("Follow-up due", { body: dueLabel(f), tag: f.id });
+        n.onclick = () => { window.focus(); navigate(contactHref(f.contactId)); };
+      };
+      if (Notification.permission === "granted") fire();
+      else if (Notification.permission === "default") {
+        Notification.requestPermission().then((p) => { if (p === "granted") fire(); }).catch(() => {});
+      }
+    }
+    async function checkDueFollowups() {
+      try {
+        const fresh = await claimDueFollowups();
+        fresh.forEach(notifyDue);
+        if (fresh.length && document.getElementById("due-followups")) renderDueFollowups();
+      } catch (err) {
+        // A poll that fails (setup not done, server restarting) retries next tick.
+        console.error(err);
+      }
+    }
+    // The "Due now" section of the Follow-ups view. Built with DOM nodes and
+    // textContent: names and notes can be guest text.
+    async function renderDueFollowups() {
+      const section = document.getElementById("due-followups");
+      if (!section) return;
+      let items;
+      try {
+        items = await getDueFollowups();
+      } catch (err) {
+        console.error(err);
+        items = null;
+      }
+      if (!section.isConnected) return;
+      section.replaceChildren();
+      if (!items || items.length === 0) {
+        section.hidden = true;
+        return;
+      }
+      section.hidden = false;
+      const h = document.createElement("h2");
+      h.id = "due-followups-heading";
+      h.textContent = "Due now (" + items.length + ")";
+      const ul = document.createElement("ul");
+      ul.className = "due-list";
+      for (const f of items) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = contactHref(f.contactId);
+        a.textContent = f.contact.name;
+        const what = document.createElement("span");
+        what.className = "due-what";
+        what.textContent = (f.kind === "event" ? "After " : "") + (f.summary || (f.kind === "event" ? "an event" : "a touchpoint"));
+        const when = document.createElement("time");
+        when.dateTime = f.dueAt;
+        when.className = "due-when";
+        when.textContent = "due " + relativeDay(f.dueAt).toLowerCase();
+        li.append(a, " ", what, " ", when);
+        ul.appendChild(li);
+      }
+      const hint = document.createElement("p");
+      hint.className = "due-hint";
+      hint.textContent = "Log a touchpoint with the person to close one.";
+      section.append(h, ul, hint);
     }
 
     // ---- sync (top bar) -----------------------------------------------------
@@ -841,6 +926,7 @@
         '<kbd class="kbd-hint" aria-hidden="true">/</kbd>' +
         '<button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>&times;</button>' +
         "</div>" +
+        (followUps ? '<section id="due-followups" class="due-followups" aria-labelledby="due-followups-heading" hidden></section>' : "") +
         '<p id="result-summary" class="result-summary" aria-live="polite"></p>' +
         '<div id="list-body"></div>' +
         '<p class="list-foot"><button type="button" class="link" data-open-shortcuts>Keyboard shortcuts</button> <span aria-hidden="true">· press <kbd>?</kbd></span></p>',
@@ -993,6 +1079,7 @@
       });
 
       listBody.innerHTML = loadingHtml();
+      if (followUps) renderDueFollowups();
       try {
         // In parallel: a failed follow-up or last-touch fetch must not take
         // down the list, so each is caught on its own.
@@ -1616,6 +1703,7 @@
         '<div class="interaction-meta"><strong>' + escapeHtml(meta.label) + "</strong> · " +
         '<time datetime="' + escapeHtml(i.at) + '">' + escapeHtml(formatInteractionDate(i.at)) + "</time></div>" +
         '<div class="interaction-note">' + escapeHtml(i.note) + "</div>" +
+        (i.followUpAt ? '<div class="interaction-meta">Follow up <time datetime="' + escapeHtml(i.followUpAt) + '">' + escapeHtml(formatInteractionDate(i.followUpAt)) + "</time></div>" : "") +
         "</div>" +
         "</li>"
       );
@@ -1640,6 +1728,7 @@
         "</div>" +
         '<div class="log-row">' +
         '<div class="form-field"><label for="log-date">Date</label><input type="date" id="log-date" value="' + todayIso() + '" /></div>' +
+        '<div class="form-field"><label for="log-followup">Follow up on</label><input type="date" id="log-followup" aria-describedby="log-followup-hint" /><span class="sr-only" id="log-followup-hint">Optional. On this day it shows as due under Follow-ups.</span></div>' +
         '<button type="submit" id="log-save">Log touchpoint</button>' +
         "</div>" +
         "</form>"
@@ -1692,7 +1781,13 @@
 
         const channelEl = form.querySelector('input[name="log-channel"]:checked');
         const dateEl = document.getElementById("log-date");
+        const followUpEl = document.getElementById("log-followup");
         const payload = { note, channel: channelEl ? channelEl.value : "other", at: dateEl.value || todayIso() };
+        // A picked day is due from the start of that day, local time.
+        if (followUpEl.value) {
+          const [y, m, d] = followUpEl.value.split("-").map(Number);
+          payload.followUpAt = new Date(y, m - 1, d).toISOString();
+        }
         const errorBanner = document.getElementById("log-form-error");
         const saveBtn = document.getElementById("log-save");
         saveBtn.disabled = true;
@@ -1704,8 +1799,10 @@
           // Clear and keep the composer ready for a second note.
           noteEl.value = "";
           dateEl.value = todayIso();
+          followUpEl.value = "";
           showToast("Touchpoint logged.", "success");
           refreshFollowUpCount();
+          checkDueFollowups();
           clearTimeout(saveBtn._doneTimer);
           saveBtn.classList.add("done");
           saveBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="check-path" d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Logged';
@@ -2025,6 +2122,8 @@
     });
     render();
     if (parseRoute().view !== "list") refreshFollowUpCount();
+    checkDueFollowups();
+    setInterval(checkDueFollowups, DUE_POLL_MS);
   </script>
 </body>
 </html>
