@@ -523,6 +523,19 @@ Other answers:
   `untrusted.note`) until an operator rewrites it. Cardea submits intros
   for [review](review.md); GigRadar writes them directly when its caller
   entry has an `intros` scope. The shell lists them on the networking page.
+- `contacts-slot/1.4` (PANT-2862) adds `networking`, one read behind the
+  Rolodex UI's networking sections and the Janus contacts card (cm-08).
+  It reads each readable scope (or only `scope`, which must be readable)
+  and returns `people`, `organisations`, `events`, `intros`, `followups`
+  (due now), `reviews` (the proposed queue, with writer and source system)
+  and `sources` (counts per source system: `google` for Google-linked
+  cards, otherwise `source.system`). Every item carries its scope.
+  Organisations are grouped per scope by normalized org string and
+  `works_at` org links until the Organisation entity (PANT-2863) exists; a
+  guest-labelled org name comes back only under `untrusted.name`. It is not
+  in the external `READS` grant: core-api calls it with the service token.
+  The shell serves it at `GET /api/networking[?scope=kind:id]` and renders
+  every guest value as text with an "untrusted, from <writer>" marker.
 - A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
   A detail read resolves `metAt`. Omitted fields survive edits, including
   verdict and Google IDs. Legacy notes have null time and location.
