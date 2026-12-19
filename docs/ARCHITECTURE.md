@@ -461,11 +461,17 @@ the card's org string changes.
 
 An `org` labelled untrusted (guest text, see `docs/provenance.md`) names no
 organisation: organisations and links have no untrusted shape, so such a card
-gets no `contact-org` link, and one it had is dropped.
+gets no `contact-org` link, and one it had is dropped. The same holds for a
+request whose source kind is `guest`: a `works_at` link may name an
+organisation that already exists in the write scope (direct or through
+review), but an unknown name is a 404 and nothing is queued, and
+`upsertOrganisation` refuses it with a 400.
 
 The first open after upgrading turns every existing `toOrg` link and every
 nonblank, unlabelled `org` string into organisation records in their own
-scope, then leaves the strings as they were.
+scope, then leaves the strings as they were. A guest-sourced `toOrg` link
+only joins an organisation that already exists; otherwise it stays
+name-only, as before.
 
 ### Service mode: `rolodex serve` (contacts-memory cm-04)
 
