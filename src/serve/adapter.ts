@@ -352,8 +352,11 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       const s = toLocalScopeSet(req.scopes);
       // No review queue for organisations yet: callers that need review are refused.
       if (needsReview(req, s)) throw new ScopeDenied("immediate write required");
+      const actor = writer(req, "organisation");
+      // Guest text never names or renames an organisation (PANT-2857).
+      if (actor.source.kind === "guest") throw new BadRequest("a guest-sourced request cannot write an organisation");
       try {
-        const { organisation, created } = store.upsertOrganisation(s, req.organisation, writer(req, "organisation"));
+        const { organisation, created } = store.upsertOrganisation(s, req.organisation, actor);
         return { organisation: organisationOut(organisation), created };
       } catch (error) {
         if (error instanceof OrganisationConflict) throw new BadRequest(error.message);
@@ -533,12 +536,18 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       if (l.to !== undefined && l.to === l.from) throw new BadRequest("a contact cannot link to itself");
       const edge = { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, toOrgId: l.toOrgId, predicate: l.predicate };
       // Refuse an unknown organisation now rather than when the proposal is accepted.
-      if (l.toOrgId !== undefined && !store.getOrganisation({ read: [s.write!], write: s.write }, l.toOrgId)) {
+      const own = { read: [s.write!], write: s.write };
+      if (l.toOrgId !== undefined && !store.getOrganisation(own, l.toOrgId)) {
         throw new NotFound("organisation not found");
+      }
+      const actor = writer(req, "link");
+      // A guest-sourced name must match an organisation; it never creates one (PANT-2857).
+      if (l.toOrg !== undefined && actor.source.kind === "guest" && !store.findOrganisation(own, l.toOrg)) {
+        throw new NotFound("a guest-sourced link can only name an existing organisation");
       }
       if (needsReview(req, s)) return submit(s, { ...proposed(s, req, "link"), kind: "link",
         record: { ...edge, id: randomUUID(), assertedIn: s.write!, createdAt: new Date(now()).toISOString() } });
-      const link = store.link(s, edge, writer(req, "link"));
+      const link = store.link(s, edge, actor);
       return { link: linkOut(link) };
     },
 

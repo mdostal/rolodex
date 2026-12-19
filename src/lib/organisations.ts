@@ -127,8 +127,9 @@ export function migrateOrganisations(db: DatabaseSync) {
     // that org supplies the name as typed.
     const typed = new Map<string, string>();
     for (const c of cards) typed.set(`${c.scopeKind}:${c.scopeId}:${normalizeOrg(String(c.org))}`, String(c.org).trim());
-    const links = db.prepare("SELECT id, toOrg, assertedInKind, assertedInId FROM links WHERE toOrg IS NOT NULL ORDER BY rowid").all();
-    for (const l of links) {
+    const links = db.prepare(`SELECT id, toOrg, assertedInKind, assertedInId, json_extract(source, '$.kind') = 'guest' AS guest
+      FROM links WHERE toOrg IS NOT NULL ORDER BY rowid`).all();
+    for (const l of links.filter(l => !l.guest)) {
       const scope = { kind: l.assertedInKind, id: l.assertedInId } as ParsedScope;
       const name = typed.get(`${scope.kind}:${scope.id}:${l.toOrg}`) ?? String(l.toOrg);
       const org = resolveOrganisation(db, scope, { name }, writer);
@@ -138,6 +139,12 @@ export function migrateOrganisations(db: DatabaseSync) {
       const scope = { kind: c.scopeKind, id: c.scopeId } as ParsedScope;
       const emails = c.emails ? JSON.parse(String(c.emails)) as string[] : [];
       syncContactOrganisation(db, scope, String(c.id), String(c.org), emails, writer);
+    }
+    // A guest-sourced link names no organisation: it joins one that exists,
+    // or stays a name-only link as before.
+    for (const l of links.filter(l => l.guest)) {
+      const org = findOrganisation(db, { kind: l.assertedInKind, id: l.assertedInId } as ParsedScope, String(l.toOrg));
+      if (org) db.prepare("UPDATE links SET toOrgId = ? WHERE id = ?").run(org.id, String(l.id));
     }
     db.exec("COMMIT");
   } catch (error) {
@@ -176,6 +183,18 @@ export function resolveOrganisation(
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(id, scope.kind, scope.id, input.name.trim(), nameKey, domain ?? null,
     JSON.stringify(mergeHandles([], input.handles)), now, now, JSON.stringify(writer.source), writer.caller, writer.caller);
   return readOrganisations(db, [scope], { id })[0]!;
+}
+
+/** The organisation `name` already refers to in `scope`, without creating
+ * one. Guest-sourced requests may match an organisation but never name one
+ * (PANT-2857). */
+export function findOrganisation(db: DatabaseSync, scope: ParsedScope, name: string): Organisation | undefined {
+  const nameKey = normalizeOrg(name);
+  if (!nameKey) return undefined;
+  const own = scopeClause([scope]);
+  const row = db.prepare(`SELECT id FROM organisations WHERE nameKey = ? AND ${own.sql} ORDER BY domain IS NULL, rowid LIMIT 1`)
+    .get(nameKey, ...own.params);
+  return row ? readOrganisations(db, [scope], { id: String(row.id) })[0] : undefined;
 }
 
 /** Contract upsert: an `id` edits that record (rename, domain, handles);

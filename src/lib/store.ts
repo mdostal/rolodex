@@ -1,6 +1,6 @@
 import { labelsFor, type GuestFields } from "./untrusted.js";
 import { migrateEvents, readEvents, saveEvent, addMeetingNote, type EventInput } from "./events.js";
-import { migrateOrganisations, readOrganisations, resolveOrganisation, saveOrganisation, syncContactOrganisation, type Organisation, type OrganisationInput } from "./organisations.js";
+import { findOrganisation, migrateOrganisations, readOrganisations, resolveOrganisation, saveOrganisation, syncContactOrganisation, type Organisation, type OrganisationInput } from "./organisations.js";
 import { migrateIntroducedLinks, migrateIntros, readIntros, saveIntro, type IntroInput, type NoteLabel } from "./intros.js";
 import { Reviews } from "./review.js";
 import { DatabaseSync } from "node:sqlite";
@@ -83,6 +83,7 @@ const SYMMETRIC_PREDICATES: ReadonlySet<string> = new Set<LinkPredicate>(["same_
 /** The single NotFound message link() uses for an endpoint card, whether it
  * is missing or unreadable — identical on purpose (no existence leak). */
 const CONTACT_NOT_FOUND = "contact not found";
+const GUEST_ORG_NOT_FOUND = "a guest-sourced link can only name an existing organisation";
 
 /** What link() takes: exactly one of toContactId / toOrg / toOrgId. */
 export interface LinkInput {
@@ -542,6 +543,11 @@ export class Store {
     return { organisation, members };
   }
 
+  /** The organisation `name` matches in the write scope, never creating one. */
+  findOrganisation(scope: ScopeSet, name: string): Organisation | undefined {
+    return findOrganisation(this.db, this.requireWrite(resolveScopeSet(scope)), name);
+  }
+
   /** Creates or edits an organisation in the write scope. Without an id it
    * dedupes by domain, then name, like a card's org string. */
   upsertOrganisation(scope: ScopeSet, input: OrganisationInput, writer?: Writer) {
@@ -939,6 +945,10 @@ export class Store {
     if (input.toOrgId) {
       org = readOrganisations(this.db, [w], { id: input.toOrgId })[0];
       if (!org) throw new NotFound("organisation not found");
+    } else if (hasName && writer.source.kind === "guest") {
+      // Guest text may match an organisation but never names a new one (PANT-2857).
+      org = findOrganisation(this.db, w, input.toOrg!);
+      if (!org) throw new NotFound(GUEST_ORG_NOT_FOUND);
     } else if (hasName) {
       org = resolveOrganisation(this.db, w, { name: input.toOrg! }, writer);
     }
