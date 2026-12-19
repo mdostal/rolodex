@@ -111,7 +111,7 @@ describe("GET /v1/health", () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(body.version).toBe("9.9.9");
-    expect(body.schema).toBe("contacts-slot/1.2");
+    expect(body.schema).toBe("contacts-slot/1.3");
   });
 });
 
@@ -807,5 +807,45 @@ describe("standalone caller grants (PANT-2864)", () => {
         expect((await call(op, { contact: { name: "Guest" } }, { token: GIGRADAR, scopes })).status).toBe(403);
       }
     }
+  });
+});
+
+describe("organisations (PANT-2863)", () => {
+  it("two contacts at the same domain share one organisation the contract exposes", async () => {
+    const jane = await seed(A, "Jane", { org: "Acme Corp", emails: ["jane@acme.com"] });
+    const joe = await seed(A, "Joe", { org: "ACME", emails: ["joe@acme.com"] });
+    const listed = (await call("listOrganisations", {}, { scopes: READ_A })).json.organisations;
+    expect(listed).toEqual([expect.objectContaining({ name: "Acme Corp", domain: "acme.com", handles: [], scope: { kind: "client", id: "a" } })]);
+    const got = (await call("getOrganisation", { id: listed[0].id }, { scopes: READ_A })).json;
+    expect(got.members.map((c: { id: string }) => c.id).sort()).toEqual([jane, joe].sort());
+    expect(got.members.find((c: { id: string }) => c.id === joe).org).toBe("ACME");
+    const links = (await call("get", { id: joe }, { scopes: READ_A })).json.links;
+    expect(links).toEqual([expect.objectContaining({ predicate: "works_at", toOrg: "acme corp", toOrgId: listed[0].id })]);
+    // Another scope sees nothing, and an unknown id answers null.
+    expect((await call("getOrganisation", { id: listed[0].id }, { scopes: B })).json).toEqual({ organisation: null });
+    expect((await call("listOrganisations", { query: "acme" }, { scopes: B })).json.organisations).toEqual([]);
+  });
+
+  it("upsertOrganisation writes immediately or not at all; links take toOrgId", async () => {
+    const org = { name: "Globex", domain: "https://globex.com/" };
+    expect((await call("upsertOrganisation", { organisation: org }, { scopes: READ_A })).status).toBe(403);
+    expect((await call("upsertOrganisation", { caller: "cardea-a", organisation: org }, { scopes: A })).status).toBe(403);
+    const first = await call("upsertOrganisation", { caller: "operator", organisation: org }, { scopes: A });
+    expect(first.status).toBe(200);
+    expect(first.json).toMatchObject({ created: true, organisation: { name: "Globex", domain: "globex.com" } });
+    const again = await call("upsertOrganisation", { organisation: { name: "globex" } }, { scopes: A });
+    expect(again.json).toMatchObject({ created: false, organisation: { id: first.json.organisation.id } });
+    const taken = await call("upsertOrganisation", { organisation: { name: "Other", domain: "other.com" } }, { scopes: A });
+    expect((await call("upsertOrganisation", { organisation: { id: taken.json.organisation.id, name: "Other", domain: "globex.com" } }, { scopes: A })).status).toBe(400);
+    expect((await call("upsertOrganisation", { organisation: { id: "nope", name: "X" } }, { scopes: A })).status).toBe(404);
+
+    const ann = await seed(A, "Ann");
+    const link = (l: Record<string, unknown>) => call("link", { link: { from: ann, predicate: "works_at", ...l } }, { scopes: A });
+    const byId = await link({ toOrgId: first.json.organisation.id });
+    expect(byId.json.link).toMatchObject({ toOrg: "globex", toOrgId: first.json.organisation.id });
+    expect((await link({ toOrg: "Globex" })).json.link.id).toBe(byId.json.link.id);
+    expect((await link({ toOrg: "Globex", toOrgId: first.json.organisation.id })).status).toBe(400);
+    const elsewhere = (await call("upsertOrganisation", { organisation: { name: "Bee" } }, { scopes: B })).json.organisation;
+    expect((await link({ toOrgId: elsewhere.id })).status).toBe(404);
   });
 });
