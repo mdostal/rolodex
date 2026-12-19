@@ -21,6 +21,12 @@ const FREE_MAIL = new Set([
   "msn.com", "icloud.com", "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "pm.me",
   "gmx.com", "gmx.net", "gmx.de", "web.de", "yandex.com", "yandex.ru", "mail.com", "fastmail.com",
   "hey.com", "zoho.com", "qq.com", "163.com", "seznam.cz", "email.cz", "centrum.cz",
+  // ISP mailboxes: shared by everyone on the provider, not an employer.
+  "comcast.net", "verizon.net", "att.net", "sbcglobal.net", "bellsouth.net", "cox.net", "charter.net",
+  "earthlink.net", "optonline.net", "frontier.com", "windstream.net", "rocketmail.com", "btinternet.com",
+  "sky.com", "virginmedia.com", "talktalk.net", "orange.fr", "free.fr", "wanadoo.fr", "sfr.fr", "laposte.net",
+  "t-online.de", "freenet.de", "libero.it", "tiscali.it", "telenet.be", "skynet.be", "shaw.ca", "rogers.com",
+  "sympatico.ca", "bigpond.com", "optusnet.com.au", "xtra.co.nz", "volny.cz", "tiscali.cz", "atlas.cz",
 ]);
 
 /** Link source kind for the `works_at` link the store keeps for a card's org. */
@@ -113,7 +119,9 @@ export function migrateOrganisations(db: DatabaseSync) {
     `);
     migrateProvenance(db);
     const writer: Writer = { caller: "migration", source: generatedSource("organisation-migration") };
-    const cards = db.prepare("SELECT id, org, emails, scopeKind, scopeId FROM contacts WHERE org IS NOT NULL AND TRIM(org) <> '' ORDER BY rowid").all();
+    // Guest-labelled org text (PANT-2857) stays on the card only, as in saveContact.
+    const cards = db.prepare(`SELECT id, org, emails, scopeKind, scopeId FROM contacts WHERE org IS NOT NULL AND TRIM(org) <> ''
+      AND json_extract(coalesce(fieldTrust, '{}'), '$.org') IS NULL ORDER BY rowid`).all();
     // Links first, so a card whose org already has a link gets no second one.
     // A link only carries the normalized name; a card in the same scope with
     // that org supplies the name as typed.
@@ -224,11 +232,18 @@ export function readOrganisations(db: DatabaseSync, scopes: readonly ParsedScope
  * Keeps one `works_at` link from a card to the organisation its `org` string
  * resolves to. The link is asserted in the card's scope and marked with the
  * CONTACT_ORG_SOURCE kind; when the string changes or is cleared, the old
- * marked link goes. Links someone asserted by hand are never touched.
+ * marked link goes. Links someone asserted by hand are never touched. While
+ * the string is unchanged from `previousOrg` the existing link stays, so a
+ * renamed organisation keeps its members.
  */
 export function syncContactOrganisation(
-  db: DatabaseSync, scope: ParsedScope, contactId: string, org: string | undefined, emails: readonly string[] | undefined, writer: Writer,
+  db: DatabaseSync, scope: ParsedScope, contactId: string, org: string | undefined, emails: readonly string[] | undefined,
+  writer: Writer, previousOrg?: string,
 ) {
+  const key = normalizeOrg(org);
+  if (key && key === normalizeOrg(previousOrg) && db.prepare(`SELECT 1 FROM links WHERE fromContactId = ? AND predicate = 'works_at'
+    AND assertedInKind = ? AND assertedInId = ? AND json_extract(source, '$.kind') = ? AND toOrgId IS NOT NULL`)
+    .get(contactId, scope.kind, scope.id, CONTACT_ORG_SOURCE)) return;
   const target = normalizeOrg(org) ? resolveOrganisation(db, scope, { name: org!, domain: emailDomain(emails) }, writer) : undefined;
   db.prepare(`DELETE FROM links WHERE fromContactId = ? AND predicate = 'works_at' AND assertedInKind = ? AND assertedInId = ?
     AND json_extract(source, '$.kind') = ? AND toOrgId IS NOT ?`)

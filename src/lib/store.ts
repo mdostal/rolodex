@@ -475,7 +475,9 @@ export class Store {
     if (Number(info.changes) === 0) throw new ScopeDenied("card is outside the write scope");
     // PANT-2863: the org string stays on the card; it also resolves to an
     // organisation record joined by a works_at link in the write scope.
-    syncContactOrganisation(this.db, w, id, c.org, emails, writer);
+    // Guest-labelled org text (PANT-2857) never names an organisation: the
+    // record and link have no untrusted shape, so the card gets no link.
+    syncContactOrganisation(this.db, w, id, labels?.org ? undefined : c.org, emails, writer, prev?.org);
 
     this.reindex();
     return { contact: this.get(scope, id)!, created: !target };

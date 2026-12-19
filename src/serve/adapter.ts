@@ -486,6 +486,10 @@ export function createContactsAdapter({ store, now, grants = {} }: AdapterDeps) 
       if (l.toOrg !== undefined && !l.toOrg.trim()) throw new BadRequest("toOrg must not be blank");
       if (l.to !== undefined && l.to === l.from) throw new BadRequest("a contact cannot link to itself");
       const edge = { fromContactId: l.from, toContactId: l.to, toOrg: l.toOrg, toOrgId: l.toOrgId, predicate: l.predicate };
+      // Refuse an unknown organisation now rather than when the proposal is accepted.
+      if (l.toOrgId !== undefined && !store.getOrganisation({ read: [s.write!], write: s.write }, l.toOrgId)) {
+        throw new NotFound("organisation not found");
+      }
       if (needsReview(req, s)) return submit(s, { ...proposed(s, req, "link"), kind: "link",
         record: { ...edge, id: randomUUID(), assertedIn: s.write!, createdAt: new Date(now()).toISOString() } });
       const link = store.link(s, edge, writer(req, "link"));
