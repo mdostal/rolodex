@@ -841,9 +841,10 @@ describe("standalone caller grants (PANT-2864)", () => {
     expect((await submit(A)).json.contact).toMatchObject({ reviewState: "proposed", createdBy: "cardea-a" });
     expect((await call("reviews", {}, { scopes: B })).json.items).toEqual([]);
     expect((await call("search", { query: "" }, { token: GIGRADAR })).json.contacts).toEqual([]);
-    for (const op of ["review", "delete", "unlink", "search"]) {
+    for (const op of ["review", "unlink", "search"]) {
       expect((await call(op, body, { token: CARDEA, scopes: A })).status).toBe(403);
     }
+    expect((await call("delete", { id: "x" }, { token: CARDEA, scopes: B })).status).toBe(403);
   });
 
   it("lets GigRadar read only granted operator and client records and rejects all mutations", async () => {
@@ -863,6 +864,89 @@ describe("standalone caller grants (PANT-2864)", () => {
         expect((await call(op, { contact: { name: "Guest" } }, { token: GIGRADAR, scopes })).status).toBe(403);
       }
     }
+  });
+});
+
+describe("a caller takes back what it created (PANT-3057)", () => {
+  const source = { system: "cardea", install: "a", kind: "meeting", ref: "mtg-1:ct_1", at: "2026-12-18T10:00:00Z" };
+  const offer = { source, contact: { emails: ["sam@example.com"], untrusted: { name: "Sam" } } };
+  const cardea = (op: string, body: unknown) => call(op, body, { token: CARDEA, scopes: A });
+  const operator = (op: string, body: Record<string, unknown>) => call(op, { ...body, caller: "operator" }, { scopes: A });
+  const queued = async (state = "proposed") => (await operator("reviews", { state })).json.items as { id: string }[];
+  const offered = async () => {
+    const r = await cardea("upsert", offer);
+    expect(r.json.contact.reviewState).toBe("proposed");
+    return r.json.contact.id as string;
+  };
+  const accepted = async () => {
+    const id = await offered();
+    expect((await operator("review", { id, action: "accept" })).status).toBe(200);
+    return id;
+  };
+
+  it("withdraws its pending proposal, which can then be offered again", async () => {
+    const id = await offered();
+    expect((await cardea("delete", { id })).json).toEqual({ deleted: true });
+    expect(await queued()).toEqual([]);
+    expect((await cardea("delete", { id })).json).toEqual({ deleted: false });
+    expect((await cardea("upsert", offer)).json.created).toBe(true);
+  });
+
+  it("deletes the card it created once accepted, and keeps none of what it sent", async () => {
+    const id = await accepted();
+    expect((await operator("get", { id })).json.contact).not.toBeNull();
+    expect((await cardea("delete", { id })).json).toEqual({ deleted: true });
+    expect((await operator("get", { id })).json.contact).toBeNull();
+    expect(await queued("accepted")).toEqual([]);
+    expect(store.reviews.list({ read: ["client:a"] }, "accepted")).toEqual([]);
+    // The same source is a new offer, not the old accepted one.
+    const again = await cardea("upsert", offer);
+    expect(again.json).toMatchObject({ created: true, contact: { reviewState: "proposed" } });
+    expect(again.json.contact.id).not.toBe(id);
+  });
+
+  it("drops its own pending conversation and link proposals with the card", async () => {
+    const id = await accepted();
+    const other = await seed(A, "Other");
+    const at = source.at;
+    await cardea("log", { source: { ...source, ref: "mtg-1:log" }, interaction: { contactId: id, at, summary: "A meeting.", channel: "meeting" } });
+    await cardea("link", { source: { ...source, ref: "mtg-1:link" }, link: { from: id, to: other, predicate: "knows" } });
+    expect(await queued()).toHaveLength(2);
+    expect((await cardea("delete", { id })).json).toEqual({ deleted: true });
+    expect(await queued()).toEqual([]);
+  });
+
+  it("refuses a card someone else created or has changed since", async () => {
+    const theirs = await seed(A, "Operator's own");
+    expect((await cardea("delete", { id: theirs })).status).toBe(403);
+
+    const logged = await accepted();
+    const interaction = { contactId: logged, at: source.at, summary: "Called back.", channel: "phone" };
+    expect((await operator("log", { interaction })).status).toBe(200);
+    expect((await cardea("delete", { id: logged })).status).toBe(409);
+    expect((await operator("get", { id: logged })).json.contact).not.toBeNull();
+  });
+
+  it("refuses a card the operator edited before accepting it", async () => {
+    const id = await offered();
+    expect((await operator("review", { id, action: "edit", contact: { title: "CEO" } })).status).toBe(200);
+    expect((await operator("review", { id, action: "accept" })).status).toBe(200);
+    expect((await cardea("delete", { id })).status).toBe(409);
+    expect((await operator("get", { id })).json.contact).not.toBeNull();
+  });
+
+  it("cannot withdraw another caller's proposal, nor delete outside its own scope", async () => {
+    const id = (await call("upsert", { ...offer, caller: "gigradar-like" }, { scopes: A })).json.contact.id;
+    expect((await cardea("delete", { id })).json).toEqual({ deleted: false });
+    expect((await queued()).map((p) => p.id)).toEqual([id]);
+    const elsewhere = await seed(B, "Elsewhere");
+    expect((await call("delete", { id: elsewhere, caller: "cardea-a" }, { scopes: A })).status).toBe(403);
+  });
+
+  it("holds a granted caller to the same rule; the operator still deletes any card", async () => {
+    const theirs = await seed(A, "Operator's own");
+    expect((await call("delete", { id: theirs, caller: "trusted-a" }, { scopes: A })).status).toBe(403);
+    expect((await operator("delete", { id: theirs })).json).toEqual({ deleted: true });
   });
 });
 

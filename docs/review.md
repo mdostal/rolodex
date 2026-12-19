@@ -42,6 +42,18 @@ the operator. Never distribute it to individual agents.
    A rejected `same_as` proposal counts as a rejected candidate when both
    endpoints and the assertion scope are readable. A live confirmation wins.
 
+## Taking back a submission (PANT-3057)
+
+A caller other than the operator may send `delete` for a record it created
+itself, in its own write scope. A pending proposal is withdrawn. An
+accepted card is deleted with the caller's own logs, links and review
+history for it, so the same source can be offered again as new. The
+caller is refused with 403 for a card it did not create, and with 409
+when anyone else has changed the card since: an operator edit before or
+after acceptance, or someone else's log, link or intro on it. Only the
+operator deletes such a card. A grant does not widen this; the operator
+and legacy calls without a caller still delete any card in the write scope.
+
 Set `ROLODEX_AUTO_ACCEPT` on the service to a JSON map such as
 `{"trusted-import":["client:a"]}` to allow immediate writes only for that
 caller in that scope. The default map is empty. This never adds scopes or
