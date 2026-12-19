@@ -66,3 +66,11 @@ only the host key enabled. Use a private transport or TLS. Sign each
   returns accepted records and upsert returns 403. The remaining allowed
   operations are get, connections, candidates, followups and summary.
   Requests for drafts, ungranted scopes or a write scope return 403.
+* To let GigRadar record intros from `networking_opportunities` rows of
+  kind intro, add `"intros":"user:owner"` (one of its `read` scopes) to
+  its caller entry. It may then call `upsertIntro` with that write scope
+  and nothing else writes. Map rows as `source: {system: "gigradar", kind:
+  "networking_opportunity", ref: <row id>}` and status open → `offered`,
+  done → `made` or `followed_up`, dismissed → `closed`. Intros are written
+  directly (`reviewState: accepted`) unless the scope needs review. Its
+  notes are stored as untrusted. Parties must already exist: search first.

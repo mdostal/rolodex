@@ -418,7 +418,7 @@ sync timestamps are per scope.
 ### Links between cards (contacts-memory cm-03)
 
 Cards connect through a `links` table: `{from, to | toOrg, predicate, note,
-assertedIn}`, with `predicate` one of `same_as`, `knows`, `introduced`,
+assertedIn}`, with `predicate` one of `same_as`, `knows`,
 `works_at`, `reports_to`, `colleague` (`toOrg`, a normalized org name, only
 for `works_at`). A link may cross scopes; it is recorded in the scope it was
 asserted in (the caller's write scope), and asserting one needs read on both
@@ -510,6 +510,19 @@ Other answers:
   Replacing a roster requires immediate write permission, like unlink.
   All attendees must belong to the write scope. Reuse the ID or source
   reference for edits. Listing returns names alongside IDs and roles.
+- `contacts-slot/1.3` (PANT-2860) adds `upsertIntro` and `listIntros`.
+  An intro is `{introducer, a, b, at, where: {event?, url?}, note, status,
+  outcome}` with status `offered | made | followed_up | closed`; `b: null`
+  means "introduced to me". It replaces the `introduced` link predicate:
+  on open, each legacy `introduced` link becomes a `made` intro with the
+  same ID (`from` → introducer, `to` → a). Every create and every status or
+  outcome change appends to `intro_history` (status, outcome, at, by).
+  Parties and the event must be in the write scope; an intro is hidden when
+  any party is unreadable and deleted with a party card. A note written by
+  a service caller is labelled `untrusted` (returned under
+  `untrusted.note`) until an operator rewrites it. Cardea submits intros
+  for [review](review.md); GigRadar writes them directly when its caller
+  entry has an `intros` scope. The shell lists them on the networking page.
 - A contact upsert accepts `met` (event ID), `angle` and `nextStep`.
   A detail read resolves `metAt`. Omitted fields survive edits, including
   verdict and Google IDs. Legacy notes have null time and location.
