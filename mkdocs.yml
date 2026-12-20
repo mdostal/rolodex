@@ -1,0 +1,94 @@
+site_name: rolodex
+site_description: A local-first relationship rolodex. Contacts, verdicts, next steps and every touchpoint in one SQLite file you own, with two-way Google Contacts sync, an MCP server and a CLI.
+site_url: https://mdostal.github.io/rolodex/
+repo_url: https://github.com/mdostal/rolodex
+repo_name: mdostal/rolodex
+edit_uri: edit/dev/docs/
+
+# docs/ is also the source of the hand-built landing page (docs/index.html),
+# which mkdocs copies through untouched as the site root. There is
+# deliberately no docs/index.md: the docs pages start at start.md.
+docs_dir: docs
+not_in_nav: |
+  /assets/fonts/LICENSE.md
+
+# Pages that live outside docs/ (README, CHANGELOG, the .pHive design and
+# process artifacts) are mounted into the site at build time by this hook,
+# so nothing generated is ever committed. See docs-site/hooks.py.
+hooks:
+  - docs-site/hooks.py
+
+theme:
+  name: material
+  logo: assets/favicon.svg
+  favicon: assets/favicon.svg
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+extra_css:
+  - stylesheets/rolodex.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.details
+
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    anchors: info
+
+copyright: >-
+  rolodex is MIT licensed · Built by <a href="https://mdostal.com">Mathew Dostal</a>
+  · <a href="https://tools.mdostal.com" rel="noopener">More tools</a>
+
+# The Process / Design section is appended by docs-site/hooks.py from what
+# is actually in .pHive/, so a new design brief or epic shows up without
+# touching this file.
+nav:
+  - Home: https://mdostal.github.io/rolodex/
+  - Docs:
+      - Getting started: start.md
+      - Architecture: ARCHITECTURE.md
+      - Runbook: RUNBOOK.md
+  - Integrations:
+      - Signed contact writes: provenance.md
+      - Signed record review: review.md
+      - Multiple contact identities: contact-identities.md
+      - Where people met: PANT-2859.md
+      - Pantheon (future): PANTHEON.md
+  - Project:
+      - Changelog: project/changelog.md
+      - Contributing: project/contributing.md
+      - Security: project/security.md
