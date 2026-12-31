@@ -38,7 +38,7 @@
           "name": "(keyboard shortcuts open; their button is on wide screens only)",
           "waitFor": "[data-id='sample-alex']",
           "click": [
-            "[data-open-shortcuts]:visible, #result-summary:visible"
+            "?[data-open-shortcuts]"
           ]
         },
         {
