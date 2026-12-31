@@ -24,6 +24,7 @@ hooks:
 
 theme:
   name: material
+  custom_dir: docs-site/overrides
   logo: assets/favicon.svg
   favicon: assets/favicon.svg
   font: false
@@ -53,6 +54,7 @@ theme:
     - search.highlight
 
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/rolodex.css
 
 markdown_extensions:
