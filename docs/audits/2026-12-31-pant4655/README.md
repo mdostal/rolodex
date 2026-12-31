@@ -1,3 +1,5 @@
+> Superseded by the completed three-pass audit in `docs/ariadne/2026-12-31/README.md`. The blockers below describe the earlier baseline only.
+
 # PANT-4655: partial baseline, not three-pass sign-off
 
 Captured 2026-12-31 UTC. Live public page at https://mdostal.github.io/rolodex/. Deployment SHA is unknown; these observations do not certify the checkout.

@@ -1,0 +1,8 @@
+theme light: 1 states
+robots http://127.0.0.1:43913: robots.txt answered 404: allow all
+  light d68ae42fc16a99bc /: ok 0 failing, 0 to review
+theme dark: 1 states
+robots http://127.0.0.1:43913: robots.txt answered 404: allow all
+  dark d68ae42fc16a99bc /: ok 0 failing, 0 to review
+contrast: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-2/app/runs/rolodex-app-isolated-local-1280x900-20261231T030001Z/contrast.json (complete; states skipped: none; requests blocked: 2)
+contrast: light: 0 failing elements on 1 of 1 states; dark: 0 failing elements on 1 of 1 states

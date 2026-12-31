@@ -1,0 +1,67 @@
+{
+  "featuresVersion": 1,
+  "snapshotId": "rolodex-app-isolated-local-390x844-20261231T030614Z",
+  "graphHash": "405384547e3c92b276db2d6e2c872be562c0d1e678ebc794cd12cfa0b27ddbe6",
+  "derivedAt": "2026-12-31T03:06:17.180Z",
+  "features": [
+    {
+      "id": "/|contacts",
+      "name": "Contacts",
+      "routePrefix": "/",
+      "navLabel": "Contacts",
+      "states": [
+        "b81e9e53358a6ae1"
+      ],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/networking|networking",
+      "name": "Networking",
+      "routePrefix": "/networking",
+      "navLabel": "Networking",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/follow-ups|follow-ups, # due",
+      "name": "Follow-ups, 2 due",
+      "routePrefix": "/follow-ups",
+      "navLabel": "Follow-ups, 2 due",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/settings|settings",
+      "name": "Settings",
+      "routePrefix": "/settings",
+      "navLabel": "Settings",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    }
+  ],
+  "unassigned": []
+}

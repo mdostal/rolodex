@@ -1,0 +1,32 @@
+{
+  "suggestionsVersion": 1,
+  "snapshotId": "rolodex-page-isolated-local-390x844-20261231T030032Z",
+  "crawlSet": "rolodex-page-isolated-local-set-20261231T030032Z",
+  "suggestions": [
+    {
+      "id": "5ceacc45ad608bd2",
+      "routePrefix": "/",
+      "name": "Log touchpoint",
+      "from": {
+        "route": "/"
+      },
+      "to": {
+        "control": {
+          "role": "button",
+          "name": "Log touchpoint"
+        }
+      },
+      "evidence": [
+        {
+          "rule": "form-submit",
+          "stateId": "f1f5f86fad95d39d",
+          "detail": "submit button \"Log touchpoint\" in a form"
+        }
+      ],
+      "featureId": "/|preview",
+      "score": 3,
+      "firstSeenAt": "2026-12-31T03:00:34.293Z",
+      "snapshotId": "rolodex-page-isolated-local-390x844-20261231T030032Z"
+    }
+  ]
+}

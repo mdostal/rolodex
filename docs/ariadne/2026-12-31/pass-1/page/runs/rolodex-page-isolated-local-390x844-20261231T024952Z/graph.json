@@ -1,0 +1,1784 @@
+{
+  "snapshot": {
+    "id": "rolodex-page-isolated-local-390x844-20261231T024952Z",
+    "schemaVersion": 2,
+    "target": "rolodex-page",
+    "startUrl": "http://127.0.0.1:43903/",
+    "appVersion": null,
+    "role": "isolated-local",
+    "usedStorageState": false,
+    "viewport": {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "class": "custom"
+    },
+    "crawlSet": "rolodex-page-isolated-local-set-20261231T024952Z",
+    "mode": "bounded",
+    "theme": "default",
+    "configHash": "f897a3bc3ce588310939db2e6b3ade172a5ec27e844dde3abb771ac9a87dd62c",
+    "measureConfigHash": null,
+    "exemplar": null,
+    "robots": {
+      "fetched": true,
+      "status": 404,
+      "optOut": false,
+      "optOutReason": null,
+      "crawlDelaySec": null,
+      "disallowedHits": 0
+    },
+    "startedAt": "2026-12-31T02:49:52.547Z",
+    "finishedAt": "2026-12-31T02:49:55.698Z",
+    "status": "complete",
+    "stopReason": null,
+    "ariadneVersion": "0.3.1",
+    "budget": {
+      "maxStates": 1,
+      "maxDepth": 0,
+      "timeLimitSec": 60,
+      "perRouteCap": 8,
+      "maxActionsPerState": 60,
+      "maxSelectOptions": 3,
+      "replayChainLimit": 10,
+      "hardMaxStates": 5000
+    },
+    "stats": {
+      "actionsPerformed": 0,
+      "actionsFailed": 0,
+      "replays": 0,
+      "unreachableStates": 0,
+      "blockedRequests": 0,
+      "nearDuplicateMerges": 0,
+      "budgetSkips": 0,
+      "elapsedSec": 3,
+      "screenshotSec": 0.362954,
+      "auditSec": 0.100004,
+      "styleSec": 0.0035,
+      "checkpointSec": 0.002121
+    }
+  },
+  "states": [
+    {
+      "id": "f1f5f86fad95d39d",
+      "url": "http://127.0.0.1:43903/",
+      "route": "/",
+      "title": "rolodex — a relationship rolodex you actually own",
+      "headings": [
+        "Your rolodex. Your machine. Your rules.",
+        "Not a CRM. A rolodex with judgment built in.",
+        "Four ways in, one store, one file.",
+        "Running locally takes a minute.",
+        "Own your rolodex."
+      ],
+      "dialogs": [],
+      "selectedTabs": [
+        "Install"
+      ],
+      "depth": 0,
+      "entryUrl": "http://127.0.0.1:43903/",
+      "parent": null,
+      "via": null,
+      "textLength": 4744,
+      "wordCount": 787,
+      "sectionCount": 15,
+      "pageHeight": 7799,
+      "controls": [
+        {
+          "key": "link|Skip to content|0",
+          "role": "link",
+          "name": "Skip to content",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Skip to content",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > a"
+          },
+          "box": {
+            "x": 12,
+            "y": -60,
+            "width": 129,
+            "height": 42
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#main",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "link|rolodex, back to top|0",
+          "role": "link",
+          "name": "rolodex, back to top",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "rolodex, back to top",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > a"
+          },
+          "box": {
+            "x": 18,
+            "y": 11,
+            "width": 116,
+            "height": 33
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#top",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Preview|0",
+          "role": "link",
+          "name": "Preview",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Preview",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 12,
+            "y": 50,
+            "width": 78,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#preview",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|How it works|0",
+          "role": "link",
+          "name": "How it works",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "How it works",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 94,
+            "y": 50,
+            "width": 112,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#how",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|Quickstart|0",
+          "role": "link",
+          "name": "Quickstart",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Quickstart",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(3)"
+          },
+          "box": {
+            "x": 210,
+            "y": 50,
+            "width": 94,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#quickstart",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|Docs|0",
+          "role": "link",
+          "name": "Docs",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Docs",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(4)"
+          },
+          "box": {
+            "x": 308,
+            "y": 50,
+            "width": 56,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/start/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|GitHub|0",
+          "role": "link",
+          "name": "GitHub",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "GitHub",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(5)"
+          },
+          "box": {
+            "x": 369,
+            "y": 50,
+            "width": 72,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/rolodex",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|Get started|0",
+          "role": "link",
+          "name": "Get started",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Get started",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(6)"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#quickstart",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "button|Colour theme: auto. Change theme|0",
+          "role": "button",
+          "name": "Colour theme: auto. Change theme",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Colour theme: auto. Change theme",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > button"
+          },
+          "box": {
+            "x": 328,
+            "y": 6,
+            "width": 44,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Get started|1",
+          "role": "link",
+          "name": "Get started",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Get started",
+            "nth": 1,
+            "testId": null,
+            "css": "#top > div > div:nth-of-type(1) > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 18,
+            "y": 588,
+            "width": 146,
+            "height": 48
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#quickstart",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "link|View on GitHub|0",
+          "role": "link",
+          "name": "View on GitHub",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "View on GitHub",
+            "nth": 0,
+            "testId": null,
+            "css": "#top > div > div:nth-of-type(1) > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 176,
+            "y": 588,
+            "width": 176,
+            "height": 48
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/rolodex",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Download the desktop app|0",
+          "role": "link",
+          "name": "Download the desktop app",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Download the desktop app",
+            "nth": 0,
+            "testId": null,
+            "css": "#top > div > p:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 112,
+            "y": 651,
+            "width": 171,
+            "height": 22
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/rolodex/releases/latest",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "searchbox|Search the demo contacts|0",
+          "role": "searchbox",
+          "name": "Search the demo contacts",
+          "tag": "input",
+          "selector": {
+            "role": "searchbox",
+            "name": "Search the demo contacts",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-q"
+          },
+          "box": {
+            "x": 35,
+            "y": 943,
+            "width": 320,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Ada Fenwick CTO · Lattice Works Strong|0",
+          "role": "button",
+          "name": "Ada Fenwick CTO · Lattice Works Strong",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Ada Fenwick CTO · Lattice Works Strong",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-rows > li:nth-of-type(1) > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1029,
+            "width": 320,
+            "height": 68
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:1",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Bruno Okafor Head of Product · Harbor & Pine Watch|0",
+          "role": "button",
+          "name": "Bruno Okafor Head of Product · Harbor & Pine Watch",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Bruno Okafor Head of Product · Harbor & Pine Watch",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-rows > li:nth-of-type(2) > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1101,
+            "width": 320,
+            "height": 68
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:1",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Chloe Marchetti VP Engineering · Brightwell Health Strong|0",
+          "role": "button",
+          "name": "Chloe Marchetti VP Engineering · Brightwell Health Strong",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Chloe Marchetti VP Engineering · Brightwell Health Strong",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-rows > li:nth-of-type(3) > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1173,
+            "width": 320,
+            "height": 68
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:1",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Dmitri Vasquez Founder · Northstar Freight Referral only|0",
+          "role": "button",
+          "name": "Dmitri Vasquez Founder · Northstar Freight Referral only",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Dmitri Vasquez Founder · Northstar Freight Referral only",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-rows > li:nth-of-type(4) > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1245,
+            "width": 320,
+            "height": 68
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:1",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Elena Sato Design Director · Quiet Pixel Watch|0",
+          "role": "button",
+          "name": "Elena Sato Design Director · Quiet Pixel Watch",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Elena Sato Design Director · Quiet Pixel Watch",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-rows > li:nth-of-type(5) > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1317,
+            "width": 320,
+            "height": 68
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:1",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Priya Nair Staff Engineer · Tidewater Labs Strong|0",
+          "role": "button",
+          "name": "Priya Nair Staff Engineer · Tidewater Labs Strong",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Priya Nair Staff Engineer · Tidewater Labs Strong",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-rows > li:nth-of-type(6) > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1390,
+            "width": 320,
+            "height": 68
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:1",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|What happened?|0",
+          "role": "textbox",
+          "name": "What happened?",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "What happened?",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-note"
+          },
+          "box": {
+            "x": 35,
+            "y": 1649,
+            "width": 320,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Log touchpoint|0",
+          "role": "button",
+          "name": "Log touchpoint",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Log touchpoint",
+            "nth": 0,
+            "testId": null,
+            "css": "#pv-log > button"
+          },
+          "box": {
+            "x": 35,
+            "y": 1701,
+            "width": 320,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Install|0",
+          "role": "tab",
+          "name": "Install",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Install",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-app"
+          },
+          "box": {
+            "x": 18,
+            "y": 6258,
+            "width": 68,
+            "height": 53
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Desktop|0",
+          "role": "tab",
+          "name": "Desktop",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Desktop",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-desktop"
+          },
+          "box": {
+            "x": 92,
+            "y": 6258,
+            "width": 82,
+            "height": 53
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|MCP server|0",
+          "role": "tab",
+          "name": "MCP server",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "MCP server",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-mcp"
+          },
+          "box": {
+            "x": 180,
+            "y": 6258,
+            "width": 103,
+            "height": 53
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|CLI|0",
+          "role": "tab",
+          "name": "CLI",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "CLI",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-cli"
+          },
+          "box": {
+            "x": 289,
+            "y": 6258,
+            "width": 46,
+            "height": 53
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Service mode|0",
+          "role": "tab",
+          "name": "Service mode",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Service mode",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-serve"
+          },
+          "box": {
+            "x": 341,
+            "y": 6258,
+            "width": 119,
+            "height": 53
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Install|0",
+          "role": "tabpanel",
+          "name": "Install",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Install",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-app"
+          },
+          "box": {
+            "x": 18,
+            "y": 6311,
+            "width": 354,
+            "height": 791
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Desktop|0",
+          "role": "tabpanel",
+          "name": "Desktop",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Desktop",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-desktop"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|MCP server|0",
+          "role": "tabpanel",
+          "name": "MCP server",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "MCP server",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-mcp"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|CLI|0",
+          "role": "tabpanel",
+          "name": "CLI",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "CLI",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-cli"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Service mode|0",
+          "role": "tabpanel",
+          "name": "Service mode",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Service mode",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-serve"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Get started|2",
+          "role": "link",
+          "name": "Get started",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Get started",
+            "nth": 2,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 18,
+            "y": 7327,
+            "width": 120,
+            "height": 48
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/#quickstart",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|View on GitHub|1",
+          "role": "link",
+          "name": "View on GitHub",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "View on GitHub",
+            "nth": 1,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 150,
+            "y": 7327,
+            "width": 150,
+            "height": 48
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/rolodex",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Mathew Dostal|0",
+          "role": "link",
+          "name": "Mathew Dostal",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Mathew Dostal",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > p > a"
+          },
+          "box": {
+            "x": 162,
+            "y": 7441,
+            "width": 98,
+            "height": 22
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://mdostal.com/",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://mdostal.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Docs|1",
+          "role": "link",
+          "name": "Docs",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Docs",
+            "nth": 1,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 18,
+            "y": 7479,
+            "width": 33,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/start/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Architecture|0",
+          "role": "link",
+          "name": "Architecture",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Architecture",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 71,
+            "y": 7479,
+            "width": 82,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/ARCHITECTURE/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Process & design|0",
+          "role": "link",
+          "name": "Process & design",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Process & design",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(3)"
+          },
+          "box": {
+            "x": 172,
+            "y": 7479,
+            "width": 112,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/process/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Changelog|0",
+          "role": "link",
+          "name": "Changelog",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Changelog",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(4)"
+          },
+          "box": {
+            "x": 18,
+            "y": 7511,
+            "width": 71,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43903/project/changelog/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Releases|0",
+          "role": "link",
+          "name": "Releases",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Releases",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(5)"
+          },
+          "box": {
+            "x": 109,
+            "y": 7511,
+            "width": 58,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/rolodex/releases",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|License|0",
+          "role": "link",
+          "name": "License",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "License",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(6)"
+          },
+          "box": {
+            "x": 187,
+            "y": 7511,
+            "width": 50,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/rolodex/blob/main/LICENSE",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|More tools|0",
+          "role": "link",
+          "name": "More tools",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "More tools",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(2) > div > a:nth-of-type(7)"
+          },
+          "box": {
+            "x": 257,
+            "y": 7511,
+            "width": 70,
+            "height": 26
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://tools.mdostal.com/",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://tools.mdostal.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|mdostal.com/contact|0",
+          "role": "link",
+          "name": "mdostal.com/contact",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "mdostal.com/contact",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a"
+          },
+          "box": {
+            "x": 182,
+            "y": 7616,
+            "width": 142,
+            "height": 22
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://mdostal.com/contact",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://mdostal.com)",
+          "required": null,
+          "groupId": "list:3",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|buymeacoffee.com/mdostal|0",
+          "role": "link",
+          "name": "buymeacoffee.com/mdostal",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "buymeacoffee.com/mdostal",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 169,
+            "y": 7646,
+            "width": 187,
+            "height": 22
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://www.buymeacoffee.com/mdostal",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://www.buymeacoffee.com)",
+          "required": null,
+          "groupId": "list:3",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|life.mdostal.com|0",
+          "role": "link",
+          "name": "life.mdostal.com",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "life.mdostal.com",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a"
+          },
+          "box": {
+            "x": 232,
+            "y": 7675,
+            "width": 112,
+            "height": 22
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://life.mdostal.com/",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://life.mdostal.com)",
+          "required": null,
+          "groupId": "list:3",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|ff.events|0",
+          "role": "link",
+          "name": "ff.events",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "ff.events",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a"
+          },
+          "box": {
+            "x": 132,
+            "y": 7731,
+            "width": 56,
+            "height": 22
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://ff.events/",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://ff.events)",
+          "required": null,
+          "groupId": "list:3",
+          "landmark": 3,
+          "navLandmark": null
+        }
+      ],
+      "discoveredAt": "2026-12-31T02:49:54.352Z",
+      "explored": true,
+      "actionsCapped": 0,
+      "depthCapped": true,
+      "screenshot": {
+        "path": "screens/f1f5f86fad95d39d.webp",
+        "kind": "full-page",
+        "format": "webp",
+        "width": 390,
+        "height": 7799,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "landmarks": [
+        {
+          "role": "banner",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 101
+          }
+        },
+        {
+          "role": "navigation",
+          "name": "Site",
+          "box": {
+            "x": 12,
+            "y": 50,
+            "width": 354,
+            "height": 50
+          }
+        },
+        {
+          "role": "main",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 101,
+            "width": 390,
+            "height": 7065
+          }
+        },
+        {
+          "role": "contentinfo",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 7166,
+            "width": 390,
+            "height": 633
+          }
+        }
+      ],
+      "stepMarkers": {
+        "ariaCurrentStep": false,
+        "text": null,
+        "current": null,
+        "total": null,
+        "progressbar": false,
+        "stepList": false
+      },
+      "styles": {
+        "sampled": 300,
+        "fontSizes": {
+          "16px": 63,
+          "20.8px": 1,
+          "15.68px": 9,
+          "12.8px": 11,
+          "38.4px": 1,
+          "17.6px": 4,
+          "15.2px": 3,
+          "13.12px": 1,
+          "14.08px": 12,
+          "13.6px": 10,
+          "24px": 1,
+          "12.48px": 1,
+          "14.72px": 7,
+          "28px": 4,
+          "19.2px": 6,
+          "16.32px": 6,
+          "12.9536px": 5,
+          "14.4px": 1,
+          "13.76px": 6,
+          "16.8px": 1
+        },
+        "fontFamilies": {
+          "\"Source Sans 3\", -apple-system, \"system-ui\", \"Segoe UI\", system-ui, sans-serif": 125,
+          "Fraunces, Georgia, \"Times New Roman\", serif": 14,
+          "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace": 14
+        },
+        "textColors": {
+          "rgb(244, 245, 239)": 4,
+          "rgb(28, 36, 32)": 48,
+          "rgb(79, 90, 84)": 70,
+          "rgb(126, 86, 23)": 17,
+          "rgb(31, 107, 50)": 4,
+          "rgb(122, 90, 12)": 2,
+          "rgb(47, 90, 168)": 1,
+          "rgb(233, 234, 227)": 2,
+          "rgb(166, 176, 167)": 2,
+          "rgb(217, 166, 90)": 3
+        },
+        "spacing": {
+          "8px": 43,
+          "14px": 26,
+          "6px": 20,
+          "18px": 19,
+          "12px": 62,
+          "10px": 56,
+          "-6px": 3,
+          "4px": 24,
+          "44px": 1,
+          "40px": 6,
+          "20px": 12,
+          "30px": 1,
+          "26px": 1,
+          "22px": 10,
+          "48px": 2,
+          "16px": 23,
+          "36px": 1,
+          "9px": 12,
+          "5px": 14,
+          "64px": 6,
+          "24px": 27,
+          "1px": 12,
+          "28px": 4,
+          "2px": 11,
+          "-1px": 5,
+          "50px": 1,
+          "72px": 1
+        }
+      },
+      "contrastSamples": [
+        {
+          "fg": "rgb(79, 90, 84)",
+          "bg": "",
+          "fontSizePx": 15.68,
+          "fontWeight": 600,
+          "box": {
+            "x": 369,
+            "y": 50,
+            "width": 72,
+            "height": 44
+          },
+          "controlKey": "link|GitHub|0"
+        },
+        {
+          "fg": "rgb(79, 90, 84)",
+          "bg": "",
+          "fontSizePx": 16,
+          "fontWeight": 700,
+          "box": {
+            "x": 341,
+            "y": 6258,
+            "width": 119,
+            "height": 53
+          },
+          "controlKey": "tab|Service mode|0"
+        },
+        {
+          "fg": "rgb(79, 90, 84)",
+          "bg": "",
+          "fontSizePx": 16,
+          "fontWeight": 400,
+          "box": {
+            "x": 38,
+            "y": 7645,
+            "width": 334,
+            "height": 26
+          },
+          "controlKey": null
+        },
+        {
+          "fg": "rgb(79, 90, 84)",
+          "bg": "",
+          "fontSizePx": 16,
+          "fontWeight": 400,
+          "box": {
+            "x": 38,
+            "y": 7674,
+            "width": 334,
+            "height": 26
+          },
+          "controlKey": null
+        }
+      ],
+      "audits": {
+        "engines": {
+          "axe": {
+            "engine": "axe",
+            "version": "4.14.1",
+            "sec": 0.100004,
+            "violations": [],
+            "rawPath": null,
+            "error": null
+          },
+          "ibm": null
+        },
+        "contrast": {
+          "wcag2Failures": 0,
+          "apcaFailures": 0,
+          "failing": []
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|GitHub|0",
+        "value": "https://github.com/mdostal/rolodex"
+      },
+      "label": "click link \"GitHub\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/rolodex",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|View on GitHub|0",
+        "value": "https://github.com/mdostal/rolodex"
+      },
+      "label": "click link \"View on GitHub\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/rolodex",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Download the desktop app|0",
+        "value": "https://github.com/mdostal/rolodex/releases/latest"
+      },
+      "label": "click link \"Download the desktop app\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/rolodex/releases/latest",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "button|Log touchpoint|0",
+        "value": null
+      },
+      "label": "click button \"Log touchpoint\"",
+      "activated": false,
+      "risk": "form-submit",
+      "targetUrl": null,
+      "note": "submit control inside a form"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|View on GitHub|1",
+        "value": "https://github.com/mdostal/rolodex"
+      },
+      "label": "click link \"View on GitHub\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/rolodex",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Mathew Dostal|0",
+        "value": "https://mdostal.com/"
+      },
+      "label": "click link \"Mathew Dostal\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://mdostal.com/",
+      "note": "link leaves the app (https://mdostal.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Releases|0",
+        "value": "https://github.com/mdostal/rolodex/releases"
+      },
+      "label": "click link \"Releases\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/rolodex/releases",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|License|0",
+        "value": "https://github.com/mdostal/rolodex/blob/main/LICENSE"
+      },
+      "label": "click link \"License\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/rolodex/blob/main/LICENSE",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|More tools|0",
+        "value": "https://tools.mdostal.com/"
+      },
+      "label": "click link \"More tools\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://tools.mdostal.com/",
+      "note": "link leaves the app (https://tools.mdostal.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|mdostal.com/contact|0",
+        "value": "https://mdostal.com/contact"
+      },
+      "label": "click link \"mdostal.com/contact\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://mdostal.com/contact",
+      "note": "link leaves the app (https://mdostal.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|buymeacoffee.com/mdostal|0",
+        "value": "https://www.buymeacoffee.com/mdostal"
+      },
+      "label": "click link \"buymeacoffee.com/mdostal\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://www.buymeacoffee.com/mdostal",
+      "note": "link leaves the app (https://www.buymeacoffee.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|life.mdostal.com|0",
+        "value": "https://life.mdostal.com/"
+      },
+      "label": "click link \"life.mdostal.com\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://life.mdostal.com/",
+      "note": "link leaves the app (https://life.mdostal.com)"
+    },
+    {
+      "from": "f1f5f86fad95d39d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|ff.events|0",
+        "value": "https://ff.events/"
+      },
+      "label": "click link \"ff.events\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://ff.events/",
+      "note": "link leaves the app (https://ff.events)"
+    }
+  ]
+}

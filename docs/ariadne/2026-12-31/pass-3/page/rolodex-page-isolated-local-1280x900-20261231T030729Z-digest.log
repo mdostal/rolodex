@@ -1,0 +1,29 @@
+## Measures: rolodex-page / isolated-local / 1280x900
+
+- Snapshot: `rolodex-page-isolated-local-1280x900-20261231T030729Z`
+- Screens (states): 1; heavy: **0** (score >= 55 or a measure over its threshold)
+- Flows: 0; found: 0; long: **0**
+- Dead ends: 0
+- UI laws: screens flagged **1**; long flows without progress shown: **0** (reported, not scored)
+- Contrast themes: light, dark
+- Weights: controls=3, controlsAboveFold=1, words=2, sections=1, fields=2, requiredFields=1, depth=1, modals=1, linksOut=0.5, contrastFailures=2
+
+### Top 1 screens by complexity score
+
+| # | Score | Route | Title / dialog | Controls (fold) | Words | Sections | Fields (req) | Depth | Modals | Links out | Contrast light | Contrast dark | Top contributors | Heavy |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 29.9 | `/` | rolodex — a relationship rolodex you actually own | 41 (14) | 791 | 15 | 2 (1) | 0 | 0 | 12 | 0 | 0 | controls 8.4, words 7.8, sections 4.5 |  |
+
+### UI laws
+
+Reported, not scored. Primary actions: filled actions in the first viewport at WCAG 3:1 or more against their surround (target 1); standout: the top one's ratio vs the next action's. Colours: the top three of the first viewport; accent: coloured clusters beyond the top two (flagged over 15%). docs/measures.md "UI laws".
+
+| Route | Title / dialog | Theme | Primary actions | Standout | Top 3 colours | Accent | Flags |
+|---|---|---|---|---|---|---|---|
+| `/` | rolodex — a relationship rolodex you actually own | light | 2: Get started, Get started | 7.29 vs 7.28 | #e8eae3 94%, #1c2420 1%, #3f4e40 1% | 0% | **primary-actions light 2 > 1** |
+| `/` | rolodex — a relationship rolodex you actually own | dark | 2: Get started, Get started | 8.56 vs 8.56 | #1a211d 90%, #29342c 4%, #e9eae3 1% | 0% | **primary-actions dark 2 > 1** |
+
+### Contrast
+
+- Coverage: light: 0 failing elements on 1 of 1 states; dark: 0 failing elements on 1 of 1 states
+- Audit status per theme: light:ok=1, dark:ok=1

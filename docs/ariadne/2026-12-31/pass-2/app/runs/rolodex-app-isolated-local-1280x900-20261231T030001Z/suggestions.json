@@ -1,0 +1,32 @@
+{
+  "suggestionsVersion": 1,
+  "snapshotId": "rolodex-app-isolated-local-1280x900-20261231T030001Z",
+  "crawlSet": "rolodex-app-isolated-local-set-20261231T025957Z",
+  "suggestions": [
+    {
+      "id": "4f317e1c64fac0b8",
+      "routePrefix": "/",
+      "name": "Add contact",
+      "from": {
+        "route": "/"
+      },
+      "to": {
+        "control": {
+          "role": "link",
+          "name": "Add contact"
+        }
+      },
+      "evidence": [
+        {
+          "rule": "verb",
+          "stateId": "d68ae42fc16a99bc",
+          "detail": "link \"Add contact\" (verb \"add\")"
+        }
+      ],
+      "featureId": "/|contacts",
+      "score": 3,
+      "firstSeenAt": "2026-12-31T03:00:02.575Z",
+      "snapshotId": "rolodex-app-isolated-local-1280x900-20261231T030001Z"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "rolodex-page-isolated-local-1280x900-20261231T030729Z",
+  "target": "rolodex-page",
+  "member": {
+    "name": "1280x900",
+    "width": 1280,
+    "height": 900
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-50b2d184f426",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 104,
+          "y": 6216,
+          "width": 1092,
+          "height": 27
+        },
+        {
+          "x": 104,
+          "y": 6247,
+          "width": 1092,
+          "height": 27
+        }
+      ],
+      "tiles": [
+        6,
+        6
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 2 text elements (text over an image, a gradient or another element)"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

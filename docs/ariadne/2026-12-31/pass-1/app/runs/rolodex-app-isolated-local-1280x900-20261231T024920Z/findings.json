@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "rolodex-app-isolated-local-1280x900-20261231T024920Z",
+  "target": "rolodex-app",
+  "member": {
+    "name": "1280x900",
+    "width": 1280,
+    "height": 900
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-5aec9e21beab",
+      "state": "d68ae42fc16a99bc",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 169,
+          "y": 327,
+          "width": 101,
+          "height": 18
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Alex Example|0"
+      ],
+      "evidence": "link \"Alex Example\" 101x18 px, under 24 px"
+    },
+    {
+      "id": "q-e221f030a391",
+      "state": "d68ae42fc16a99bc",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 169,
+          "y": 388,
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Morgan Sample|0"
+      ],
+      "evidence": "link \"Morgan Sample\" 118x18 px, under 24 px"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

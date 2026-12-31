@@ -1,0 +1,454 @@
+{
+  "kind": "supplementary-interaction-probes",
+  "notAnAriadneScore": true,
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "spin",
+              "state": "running",
+              "duration": 800
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "spin",
+              "state": "running",
+              "duration": 800
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "spin",
+              "state": "running",
+              "duration": 800
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "spin",
+              "state": "running",
+              "duration": 800
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "spin",
+              "state": "running",
+              "duration": 800
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "view-in",
+              "state": "running",
+              "duration": 260
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "spin",
+              "state": "running",
+              "duration": 800
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "background-color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "view-in",
+              "state": "running",
+              "duration": 260
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Open synthetic contact",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43913/contact/sample-1",
+        "title": "Alex Example · rolodex",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Alex Example",
+          "Log a touchpoint",
+          "Verdict",
+          "History",
+          "Details",
+          "Keyboard shortcuts"
+        ],
+        "dialogs": [],
+        "focus": "<h1 tabindex=\"-1\">Alex Example</h1>"
+      },
+      "errors": []
+    }
+  ]
+}

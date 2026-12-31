@@ -1,0 +1,412 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "rolodex-app-isolated-local-1280x900-20261231T030617Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T03:06:20.652Z",
+  "finishedAt": "2026-12-31T03:06:23.915Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 2,
+  "states": {
+    "d68ae42fc16a99bc": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 0,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T03:06:20.652Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#e8eae3",
+              "share": 0.9742,
+              "chroma": 0.01
+            },
+            {
+              "hex": "#c7c2ac",
+              "share": 0.01,
+              "chroma": 0.031
+            },
+            {
+              "hex": "#3f4e40",
+              "share": 0.0061,
+              "chroma": 0.03
+            }
+          ],
+          "actions": [
+            {
+              "name": "rolodex, all contacts",
+              "tag": "a",
+              "box": {
+                "x": 104,
+                "y": 14,
+                "width": 115,
+                "height": 31
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.67,
+              "surround": "#e8eae3",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Contacts",
+              "tag": "a",
+              "box": {
+                "x": 243,
+                "y": 10,
+                "width": 89,
+                "height": 40
+              },
+              "fill": "#f4f5ef",
+              "fillShare": 0.86,
+              "surround": "#e8eae3",
+              "ratio": 1.11,
+              "apca": 0
+            },
+            {
+              "name": "Networking",
+              "tag": "a",
+              "box": {
+                "x": 336,
+                "y": 10,
+                "width": 107,
+                "height": 40
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.84,
+              "surround": "#e8eae3",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Follow-ups, 2 due",
+              "tag": "a",
+              "box": {
+                "x": 447,
+                "y": 10,
+                "width": 133,
+                "height": 40
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.8,
+              "surround": "#e8eae3",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Settings",
+              "tag": "a",
+              "box": {
+                "x": 584,
+                "y": 10,
+                "width": 84,
+                "height": 40
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.84,
+              "surround": "#e8eae3",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Sync now",
+              "tag": "button",
+              "box": {
+                "x": 899,
+                "y": 10,
+                "width": 125,
+                "height": 40
+              },
+              "fill": "#f4f5ef",
+              "fillShare": 0.88,
+              "surround": "#e8eae3",
+              "ratio": 1.11,
+              "apca": 0
+            },
+            {
+              "name": "Add contact",
+              "tag": "a",
+              "box": {
+                "x": 1033,
+                "y": 10,
+                "width": 143,
+                "height": 40
+              },
+              "fill": "#3f4e40",
+              "fillShare": 0.87,
+              "surround": "#e8eae3",
+              "ratio": 7.29,
+              "apca": 77.3
+            },
+            {
+              "name": "Alex Example",
+              "tag": "a",
+              "box": {
+                "x": 169,
+                "y": 324,
+                "width": 101,
+                "height": 24
+              },
+              "fill": "#f4f5ef",
+              "fillShare": 0.64,
+              "surround": "#f4f5ef",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Morgan Sample",
+              "tag": "a",
+              "box": {
+                "x": 169,
+                "y": 385,
+                "width": 118,
+                "height": 24
+              },
+              "fill": "#f4f5ef",
+              "fillShare": 0.63,
+              "surround": "#f4f5ef",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Keyboard shortcuts",
+              "tag": "button",
+              "box": {
+                "x": 104,
+                "y": 442,
+                "width": 133,
+                "height": 32
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.77,
+              "surround": "#e8eae3",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 10
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 0,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T03:06:22.312Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#1a211d",
+              "share": 0.973,
+              "chroma": 0.013
+            },
+            {
+              "hex": "#3a473e",
+              "share": 0.0082,
+              "chroma": 0.023
+            },
+            {
+              "hex": "#a9c2a5",
+              "share": 0.0059,
+              "chroma": 0.049
+            }
+          ],
+          "actions": [
+            {
+              "name": "rolodex, all contacts",
+              "tag": "a",
+              "box": {
+                "x": 104,
+                "y": 14,
+                "width": 115,
+                "height": 31
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.56,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Contacts",
+              "tag": "a",
+              "box": {
+                "x": 243,
+                "y": 10,
+                "width": 89,
+                "height": 40
+              },
+              "fill": "#212b24",
+              "fillShare": 0.86,
+              "surround": "#1a211d",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Networking",
+              "tag": "a",
+              "box": {
+                "x": 336,
+                "y": 10,
+                "width": 107,
+                "height": 40
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.84,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Follow-ups, 2 due",
+              "tag": "a",
+              "box": {
+                "x": 447,
+                "y": 10,
+                "width": 133,
+                "height": 40
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.8,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Settings",
+              "tag": "a",
+              "box": {
+                "x": 584,
+                "y": 10,
+                "width": 84,
+                "height": 40
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.84,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Sync now",
+              "tag": "button",
+              "box": {
+                "x": 899,
+                "y": 10,
+                "width": 125,
+                "height": 40
+              },
+              "fill": "#212b24",
+              "fillShare": 0.88,
+              "surround": "#1a211d",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Add contact",
+              "tag": "a",
+              "box": {
+                "x": 1033,
+                "y": 10,
+                "width": 143,
+                "height": 40
+              },
+              "fill": "#a9c2a5",
+              "fillShare": 0.87,
+              "surround": "#1a211d",
+              "ratio": 8.56,
+              "apca": -63.8
+            },
+            {
+              "name": "Alex Example",
+              "tag": "a",
+              "box": {
+                "x": 169,
+                "y": 324,
+                "width": 101,
+                "height": 24
+              },
+              "fill": "#212b24",
+              "fillShare": 0.65,
+              "surround": "#212b24",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Morgan Sample",
+              "tag": "a",
+              "box": {
+                "x": 169,
+                "y": 385,
+                "width": 118,
+                "height": 24
+              },
+              "fill": "#212b24",
+              "fillShare": 0.63,
+              "surround": "#212b24",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Keyboard shortcuts",
+              "tag": "button",
+              "box": {
+                "x": 104,
+                "y": 442,
+                "width": 133,
+                "height": 32
+              },
+              "fill": "#1a201c",
+              "fillShare": 0.78,
+              "surround": "#1a211d",
+              "ratio": 1.01,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 10
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}

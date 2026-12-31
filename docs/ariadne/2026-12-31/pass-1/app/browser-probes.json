@@ -1,0 +1,871 @@
+{
+  "kind": "supplementary-browser-probes",
+  "notAnAriadneScore": true,
+  "source": "heimdall PR #196; adapted",
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [
+        {
+          "name": "view-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        }
+      ],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [
+        {
+          "name": "view-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        }
+      ],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [
+        {
+          "name": "view-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        }
+      ],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [
+        {
+          "name": "view-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        },
+        {
+          "name": "row-in",
+          "state": "finished",
+          "duration": 260,
+          "iterations": 1
+        }
+      ],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "border-bottom-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-left-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-right-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "border-top-color",
+              "state": "running",
+              "duration": 120,
+              "iterations": 1
+            },
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "view-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            },
+            {
+              "name": "row-in",
+              "state": "finished",
+              "duration": 260,
+              "iterations": 1
+            }
+          ]
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43913/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Contacts · rolodex",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Contacts"
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Alex Example",
+          "width": 101,
+          "height": 18
+        },
+        {
+          "tag": "A",
+          "text": "Morgan Sample",
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    }
+  ]
+}

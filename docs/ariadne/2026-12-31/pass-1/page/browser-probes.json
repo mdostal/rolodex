@@ -1,0 +1,491 @@
+{
+  "kind": "supplementary-browser-probes",
+  "notAnAriadneScore": true,
+  "source": "heimdall PR #196; adapted",
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "Mathew Dostal",
+          "width": 98,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "mdostal.com/contact",
+          "width": 142,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "buymeacoffee.com/mdostal",
+          "width": 187,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "life.mdostal.com",
+          "width": 112,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "ff.events",
+          "width": 56,
+          "height": 22
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "A",
+          "cls": "gh-mobile",
+          "text": "GitHub"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "",
+          "text": "Service mode"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "Mathew Dostal",
+          "width": 98,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "mdostal.com/contact",
+          "width": 142,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "buymeacoffee.com/mdostal",
+          "width": 187,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "life.mdostal.com",
+          "width": 112,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "ff.events",
+          "width": 56,
+          "height": 22
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "A",
+          "cls": "gh-mobile",
+          "text": "GitHub"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "",
+          "text": "Service mode"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "Mathew Dostal",
+          "width": 98,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "mdostal.com/contact",
+          "width": 142,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "buymeacoffee.com/mdostal",
+          "width": 187,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "life.mdostal.com",
+          "width": 112,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "ff.events",
+          "width": 56,
+          "height": 22
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "A",
+          "cls": "gh-mobile",
+          "text": "GitHub"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "",
+          "text": "Service mode"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "Mathew Dostal",
+          "width": 98,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "mdostal.com/contact",
+          "width": 142,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "buymeacoffee.com/mdostal",
+          "width": 187,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "life.mdostal.com",
+          "width": 112,
+          "height": 22
+        },
+        {
+          "tag": "A",
+          "text": "ff.events",
+          "width": 56,
+          "height": 22
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "A",
+          "cls": "gh-mobile",
+          "text": "GitHub"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "",
+          "text": "Service mode"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(232, 234, 227)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43903/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "rolodex — a relationship rolodex you actually own",
+      "background": "rgb(26, 33, 29)",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Your rolodex. Your machine. Your rules."
+      ],
+      "smallControls": [
+        {
+          "tag": "A",
+          "text": "Download the desktop app",
+          "width": 171,
+          "height": 22
+        }
+      ],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    }
+  ]
+}
