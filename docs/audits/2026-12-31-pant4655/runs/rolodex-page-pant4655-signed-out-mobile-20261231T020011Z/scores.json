@@ -1,0 +1,334 @@
+{
+  "scoresVersion": 1,
+  "snapshotId": "rolodex-page-pant4655-signed-out-mobile-20261231T020011Z",
+  "crawlSet": "rolodex-page-pant4655-signed-out-set-20261231T015958Z",
+  "viewportClass": "mobile",
+  "graphHash": "163c9a43c6217cb37b902edcb5c119954192b2818345fa3004afaf0f081c6a46",
+  "measureConfigHash": "9f90a80b18ab8aa6a1fabf97dbb0b7995255f1601b4c6ef80d55e2ff0ba19049",
+  "measureConfig": {
+    "measureConfigVersion": 1,
+    "target": "rolodex-page-pant4655",
+    "sourcePath": null,
+    "flows": [],
+    "presets": {},
+    "presetFor": {
+      "desktop": "none",
+      "tablet": "none",
+      "mobile": "none",
+      "custom": "none"
+    },
+    "levelsK": 3
+  },
+  "measureVersion": "measure@2",
+  "registryVersion": 5,
+  "measuredAt": "2026-12-31T02:00:48.418Z",
+  "states": {
+    "281e827accffddce": {
+      "route": "/rolodex",
+      "title": "rolodex — a relationship rolodex you actually own",
+      "coverage": "partial",
+      "leaves": {
+        "items.controls": {
+          "fold": {
+            "value": 10,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 38,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.actions": {
+          "fold": {
+            "value": 1,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 14,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.inputs": {
+          "fold": {
+            "value": 0,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 2,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.links": {
+          "fold": {
+            "value": 9,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 22,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.navigation": {
+          "fold": {
+            "value": 4,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 4,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.requiredInputs": {
+          "fold": {
+            "value": 0,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 1,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.riskyActions": {
+          "fold": {
+            "value": 3,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 16,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.hiddenControls": {
+          "page": {
+            "value": 5,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.headings": {
+          "page": {
+            "value": 5,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.textLength": {
+          "page": {
+            "value": 4724,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.textDensity": {
+          "page": {
+            "value": 15.531248253392118,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.openDialogs": {
+          "fold": {
+            "value": 0,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 0,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "items.choiceCostSec": {
+          "fold": {
+            "value": 0.5167545294909838,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 0.6628321775089798,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "groupings.landmarks": {
+          "fold": {
+            "value": 3,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 4,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "groupings.clusters": {
+          "fold": {
+            "value": 3,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 11,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "groupings.headingsPerSection": {
+          "page": {
+            "value": 1.25,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "groupings.listTableGroups": {
+          "fold": {
+            "value": 0,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 2,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "groupings.maxGroupSize": {
+          "fold": {
+            "value": 6,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          },
+          "page": {
+            "value": 7,
+            "status": "ok",
+            "coverage": null,
+            "error": null
+          }
+        },
+        "levels.minSteps": {
+          "whole": {
+            "value": 0,
+            "status": "ok",
+            "coverage": "partial",
+            "error": null
+          }
+        },
+        "levels.discoveryDepth": {
+          "whole": {
+            "value": 0,
+            "status": "ok",
+            "coverage": "partial",
+            "error": null
+          }
+        },
+        "connectivity.outDegree": {
+          "whole": {
+            "value": 0,
+            "status": "ok",
+            "coverage": "partial",
+            "error": null
+          }
+        },
+        "connectivity.inDegree": {
+          "whole": {
+            "value": 0,
+            "status": "ok",
+            "coverage": "partial",
+            "error": null
+          }
+        },
+        "connectivity.deadEnd": {
+          "whole": {
+            "value": null,
+            "status": "n/a",
+            "coverage": "partial",
+            "error": null
+          }
+        },
+        "connectivity.betweenness": {
+          "whole": {
+            "value": 0,
+            "status": "ok",
+            "coverage": "partial",
+            "error": null
+          }
+        }
+      }
+    }
+  },
+  "flows": {},
+  "app": {
+    "leaves": {
+      "levels.shareAtLevelK": {
+        "value": 0,
+        "status": "ok",
+        "coverage": "partial",
+        "error": null
+      },
+      "connectivity.compactness": {
+        "value": null,
+        "status": "n/a",
+        "coverage": "partial",
+        "error": null
+      },
+      "connectivity.stratum": {
+        "value": null,
+        "status": "n/a",
+        "coverage": "partial",
+        "error": null
+      }
+    },
+    "completenessByFeature": {
+      "/rolodex|preview": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0
+      }
+    }
+  }
+}

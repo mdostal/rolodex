@@ -1,0 +1,8 @@
+theme light: 1 states
+robots https://mdostal.github.io: robots.txt answered 404: allow all
+  light 281e827accffddce /rolodex: ok 0 failing, 3 to review
+theme dark: 1 states
+robots https://mdostal.github.io: robots.txt answered 404: allow all
+  dark 281e827accffddce /rolodex: ok 0 failing, 3 to review
+contrast: <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/contrast.json (complete; states skipped: none; requests blocked: 0)
+contrast: light: 0 failing elements on 1 of 1 states; dark: 0 failing elements on 1 of 1 states

@@ -1,0 +1,25 @@
+{
+  "featuresVersion": 1,
+  "snapshotId": "rolodex-page-pant4655-signed-out-desktop-20261231T015958Z",
+  "graphHash": "f2bd0fff2c8426534d1b90808aca891a8d5f257b9d2184d2a381080206b77fb7",
+  "derivedAt": "2026-12-31T02:00:10.602Z",
+  "features": [
+    {
+      "id": "/rolodex|preview",
+      "name": "Preview",
+      "routePrefix": "/rolodex",
+      "navLabel": "Preview",
+      "states": [
+        "281e827accffddce"
+      ],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    }
+  ],
+  "unassigned": []
+}
