@@ -9,6 +9,10 @@ edit_uri: edit/dev/docs/
 # which mkdocs copies through untouched as the site root. There is
 # deliberately no docs/index.md: the docs pages start at start.md.
 docs_dir: docs
+# Saved Ariadne reports are for people working on the repo. They are not pages of the site.
+exclude_docs: |
+  /ariadne/
+  /audits/
 not_in_nav: |
   /assets/fonts/LICENSE.md
 

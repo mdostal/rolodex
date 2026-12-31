@@ -1,0 +1,10 @@
+{
+  "repo": "rolodex",
+  "sites": [
+    { "name": "site", "static": "docs", "mount": "/rolodex/", "themeKey": "rolodex-theme" },
+    { "name": "docs", "static": "site", "mount": "/rolodex/" }
+  ],
+  "leftOut": [
+    { "page": "docs/", "why": "The same file as site/, which is measured with its own theme switch." }
+  ]
+}
