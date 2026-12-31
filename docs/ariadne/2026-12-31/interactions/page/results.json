@@ -1,0 +1,462 @@
+{
+  "kind": "supplementary-interaction-probes",
+  "notAnAriadneScore": true,
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 520
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43903/",
+        "title": "rolodex — a relationship rolodex you actually own",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Your rolodex. Your machine. Your rules.",
+          "Not a CRM. A rolodex with judgment built in.",
+          "Four ways in, one store, one file.",
+          "Running locally takes a minute.",
+          "Own your rolodex."
+        ],
+        "dialogs": [],
+        "focus": "<button type=\"button\" role=\"tab\" id=\"tab-desktop\" aria-controls=\"panel-desktop\" aria-selected=\"true\" tabindex=\"0\">Desktop</button>"
+      },
+      "errors": []
+    }
+  ]
+}

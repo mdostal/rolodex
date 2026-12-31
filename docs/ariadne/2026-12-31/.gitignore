@@ -1,0 +1,5 @@
+# Local Ariadne replay databases; canonical JSON and screenshots are committed.
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+checkpoint.json

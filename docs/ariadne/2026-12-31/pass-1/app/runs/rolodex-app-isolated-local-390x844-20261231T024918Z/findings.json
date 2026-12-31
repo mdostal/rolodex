@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "rolodex-app-isolated-local-390x844-20261231T024918Z",
+  "target": "rolodex-app",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-879d0f24ad37",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 79,
+          "y": 323,
+          "width": 101,
+          "height": 18
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Alex Example|0"
+      ],
+      "evidence": "link \"Alex Example\" 101x18 px, under 24 px"
+    },
+    {
+      "id": "q-e887ebeeee48",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 12,
+          "y": 60,
+          "width": 77,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Contacts|0"
+      ],
+      "evidence": "link \"Contacts\" 77x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-55093e36e16a",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 192,
+          "y": 60,
+          "width": 121,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Follow-ups, 2 due|0"
+      ],
+      "evidence": "link \"Follow-ups, 2 due\" 121x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-df71b97888c0",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 79,
+          "y": 444,
+          "width": 118,
+          "height": 18
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Morgan Sample|0"
+      ],
+      "evidence": "link \"Morgan Sample\" 118x18 px, under 24 px"
+    },
+    {
+      "id": "q-57125a0e4c76",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 93,
+          "y": 60,
+          "width": 95,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Networking|0"
+      ],
+      "evidence": "link \"Networking\" 95x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-a343ae6b9e2d",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 318,
+          "y": 60,
+          "width": 72,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Settings|0"
+      ],
+      "evidence": "link \"Settings\" 72x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-ae71b64e0297",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 12,
+          "y": -48,
+          "width": 134,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Skip to content|0"
+      ],
+      "evidence": "link \"Skip to content\" 134x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-0291b7971f81",
+      "state": "b81e9e53358a6ae1",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": 14,
+          "width": 115,
+          "height": 31
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|rolodex, all contacts|0"
+      ],
+      "evidence": "link \"rolodex, all contacts\" 115x31 px, under the 44 px touch target"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

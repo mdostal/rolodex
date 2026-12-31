@@ -1,0 +1,40 @@
+crawl set rolodex-page-isolated-local-set-20261231T030726Z: 390x844 390x844, 1280x900 1280x900
+snapshot rolodex-page-isolated-local-390x844-20261231T030726Z
+robots http://127.0.0.1:43903: robots.txt answered 404: allow all
+  + state f1f5f86fad95d39d d0 / (45 controls)
+  suggest 5ceacc45ad608bd2 Log touchpoint
+explore f1f5f86fad95d39d d0 / (1 states, 1 queued, 2s, wall 2s, paused 0s)
+  depth cap 0: not expanding
+  sent: 24 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET 127.0.0.1:43903/assets/fonts/:id 9
+    GET 127.0.0.1:43903/ 3
+    GET 127.0.0.1:43903/assets/favicon.svg 3
+    GET 127.0.0.1:43903/assets/motion-kit.css 3
+    GET 127.0.0.1:43903/assets/motion-kit.js 3
+    GET 127.0.0.1:43903/assets/motion.js 3
+  refused: 0 this session (requests, sockets, frames; by why, method, host and path):
+suggest: 1 suggestion (1 new this session); suggester 0.9 ms: rules 0.9 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: complete; 1 states, 13 edges -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/rolodex-page-isolated-local-390x844-20261231T030726Z
+graph: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/rolodex-page-isolated-local-390x844-20261231T030726Z/graph.json, /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/rolodex-page-isolated-local-390x844-20261231T030726Z/graph.sqlite (complete)
+snapshot rolodex-page-isolated-local-1280x900-20261231T030729Z
+robots http://127.0.0.1:43903: robots.txt answered 404: allow all
+  + state f1f5f86fad95d39d d0 / (45 controls)
+  suggest 5ceacc45ad608bd2 Log touchpoint
+explore f1f5f86fad95d39d d0 / (1 states, 1 queued, 2s, wall 2s, paused 0s)
+  depth cap 0: not expanding
+  sent: 30 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET 127.0.0.1:43903/assets/fonts/:id 9
+    GET 127.0.0.1:43903/assets/:id 6
+    GET 127.0.0.1:43903/ 3
+    GET 127.0.0.1:43903/assets/favicon.svg 3
+    GET 127.0.0.1:43903/assets/motion-kit.css 3
+    GET 127.0.0.1:43903/assets/motion-kit.js 3
+    GET 127.0.0.1:43903/assets/motion.js 3
+  refused: 0 this session (requests, sockets, frames; by why, method, host and path):
+suggest: 1 suggestion (1 new this session); suggester 0.4 ms: rules 0.4 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: complete; 1 states, 13 edges -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/rolodex-page-isolated-local-1280x900-20261231T030729Z
+graph: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/rolodex-page-isolated-local-1280x900-20261231T030729Z/graph.json, /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/rolodex-page-isolated-local-1280x900-20261231T030729Z/graph.sqlite (complete)
+crawl set rolodex-page-isolated-local-set-20261231T030726Z: complete (390x844 complete, 1280x900 complete) -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs/sets/rolodex-page-isolated-local-set-20261231T030726Z/set.json
+set: rolodex-page-isolated-local-set-20261231T030726Z (complete)

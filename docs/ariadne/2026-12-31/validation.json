@@ -1,0 +1,127 @@
+{
+  "passes": {
+    "1": [
+      {
+        "surface": "app",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      },
+      {
+        "surface": "page",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      }
+    ],
+    "2": [
+      {
+        "surface": "app",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      },
+      {
+        "surface": "page",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      }
+    ],
+    "3": [
+      {
+        "surface": "app",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      },
+      {
+        "surface": "page",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      }
+    ]
+  },
+  "interactions": {
+    "app": {
+      "rows": 8,
+      "pageErrors": [],
+      "overflowPixels": 0,
+      "reducedMotionRunningSamples": 0,
+      "maxReducedDurationMs": 0
+    },
+    "page": {
+      "rows": 8,
+      "pageErrors": [],
+      "overflowPixels": 0,
+      "reducedMotionRunningSamples": 0,
+      "maxReducedDurationMs": 0
+    }
+  },
+  "logoAssetsChanged": false,
+  "finalContrast": [
+    {
+      "run": "rolodex-page-isolated-local-1280x900-20261231T030729Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 2
+    },
+    {
+      "run": "rolodex-page-isolated-local-1280x900-20261231T030729Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 2
+    },
+    {
+      "run": "rolodex-page-isolated-local-390x844-20261231T030726Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 4
+    },
+    {
+      "run": "rolodex-page-isolated-local-390x844-20261231T030726Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 4
+    },
+    {
+      "run": "rolodex-app-isolated-local-390x844-20261231T030614Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    },
+    {
+      "run": "rolodex-app-isolated-local-390x844-20261231T030614Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    },
+    {
+      "run": "rolodex-app-isolated-local-1280x900-20261231T030617Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    },
+    {
+      "run": "rolodex-app-isolated-local-1280x900-20261231T030617Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    }
+  ]
+}

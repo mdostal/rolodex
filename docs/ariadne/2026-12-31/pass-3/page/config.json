@@ -1,0 +1,31 @@
+{
+  "target": "rolodex-page",
+  "startUrl": "http://127.0.0.1:43903/",
+  "role": {
+    "name": "isolated-local"
+  },
+  "outDir": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-3/page/runs",
+  "budget": {
+    "maxStates": 1,
+    "maxDepth": 0,
+    "timeLimitSec": 60
+  },
+  "politeness": {
+    "actionDelayMs": 250,
+    "settleTimeoutMs": 1500
+  },
+  "contrast": {
+    "maxStates": 1,
+    "uiLaws": true,
+    "themes": [
+      {
+        "name": "light",
+        "colorScheme": "light"
+      },
+      {
+        "name": "dark",
+        "colorScheme": "dark"
+      }
+    ]
+  }
+}

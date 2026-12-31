@@ -1,0 +1,472 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "rolodex-page-isolated-local-390x844-20261231T024952Z",
+  "target": "rolodex-page",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-452be7363779",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "clipped-text",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 94,
+          "y": 1209,
+          "width": 181,
+          "height": 23
+        }
+      ],
+      "tiles": [
+        1
+      ],
+      "controls": [],
+      "evidence": "text cut off sideways at 94,1209 (181x23 px) with an ellipsis and no title"
+    },
+    {
+      "id": "q-56c92d17bfed",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "clipped-text",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 94,
+          "y": 1281,
+          "width": 144,
+          "height": 23
+        }
+      ],
+      "tiles": [
+        1
+      ],
+      "controls": [],
+      "evidence": "text cut off sideways at 94,1281 (144x23 px) with an ellipsis and no title"
+    },
+    {
+      "id": "q-8e7c64e62ba5",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 369,
+          "y": 50,
+          "width": 72,
+          "height": 44
+        },
+        {
+          "x": 341,
+          "y": 6258,
+          "width": 119,
+          "height": 53
+        },
+        {
+          "x": 38,
+          "y": 7645,
+          "width": 334,
+          "height": 26
+        },
+        {
+          "x": 38,
+          "y": 7674,
+          "width": 334,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        0,
+        7,
+        9,
+        9
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 4 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-a2e6bbf1912d",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 71,
+          "y": 7479,
+          "width": 82,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Architecture|0"
+      ],
+      "evidence": "link \"Architecture\" 82x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-378567d40967",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 18,
+          "y": 7511,
+          "width": 71,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Changelog|0"
+      ],
+      "evidence": "link \"Changelog\" 71x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-0f9d92ca61f6",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 18,
+          "y": 7479,
+          "width": 33,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Docs|1"
+      ],
+      "evidence": "link \"Docs\" 33x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-53e89fd1a7d1",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 112,
+          "y": 651,
+          "width": 171,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Download the desktop app|0"
+      ],
+      "evidence": "inline link \"Download the desktop app\" 171x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-1d532acbb9d9",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 187,
+          "y": 7511,
+          "width": 50,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|License|0"
+      ],
+      "evidence": "link \"License\" 50x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-9385b2cf44ac",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 162,
+          "y": 7441,
+          "width": 98,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Mathew Dostal|0"
+      ],
+      "evidence": "inline link \"Mathew Dostal\" 98x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-5526753e67f7",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 257,
+          "y": 7511,
+          "width": 70,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|More tools|0"
+      ],
+      "evidence": "link \"More tools\" 70x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-d2b86bcdd61e",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 172,
+          "y": 7479,
+          "width": 112,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Process & design|0"
+      ],
+      "evidence": "link \"Process & design\" 112x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-19403aa4eabd",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 109,
+          "y": 7511,
+          "width": 58,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Releases|0"
+      ],
+      "evidence": "link \"Releases\" 58x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-7a6c8b6ba855",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 12,
+          "y": -60,
+          "width": 129,
+          "height": 42
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Skip to content|0"
+      ],
+      "evidence": "link \"Skip to content\" 129x42 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-099309e15de9",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 169,
+          "y": 7646,
+          "width": 187,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|buymeacoffee.com/mdostal|0"
+      ],
+      "evidence": "inline link \"buymeacoffee.com/mdostal\" 187x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-bc59df7a7771",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 132,
+          "y": 7731,
+          "width": 56,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|ff.events|0"
+      ],
+      "evidence": "inline link \"ff.events\" 56x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-17bd754b815d",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 232,
+          "y": 7675,
+          "width": 112,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|life.mdostal.com|0"
+      ],
+      "evidence": "inline link \"life.mdostal.com\" 112x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-ac80a63d137b",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 182,
+          "y": 7616,
+          "width": 142,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|mdostal.com/contact|0"
+      ],
+      "evidence": "inline link \"mdostal.com/contact\" 142x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-fa7861011477",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 18,
+          "y": 11,
+          "width": 116,
+          "height": 33
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|rolodex, back to top|0"
+      ],
+      "evidence": "link \"rolodex, back to top\" 116x33 px, under the 44 px touch target"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "edge-overflow",
+      "reason": "clipped"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

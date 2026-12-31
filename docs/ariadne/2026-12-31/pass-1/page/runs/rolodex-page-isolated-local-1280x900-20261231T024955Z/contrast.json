@@ -1,0 +1,502 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "rolodex-page-isolated-local-1280x900-20261231T024955Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T02:49:59.528Z",
+  "finishedAt": "2026-12-31T02:50:03.046Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 0,
+  "states": {
+    "f1f5f86fad95d39d": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 2,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:49:59.529Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#e8eae3",
+              "share": 0.9412,
+              "chroma": 0.01
+            },
+            {
+              "hex": "#1c2420",
+              "share": 0.0137,
+              "chroma": 0.014
+            },
+            {
+              "hex": "#3f4e40",
+              "share": 0.0136,
+              "chroma": 0.03
+            },
+            {
+              "hex": "#c7c2ac",
+              "share": 0.0114,
+              "chroma": 0.031
+            },
+            {
+              "hex": "#8a8672",
+              "share": 0.0065,
+              "chroma": 0.029
+            }
+          ],
+          "actions": [
+            {
+              "name": "rolodex, back to top",
+              "tag": "a",
+              "box": {
+                "x": 84,
+                "y": 15,
+                "width": 116,
+                "height": 33
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.7,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Preview",
+              "tag": "a",
+              "box": {
+                "x": 362,
+                "y": 11,
+                "width": 78,
+                "height": 41
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.87,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How it works",
+              "tag": "a",
+              "box": {
+                "x": 444,
+                "y": 11,
+                "width": 112,
+                "height": 41
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.87,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart",
+              "tag": "a",
+              "box": {
+                "x": 560,
+                "y": 11,
+                "width": 94,
+                "height": 41
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.85,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Docs",
+              "tag": "a",
+              "box": {
+                "x": 658,
+                "y": 11,
+                "width": 56,
+                "height": 41
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.89,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "GitHub",
+              "tag": "a",
+              "box": {
+                "x": 719,
+                "y": 11,
+                "width": 72,
+                "height": 41
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.86,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Get started",
+              "tag": "a",
+              "box": {
+                "x": 800,
+                "y": 10,
+                "width": 104,
+                "height": 43
+              },
+              "fill": "#3f4e40",
+              "fillShare": 0.87,
+              "surround": "#e8eae2",
+              "ratio": 7.28,
+              "apca": 77.2
+            },
+            {
+              "name": "Colour theme: auto. Change theme",
+              "tag": "button",
+              "box": {
+                "x": 1066,
+                "y": 10,
+                "width": 130,
+                "height": 44
+              },
+              "fill": "#e8eae2",
+              "fillShare": 0.88,
+              "surround": "#e8eae2",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Get started",
+              "tag": "a",
+              "box": {
+                "x": 84,
+                "y": 538,
+                "width": 146,
+                "height": 48
+              },
+              "fill": "#3f4e40",
+              "fillShare": 0.9,
+              "surround": "#e8eae3",
+              "ratio": 7.29,
+              "apca": 77.3
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 242,
+                "y": 538,
+                "width": 176,
+                "height": 48
+              },
+              "fill": "#f4f5ef",
+              "fillShare": 0.88,
+              "surround": "#e8eae3",
+              "ratio": 1.11,
+              "apca": 0
+            },
+            {
+              "name": "Download the desktop app",
+              "tag": "a",
+              "box": {
+                "x": 178,
+                "y": 601,
+                "width": 171,
+                "height": 22
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.69,
+              "surround": "#e8eae3",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "AF Ada Fenwick CTO · Lattice Works Strong",
+              "tag": "button",
+              "box": {
+                "x": 101,
+                "y": 869,
+                "width": 494,
+                "height": 70
+              },
+              "fill": "#e8eae3",
+              "fillShare": 0.92,
+              "surround": "#f4f5ef",
+              "ratio": 1.11,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 12
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 2,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:50:01.377Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#1a211d",
+              "share": 0.9001,
+              "chroma": 0.013
+            },
+            {
+              "hex": "#29342c",
+              "share": 0.0432,
+              "chroma": 0.021
+            },
+            {
+              "hex": "#e9eae3",
+              "share": 0.0143,
+              "chroma": 0.009
+            },
+            {
+              "hex": "#a9c2a5",
+              "share": 0.0133,
+              "chroma": 0.049
+            },
+            {
+              "hex": "#3a473e",
+              "share": 0.0091,
+              "chroma": 0.023
+            },
+            {
+              "hex": "#6e7e72",
+              "share": 0.0077,
+              "chroma": 0.026
+            },
+            {
+              "hex": "#a3aca4",
+              "share": 0.0052,
+              "chroma": 0.015
+            }
+          ],
+          "actions": [
+            {
+              "name": "rolodex, back to top",
+              "tag": "a",
+              "box": {
+                "x": 84,
+                "y": 15,
+                "width": 116,
+                "height": 33
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.58,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Preview",
+              "tag": "a",
+              "box": {
+                "x": 362,
+                "y": 11,
+                "width": 78,
+                "height": 41
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.87,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How it works",
+              "tag": "a",
+              "box": {
+                "x": 444,
+                "y": 11,
+                "width": 112,
+                "height": 41
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.87,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart",
+              "tag": "a",
+              "box": {
+                "x": 560,
+                "y": 11,
+                "width": 94,
+                "height": 41
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.85,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Docs",
+              "tag": "a",
+              "box": {
+                "x": 658,
+                "y": 11,
+                "width": 56,
+                "height": 41
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.89,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "GitHub",
+              "tag": "a",
+              "box": {
+                "x": 719,
+                "y": 11,
+                "width": 72,
+                "height": 41
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.86,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Get started",
+              "tag": "a",
+              "box": {
+                "x": 800,
+                "y": 10,
+                "width": 104,
+                "height": 43
+              },
+              "fill": "#a9c2a5",
+              "fillShare": 0.87,
+              "surround": "#1a211d",
+              "ratio": 8.56,
+              "apca": -63.8
+            },
+            {
+              "name": "Colour theme: auto. Change theme",
+              "tag": "button",
+              "box": {
+                "x": 1066,
+                "y": 10,
+                "width": 130,
+                "height": 44
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.88,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Get started",
+              "tag": "a",
+              "box": {
+                "x": 84,
+                "y": 538,
+                "width": 146,
+                "height": 48
+              },
+              "fill": "#a9c2a5",
+              "fillShare": 0.9,
+              "surround": "#1a211d",
+              "ratio": 8.56,
+              "apca": -63.8
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 242,
+                "y": 538,
+                "width": 176,
+                "height": 48
+              },
+              "fill": "#212b24",
+              "fillShare": 0.88,
+              "surround": "#1a211d",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Download the desktop app",
+              "tag": "a",
+              "box": {
+                "x": 178,
+                "y": 601,
+                "width": 171,
+                "height": 22
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.69,
+              "surround": "#1a211d",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "AF Ada Fenwick CTO · Lattice Works Strong",
+              "tag": "button",
+              "box": {
+                "x": 101,
+                "y": 869,
+                "width": 494,
+                "height": 70
+              },
+              "fill": "#1a211d",
+              "fillShare": 0.92,
+              "surround": "#212b24",
+              "ratio": 1.12,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 12
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}

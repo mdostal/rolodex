@@ -1,0 +1,32 @@
+{
+  "suggestionsVersion": 1,
+  "snapshotId": "rolodex-page-pant4655-signed-out-desktop-20261231T015958Z",
+  "crawlSet": "rolodex-page-pant4655-signed-out-set-20261231T015958Z",
+  "suggestions": [
+    {
+      "id": "396e2815654dbff3",
+      "routePrefix": "/rolodex",
+      "name": "Log touchpoint",
+      "from": {
+        "route": "/rolodex"
+      },
+      "to": {
+        "control": {
+          "role": "button",
+          "name": "Log touchpoint"
+        }
+      },
+      "evidence": [
+        {
+          "rule": "form-submit",
+          "stateId": "281e827accffddce",
+          "detail": "submit button \"Log touchpoint\" in a form"
+        }
+      ],
+      "featureId": "/rolodex|preview",
+      "score": 3,
+      "firstSeenAt": "2026-12-31T02:00:02.003Z",
+      "snapshotId": "rolodex-page-pant4655-signed-out-desktop-20261231T015958Z"
+    }
+  ]
+}

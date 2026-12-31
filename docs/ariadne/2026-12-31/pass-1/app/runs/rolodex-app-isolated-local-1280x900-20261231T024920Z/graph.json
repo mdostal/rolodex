@@ -1,0 +1,632 @@
+{
+  "snapshot": {
+    "id": "rolodex-app-isolated-local-1280x900-20261231T024920Z",
+    "schemaVersion": 2,
+    "target": "rolodex-app",
+    "startUrl": "http://127.0.0.1:43913/",
+    "appVersion": null,
+    "role": "isolated-local",
+    "usedStorageState": false,
+    "viewport": {
+      "name": "1280x900",
+      "width": 1280,
+      "height": 900,
+      "class": "custom"
+    },
+    "crawlSet": "rolodex-app-isolated-local-set-20261231T024917Z",
+    "mode": "bounded",
+    "theme": "default",
+    "configHash": "b40eb6c4a120695928b077b30c33e17a5edb716c96cae63861f9356e3b083a62",
+    "measureConfigHash": null,
+    "exemplar": null,
+    "robots": {
+      "fetched": true,
+      "status": 404,
+      "optOut": false,
+      "optOutReason": null,
+      "crawlDelaySec": null,
+      "disallowedHits": 0
+    },
+    "startedAt": "2026-12-31T02:49:20.946Z",
+    "finishedAt": "2026-12-31T02:49:23.756Z",
+    "status": "complete",
+    "stopReason": null,
+    "ariadneVersion": "0.3.1",
+    "budget": {
+      "maxStates": 1,
+      "maxDepth": 0,
+      "timeLimitSec": 60,
+      "perRouteCap": 8,
+      "maxActionsPerState": 60,
+      "maxSelectOptions": 3,
+      "replayChainLimit": 10,
+      "hardMaxStates": 5000
+    },
+    "stats": {
+      "actionsPerformed": 0,
+      "actionsFailed": 0,
+      "replays": 0,
+      "unreachableStates": 0,
+      "blockedRequests": 3,
+      "nearDuplicateMerges": 0,
+      "budgetSkips": 0,
+      "elapsedSec": 3,
+      "screenshotSec": 0.11361,
+      "auditSec": 0.08072,
+      "styleSec": 0.0016,
+      "checkpointSec": 0.001463
+    }
+  },
+  "states": [
+    {
+      "id": "d68ae42fc16a99bc",
+      "url": "http://127.0.0.1:43913/",
+      "route": "/",
+      "title": "Contacts · rolodex",
+      "headings": [
+        "Contacts"
+      ],
+      "dialogs": [],
+      "selectedTabs": [],
+      "depth": 0,
+      "entryUrl": "http://127.0.0.1:43913/",
+      "parent": null,
+      "via": null,
+      "textLength": 359,
+      "wordCount": 53,
+      "sectionCount": 4,
+      "pageHeight": 900,
+      "controls": [
+        {
+          "key": "link|Skip to content|0",
+          "role": "link",
+          "name": "Skip to content",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Skip to content",
+            "nth": 0,
+            "testId": null,
+            "css": "#skip-link"
+          },
+          "box": {
+            "x": 12,
+            "y": -48,
+            "width": 134,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/#content",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "link|rolodex, all contacts|0",
+          "role": "link",
+          "name": "rolodex, all contacts",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "rolodex, all contacts",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > a"
+          },
+          "box": {
+            "x": 104,
+            "y": 14,
+            "width": 115,
+            "height": 31
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Contacts|0",
+          "role": "link",
+          "name": "Contacts",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Contacts",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 243,
+            "y": 10,
+            "width": 89,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|Networking|0",
+          "role": "link",
+          "name": "Networking",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Networking",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > div > nav > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 336,
+            "y": 10,
+            "width": 107,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/networking",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|Follow-ups, 2 due|0",
+          "role": "link",
+          "name": "Follow-ups, 2 due",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Follow-ups, 2 due",
+            "nth": 0,
+            "testId": null,
+            "css": "#followup-toggle"
+          },
+          "box": {
+            "x": 447,
+            "y": 10,
+            "width": 133,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/follow-ups",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "link|Settings|0",
+          "role": "link",
+          "name": "Settings",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Settings",
+            "nth": 0,
+            "testId": null,
+            "css": "#settings-toggle"
+          },
+          "box": {
+            "x": 584,
+            "y": 10,
+            "width": 84,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/settings",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": 1
+        },
+        {
+          "key": "button|Sync now|0",
+          "role": "button",
+          "name": "Sync now",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Sync now",
+            "nth": 0,
+            "testId": null,
+            "css": "#sync-now"
+          },
+          "box": {
+            "x": 899,
+            "y": 10,
+            "width": 125,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Add contact|0",
+          "role": "link",
+          "name": "Add contact",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Add contact",
+            "nth": 0,
+            "testId": null,
+            "css": "#add-top"
+          },
+          "box": {
+            "x": 1033,
+            "y": 10,
+            "width": 143,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/new",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "searchbox|Search contacts|0",
+          "role": "searchbox",
+          "name": "Search contacts",
+          "tag": "input",
+          "selector": {
+            "role": "searchbox",
+            "name": "Search contacts",
+            "nth": 0,
+            "testId": null,
+            "css": "#search-input"
+          },
+          "box": {
+            "x": 104,
+            "y": 169,
+            "width": 1072,
+            "height": 48
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Clear search|0",
+          "role": "button",
+          "name": "Clear search",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Clear search",
+            "nth": 0,
+            "testId": null,
+            "css": "#search-clear"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Alex Example|0",
+          "role": "link",
+          "name": "Alex Example",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Alex Example",
+            "nth": 0,
+            "testId": null,
+            "css": "div > table > tbody > tr:nth-of-type(1) > td:nth-of-type(1) > div > div > a"
+          },
+          "box": {
+            "x": 169,
+            "y": 327,
+            "width": 101,
+            "height": 18
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/contact/sample-1",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "table:0",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Morgan Sample|0",
+          "role": "link",
+          "name": "Morgan Sample",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Morgan Sample",
+            "nth": 0,
+            "testId": null,
+            "css": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > div > div > a"
+          },
+          "box": {
+            "x": 169,
+            "y": 388,
+            "width": 118,
+            "height": 18
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:43913/contact/sample-2",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "table:0",
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Keyboard shortcuts|0",
+          "role": "button",
+          "name": "Keyboard shortcuts",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Keyboard shortcuts",
+            "nth": 0,
+            "testId": null,
+            "css": "#content > div > p:nth-of-type(2) > button"
+          },
+          "box": {
+            "x": 104,
+            "y": 442,
+            "width": 133,
+            "height": 32
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Close|0",
+          "role": "button",
+          "name": "Close",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Close",
+            "nth": 0,
+            "testId": null,
+            "css": "#shortcuts-close"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        }
+      ],
+      "discoveredAt": "2026-12-31T02:49:22.442Z",
+      "explored": true,
+      "actionsCapped": 0,
+      "depthCapped": true,
+      "screenshot": {
+        "path": "screens/d68ae42fc16a99bc.webp",
+        "kind": "full-page",
+        "format": "webp",
+        "width": 1280,
+        "height": 900,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "landmarks": [
+        {
+          "role": "banner",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 61
+          }
+        },
+        {
+          "role": "navigation",
+          "name": "Primary",
+          "box": {
+            "x": 243,
+            "y": 10,
+            "width": 633,
+            "height": 40
+          }
+        },
+        {
+          "role": "main",
+          "name": null,
+          "box": {
+            "x": 80,
+            "y": 61,
+            "width": 1120,
+            "height": 509
+          }
+        },
+        {
+          "role": "search",
+          "name": null,
+          "box": {
+            "x": 104,
+            "y": 169,
+            "width": 1072,
+            "height": 48
+          }
+        }
+      ],
+      "stepMarkers": {
+        "ariaCurrentStep": false,
+        "text": null,
+        "current": null,
+        "total": null,
+        "progressbar": false,
+        "stepList": false
+      },
+      "styles": {
+        "sampled": 81,
+        "fontSizes": {
+          "16px": 5,
+          "20.8px": 1,
+          "15.04px": 6,
+          "12.48px": 2,
+          "25.6px": 1,
+          "15.2px": 1,
+          "16.32px": 1,
+          "12.8px": 5,
+          "13.12px": 2,
+          "14.4px": 2,
+          "14.72px": 2,
+          "14.08px": 2
+        },
+        "fontFamilies": {
+          "-apple-system, \"system-ui\", \"Segoe UI\", system-ui, Helvetica, Arial, sans-serif": 26,
+          "Fraunces, Georgia, \"Times New Roman\", serif": 2,
+          "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, Consolas, monospace": 2
+        },
+        "textColors": {
+          "rgb(126, 86, 23)": 2,
+          "rgb(28, 36, 32)": 12,
+          "rgb(79, 90, 84)": 14,
+          "rgb(244, 245, 239)": 2
+        },
+        "spacing": {
+          "8px": 24,
+          "12px": 38,
+          "80px": 4,
+          "10px": 9,
+          "24px": 6,
+          "4px": 2,
+          "1px": 6,
+          "7px": 4,
+          "16px": 30,
+          "6px": 15,
+          "28px": 1,
+          "96px": 1,
+          "20px": 1,
+          "14px": 2,
+          "84px": 1,
+          "44px": 1
+        }
+      },
+      "contrastSamples": [],
+      "audits": {
+        "engines": {
+          "axe": {
+            "engine": "axe",
+            "version": "4.14.1",
+            "sec": 0.08072,
+            "violations": [
+              {
+                "rule": "label-content-name-mismatch",
+                "impact": "serious",
+                "count": 1,
+                "boxes": [
+                  {
+                    "x": 447,
+                    "y": 10,
+                    "width": 133,
+                    "height": 40
+                  }
+                ]
+              }
+            ],
+            "rawPath": null,
+            "error": null
+          },
+          "ibm": null
+        },
+        "contrast": {
+          "wcag2Failures": 0,
+          "apcaFailures": 0,
+          "failing": []
+        }
+      }
+    }
+  ],
+  "edges": []
+}

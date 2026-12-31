@@ -1,0 +1,42 @@
+{
+  "setVersion": 1,
+  "id": "rolodex-page-isolated-local-set-20261231T024952Z",
+  "target": "rolodex-page",
+  "role": "isolated-local",
+  "mode": "bounded",
+  "configPath": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/page/config.json",
+  "configHash": "f897a3bc3ce588310939db2e6b3ade172a5ec27e844dde3abb771ac9a87dd62c",
+  "createdAt": "2026-12-31T02:49:52.420Z",
+  "viewports": [
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "class": "custom",
+      "source": "custom"
+    },
+    {
+      "name": "1280x900",
+      "width": 1280,
+      "height": 900,
+      "class": "custom",
+      "source": "custom"
+    }
+  ],
+  "members": [
+    {
+      "viewportName": "390x844",
+      "snapshotId": "rolodex-page-isolated-local-390x844-20261231T024952Z",
+      "runDir": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/page/runs/rolodex-page-isolated-local-390x844-20261231T024952Z",
+      "status": "complete"
+    },
+    {
+      "viewportName": "1280x900",
+      "snapshotId": "rolodex-page-isolated-local-1280x900-20261231T024955Z",
+      "runDir": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/page/runs/rolodex-page-isolated-local-1280x900-20261231T024955Z",
+      "status": "complete"
+    }
+  ],
+  "status": "complete",
+  "breakpoints": null
+}

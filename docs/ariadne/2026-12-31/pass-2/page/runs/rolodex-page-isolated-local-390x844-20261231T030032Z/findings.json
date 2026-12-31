@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "rolodex-page-isolated-local-390x844-20261231T030032Z",
+  "target": "rolodex-page",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-3b80d33e002f",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 369,
+          "y": 50,
+          "width": 72,
+          "height": 44
+        },
+        {
+          "x": 341,
+          "y": 6326,
+          "width": 119,
+          "height": 53
+        },
+        {
+          "x": 38,
+          "y": 7749,
+          "width": 334,
+          "height": 26
+        },
+        {
+          "x": 38,
+          "y": 7779,
+          "width": 334,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        0,
+        7,
+        9,
+        9
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 4 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-2ec7b5a74e4f",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 112,
+          "y": 650,
+          "width": 171,
+          "height": 24
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Download the desktop app|0"
+      ],
+      "evidence": "link \"Download the desktop app\" 171x24 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-37fc3f77680c",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 162,
+          "y": 7507,
+          "width": 98,
+          "height": 26
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|Mathew Dostal|0"
+      ],
+      "evidence": "link \"Mathew Dostal\" 98x26 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-b0ceb26c6b93",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 12,
+          "y": -60,
+          "width": 129,
+          "height": 42
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Skip to content|0"
+      ],
+      "evidence": "link \"Skip to content\" 129x42 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-306f1fc12fe9",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 169,
+          "y": 7750,
+          "width": 187,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|buymeacoffee.com/mdostal|0"
+      ],
+      "evidence": "inline link \"buymeacoffee.com/mdostal\" 187x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-37554d6a489c",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 132,
+          "y": 7835,
+          "width": 56,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|ff.events|0"
+      ],
+      "evidence": "inline link \"ff.events\" 56x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-1ffd06a28bde",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 232,
+          "y": 7780,
+          "width": 112,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|life.mdostal.com|0"
+      ],
+      "evidence": "inline link \"life.mdostal.com\" 112x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-276ae4046c75",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 182,
+          "y": 7721,
+          "width": 142,
+          "height": 22
+        }
+      ],
+      "tiles": [
+        9
+      ],
+      "controls": [
+        "link|mdostal.com/contact|0"
+      ],
+      "evidence": "inline link \"mdostal.com/contact\" 142x22 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-50f8a833679e",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 18,
+          "y": 11,
+          "width": 116,
+          "height": 33
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|rolodex, back to top|0"
+      ],
+      "evidence": "link \"rolodex, back to top\" 116x33 px, under the 44 px touch target"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "edge-overflow",
+      "reason": "clipped"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

@@ -314,6 +314,13 @@
   html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
   html[data-motion="reduce"] .reveal.rv-wait { transform: none; }
   @media (max-width: 760px) { .theme-btn .lbl { display: none; } }
+/* Preserve complete preview descriptions on narrow screens. */
+@media (max-width: 640px) {
+  .pv-sub { white-space: normal; overflow: visible; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  p a, .support li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .skip-link, .wordmark { min-height: 44px; }
+}
 </style>
 <link rel="stylesheet" href="assets/motion-kit.css">
 <style>:root { --mk-slow: 520ms; --mk-ease-out: var(--ease); }</style>

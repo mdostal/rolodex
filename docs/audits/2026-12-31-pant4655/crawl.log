@@ -1,0 +1,39 @@
+crawl set rolodex-page-pant4655-signed-out-set-20261231T015958Z: desktop 1440x900, mobile 390x844
+snapshot rolodex-page-pant4655-signed-out-desktop-20261231T015958Z
+robots https://mdostal.github.io: robots.txt answered 404: allow all
+  + state 281e827accffddce d0 /rolodex (43 controls)
+  suggest 396e2815654dbff3 Log touchpoint
+explore 281e827accffddce d0 /rolodex (1 states, 1 queued, 3s, wall 3s, paused 0s)
+  sent: 30 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET mdostal.github.io/rolodex/assets/fonts/:id 9
+    GET mdostal.github.io/rolodex/assets/:id 6
+    GET mdostal.github.io/rolodex/ 3
+    GET mdostal.github.io/rolodex/assets/favicon.svg 3
+    GET mdostal.github.io/rolodex/assets/motion-kit.css 3
+    GET mdostal.github.io/rolodex/assets/motion-kit.js 3
+    GET mdostal.github.io/rolodex/assets/motion.js 3
+  refused: 0 this session (requests, sockets, frames; by why, method, host and path):
+suggest: 1 suggestion (1 new this session); suggester 1.0 ms: rules 1.0 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: budget-exhausted (caps hit: 0 new states skipped, 6 actions capped); 1 states, 16 edges -> <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z
+graph: <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/graph.json, <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/graph.sqlite (budget-exhausted)
+snapshot rolodex-page-pant4655-signed-out-mobile-20261231T020011Z
+robots https://mdostal.github.io: robots.txt answered 404: allow all
+  + state 281e827accffddce d0 /rolodex (43 controls)
+  suggest 396e2815654dbff3 Log touchpoint
+explore 281e827accffddce d0 /rolodex (1 states, 1 queued, 4s, wall 4s, paused 0s)
+  sent: 28 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET mdostal.github.io/rolodex/assets/fonts/:id 9
+    GET mdostal.github.io/rolodex/assets/:id 4
+    GET mdostal.github.io/rolodex/ 3
+    GET mdostal.github.io/rolodex/assets/favicon.svg 3
+    GET mdostal.github.io/rolodex/assets/motion-kit.css 3
+    GET mdostal.github.io/rolodex/assets/motion-kit.js 3
+    GET mdostal.github.io/rolodex/assets/motion.js 3
+  refused: 0 this session (requests, sockets, frames; by why, method, host and path):
+suggest: 1 suggestion (1 new this session); suggester 0.7 ms: rules 0.7 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: budget-exhausted (caps hit: 0 new states skipped, 6 actions capped); 1 states, 16 edges -> <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z
+graph: <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/graph.json, <workdir>/evidence/rolodex/runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/graph.sqlite (budget-exhausted)
+crawl set rolodex-page-pant4655-signed-out-set-20261231T015958Z: complete (desktop budget-exhausted, mobile budget-exhausted) -> <workdir>/evidence/rolodex/runs/sets/rolodex-page-pant4655-signed-out-set-20261231T015958Z/set.json
+set: rolodex-page-pant4655-signed-out-set-20261231T015958Z (complete)

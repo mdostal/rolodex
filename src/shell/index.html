@@ -445,6 +445,11 @@
       .spinner { border-top-color: var(--rule); }
       #log-save .check-path { stroke-dashoffset: 0; }
     }
+    /* Contact names remain easy to activate in both table and card layouts. */
+    .person-cell .row-link { display: inline-flex; align-items: center; min-height: 24px; }
+    @media (max-width: 640px) {
+      .person-cell .row-link, .topnav a, .brand, .skip-link { min-height: 44px; }
+    }
   </style>
 </head>
 <body>

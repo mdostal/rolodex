@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "rolodex-page-isolated-local-390x844-20261231T030726Z",
+  "target": "rolodex-page",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-b601fe30900b",
+      "state": "f1f5f86fad95d39d",
+      "path": "/",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 369,
+          "y": 50,
+          "width": 72,
+          "height": 44
+        },
+        {
+          "x": 341,
+          "y": 6345,
+          "width": 119,
+          "height": 53
+        },
+        {
+          "x": 38,
+          "y": 7806,
+          "width": 334,
+          "height": 44
+        },
+        {
+          "x": 38,
+          "y": 7854,
+          "width": 334,
+          "height": 44
+        }
+      ],
+      "tiles": [
+        0,
+        7,
+        9,
+        9
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 4 text elements (text over an image, a gradient or another element)"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "edge-overflow",
+      "reason": "clipped"
+    },
+    {
+      "state": "f1f5f86fad95d39d",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

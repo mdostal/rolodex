@@ -1,0 +1,9 @@
+{
+  "https://mdostal.github.io": {
+    "status": 404,
+    "rules": "allow-all",
+    "crawlDelaySec": null,
+    "reason": "robots.txt answered 404: allow all",
+    "fetchedAt": 1798682411715
+  }
+}

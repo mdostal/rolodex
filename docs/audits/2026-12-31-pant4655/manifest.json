@@ -1,0 +1,90 @@
+[
+  {
+    "path": "config.json",
+    "sha256": "88be087eaae856ee79c1f6d45cc0ddda8c6b15abc7ba9087313b130aac65afb0"
+  },
+  {
+    "path": "crawl.log",
+    "sha256": "b43ee483aa4c36f8684ed70c7d07a00dcda67c7bdade6d918ae50092480416e4"
+  },
+  {
+    "path": "rolodex-page-pant4655-signed-out-desktop-20261231T015958Z-contrast.log",
+    "sha256": "6da694671befe6f39613c4a7bb727af15956b684c4bdb45e0fbfa1e35907e432"
+  },
+  {
+    "path": "rolodex-page-pant4655-signed-out-desktop-20261231T015958Z-measure.log",
+    "sha256": "dc8d2ab4da8e5e2d1bbd524cdcb6b58d7ce99201336545af60671f5e0bbef56f"
+  },
+  {
+    "path": "rolodex-page-pant4655-signed-out-mobile-20261231T020011Z-contrast.log",
+    "sha256": "5890176dc572da182688e14ddbfca0fb27f4cd6b544834b538ce711ff032f398"
+  },
+  {
+    "path": "rolodex-page-pant4655-signed-out-mobile-20261231T020011Z-measure.log",
+    "sha256": "6e14381061c6d1073e33c382674123ca831911320bc41151f5ed4c56113e0ed1"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/contrast.json",
+    "sha256": "3bb0ff3e9aeede8dbd41741f057beaae00af3e876ea095167dc0d9afa2ca5be1"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/features.json",
+    "sha256": "ca55c823e70a3a56465a848c2d4ef9273d7255854892568eac613f7731e8bb21"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/graph.json",
+    "sha256": "f2bd0fff2c8426534d1b90808aca891a8d5f257b9d2184d2a381080206b77fb7"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/quality-facts.json",
+    "sha256": "a611292eabbca04cf0eb5cb8dda23935fa2c2a776967626b5f9a566b82f39401"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/robots.json",
+    "sha256": "85e333e0e4fa278590dd9b43bf77ff1b3577e1dafceb05033f064942d4963f85"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/scores.json",
+    "sha256": "65ec32fe2fa098a510d582dc72d86c3ffc60c966a28e2d55c8b8927ec14fa102"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/screens/281e827accffddce.webp",
+    "sha256": "24a5c1db2490015631b4ef5733a1d9c1761250da0b5965fe66043e847cdda6d8"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-desktop-20261231T015958Z/suggestions.json",
+    "sha256": "744c6f08331e55613e61e5e6de57a76964c361b32536dfc613fb1932dab62ee9"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/contrast.json",
+    "sha256": "7e123e3c355967a9372544a5f4ac458ac1bdb41ce5b7b8d65811b0f7254319a5"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/features.json",
+    "sha256": "3e8fced241bd37442bfebfc8419407fc6869c323784f5bea8016939f6da8714b"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/graph.json",
+    "sha256": "163c9a43c6217cb37b902edcb5c119954192b2818345fa3004afaf0f081c6a46"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/quality-facts.json",
+    "sha256": "987972a38983028bd4b03b08d0483d2ed2cece288d2ef32322a2226c6b39881e"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/robots.json",
+    "sha256": "330a54836e3e5b9364c438aef7b59de44557c21ee3937881dedfd9a13b5f0148"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/scores.json",
+    "sha256": "d391976bbb33e36e2f7b4c48ace301f4f72505e7f522530b81475b6a19275cf4"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/screens/281e827accffddce.webp",
+    "sha256": "c6463c4f866ccab5a65d8eec5139ba8d9f0f9b078e51613707d7eea2135b27c4"
+  },
+  {
+    "path": "runs/rolodex-page-pant4655-signed-out-mobile-20261231T020011Z/suggestions.json",
+    "sha256": "22708378f53ed090f58685d9ac91a2fc20873e8dc7111176e9a54bfafc92ed17"
+  }
+]

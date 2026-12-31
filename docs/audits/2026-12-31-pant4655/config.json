@@ -1,0 +1,31 @@
+{
+  "target": "rolodex-page-pant4655",
+  "startUrl": "https://mdostal.github.io/rolodex/",
+  "role": {
+    "name": "signed-out"
+  },
+  "outDir": "runs",
+  "budget": {
+    "maxStates": 4,
+    "maxDepth": 1,
+    "timeLimitSec": 90,
+    "maxActionsPerState": 6
+  },
+  "politeness": {
+    "actionDelayMs": 500,
+    "settleTimeoutMs": 1500
+  },
+  "contrast": {
+    "maxStates": 4,
+    "themes": [
+      {
+        "name": "light",
+        "colorScheme": "light"
+      },
+      {
+        "name": "dark",
+        "colorScheme": "dark"
+      }
+    ]
+  }
+}

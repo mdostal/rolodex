@@ -1,0 +1,39 @@
+{
+  "featuresVersion": 1,
+  "snapshotId": "rolodex-page-isolated-local-1280x900-20261231T030035Z",
+  "graphHash": "b9651e4151d7cf2b88edc34513c753371c1fc2d4c5bbcaa07fc18687de5962a7",
+  "derivedAt": "2026-12-31T03:00:38.951Z",
+  "features": [
+    {
+      "id": "/|preview",
+      "name": "Preview",
+      "routePrefix": "/",
+      "navLabel": "Preview",
+      "states": [
+        "f1f5f86fad95d39d"
+      ],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/start|docs",
+      "name": "Docs",
+      "routePrefix": "/start",
+      "navLabel": "Docs",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    }
+  ],
+  "unassigned": []
+}

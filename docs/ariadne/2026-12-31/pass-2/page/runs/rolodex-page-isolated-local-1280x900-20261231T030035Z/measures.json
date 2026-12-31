@@ -1,0 +1,281 @@
+{
+  "measuresVersion": 1,
+  "snapshotId": "rolodex-page-isolated-local-1280x900-20261231T030035Z",
+  "target": "rolodex-page",
+  "role": "isolated-local",
+  "viewport": "1280x900",
+  "contrastThemes": [
+    "light",
+    "dark"
+  ],
+  "config": {
+    "weights": {
+      "controls": 3,
+      "controlsAboveFold": 1,
+      "words": 2,
+      "sections": 1,
+      "fields": 2,
+      "requiredFields": 1,
+      "depth": 1,
+      "modals": 1,
+      "linksOut": 0.5,
+      "contrastFailures": 2
+    },
+    "scales": {
+      "controls": 60,
+      "controlsAboveFold": 25,
+      "words": 600,
+      "sections": 8,
+      "fields": 6,
+      "requiredFields": 4,
+      "depth": 3,
+      "modals": 2,
+      "linksOut": 10,
+      "contrastFailures": 5
+    },
+    "thresholds": {
+      "screen": {
+        "score": 55,
+        "controls": 100,
+        "controlsAboveFold": 40,
+        "words": 1500,
+        "fields": 12,
+        "contrastFailures": 10
+      },
+      "flow": {
+        "steps": 10,
+        "clicks": 10,
+        "typingFields": 8,
+        "screens": 6,
+        "resultMs": 3000
+      }
+    },
+    "flows": [],
+    "laws": {
+      "primaryActionsTarget": 1,
+      "primaryMinRatio": 3,
+      "accentMinChroma": 0.06,
+      "accentMaxShare": 0.15,
+      "progressMinSteps": 3
+    }
+  },
+  "screens": [
+    {
+      "stateId": "f1f5f86fad95d39d",
+      "route": "/",
+      "title": "rolodex — a relationship rolodex you actually own",
+      "dialogs": [],
+      "controls": 41,
+      "controlsAboveFold": 14,
+      "controlsHidden": 4,
+      "words": 791,
+      "wordsEstimated": false,
+      "sections": 15,
+      "fields": 2,
+      "requiredFields": 1,
+      "optionalFields": 1,
+      "depth": 0,
+      "modals": 0,
+      "modalsOpen": 0,
+      "modalsReachable": 0,
+      "linksOut": 12,
+      "contrast": {
+        "light": 0,
+        "dark": 0
+      },
+      "contrastFailures": 0,
+      "score": 29.9,
+      "terms": [
+        {
+          "measure": "controls",
+          "value": 41,
+          "weight": 3,
+          "scale": 60,
+          "normalized": 0.40594059405940597,
+          "points": 8.398770911573918
+        },
+        {
+          "measure": "words",
+          "value": 791,
+          "weight": 2,
+          "scale": 600,
+          "normalized": 0.5686556434219986,
+          "points": 7.843526116165498
+        },
+        {
+          "measure": "sections",
+          "value": 15,
+          "weight": 1,
+          "scale": 8,
+          "normalized": 0.6521739130434783,
+          "points": 4.497751124437781
+        },
+        {
+          "measure": "fields",
+          "value": 2,
+          "weight": 2,
+          "scale": 6,
+          "normalized": 0.25,
+          "points": 3.4482758620689653
+        },
+        {
+          "measure": "controlsAboveFold",
+          "value": 14,
+          "weight": 1,
+          "scale": 25,
+          "normalized": 0.358974358974359,
+          "points": 2.475685234305924
+        },
+        {
+          "measure": "linksOut",
+          "value": 12,
+          "weight": 0.5,
+          "scale": 10,
+          "normalized": 0.5454545454545454,
+          "points": 1.8808777429467083
+        },
+        {
+          "measure": "requiredFields",
+          "value": 1,
+          "weight": 1,
+          "scale": 4,
+          "normalized": 0.2,
+          "points": 1.3793103448275863
+        },
+        {
+          "measure": "depth",
+          "value": 0,
+          "weight": 1,
+          "scale": 3,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "modals",
+          "value": 0,
+          "weight": 1,
+          "scale": 2,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "contrastFailures",
+          "value": 0,
+          "weight": 2,
+          "scale": 5,
+          "normalized": 0,
+          "points": 0
+        }
+      ],
+      "heavy": false,
+      "heavyReasons": [],
+      "deadEnd": false,
+      "edgesNotRecorded": null,
+      "uiLaws": {
+        "primaryActions": {
+          "light": {
+            "count": 2,
+            "actions": [
+              {
+                "name": "Get started",
+                "fill": "#3f4e40",
+                "surround": "#e8eae3",
+                "ratio": 7.29,
+                "apca": 77.3
+              },
+              {
+                "name": "Get started",
+                "fill": "#3f4e40",
+                "surround": "#e8eae2",
+                "ratio": 7.28,
+                "apca": 77.2
+              }
+            ],
+            "standout": {
+              "ratio": 7.29,
+              "nextRatio": 7.28
+            }
+          },
+          "dark": {
+            "count": 2,
+            "actions": [
+              {
+                "name": "Get started",
+                "fill": "#a9c2a5",
+                "surround": "#1a211d",
+                "ratio": 8.56,
+                "apca": -63.8
+              },
+              {
+                "name": "Get started",
+                "fill": "#a9c2a5",
+                "surround": "#1a211d",
+                "ratio": 8.56,
+                "apca": -63.8
+              }
+            ],
+            "standout": {
+              "ratio": 8.56,
+              "nextRatio": 8.56
+            }
+          }
+        },
+        "colourShare": {
+          "light": {
+            "top": [
+              {
+                "hex": "#e8eae3",
+                "share": 0.9412,
+                "chroma": 0.01
+              },
+              {
+                "hex": "#1c2420",
+                "share": 0.0137,
+                "chroma": 0.014
+              },
+              {
+                "hex": "#3f4e40",
+                "share": 0.0136,
+                "chroma": 0.03
+              }
+            ],
+            "dominant": 0.9412,
+            "secondary": 0.0137,
+            "accent": 0,
+            "accentColours": []
+          },
+          "dark": {
+            "top": [
+              {
+                "hex": "#1a211d",
+                "share": 0.9001,
+                "chroma": 0.013
+              },
+              {
+                "hex": "#29342c",
+                "share": 0.0432,
+                "chroma": 0.021
+              },
+              {
+                "hex": "#e9eae3",
+                "share": 0.0143,
+                "chroma": 0.009
+              }
+            ],
+            "dominant": 0.9001,
+            "secondary": 0.0432,
+            "accent": 0,
+            "accentColours": []
+          }
+        },
+        "flags": [
+          "primary-actions light 2 > 1",
+          "primary-actions dark 2 > 1"
+        ]
+      }
+    }
+  ],
+  "flows": [],
+  "deadEnds": [],
+  "edgesNotRecorded": []
+}

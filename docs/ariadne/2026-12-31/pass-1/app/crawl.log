@@ -1,0 +1,41 @@
+crawl set rolodex-app-isolated-local-set-20261231T024917Z: 390x844 390x844, 1280x900 1280x900
+snapshot rolodex-app-isolated-local-390x844-20261231T024918Z
+robots http://127.0.0.1:43913: robots.txt answered 404: allow all
+  + state b81e9e53358a6ae1 d0 / (14 controls)
+  suggest 4f317e1c64fac0b8 Add contact
+explore b81e9e53358a6ae1 d0 / (1 states, 1 queued, 2s, wall 2s, paused 0s)
+  depth cap 0: not expanding
+  sent: 18 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET 127.0.0.1:43913/ 3
+    GET 127.0.0.1:43913/api/contacts 3
+    GET 127.0.0.1:43913/api/contacts/last-touch 3
+    GET 127.0.0.1:43913/api/contacts/needs-follow-up 3
+    GET 127.0.0.1:43913/assets/:id 3
+    GET 127.0.0.1:43913/assets/favicon.svg 3
+  refused: 3 this session (requests, sockets, frames; by why, method, host and path):
+    write: POST 127.0.0.1:43913/api/followups/claim 3
+suggest: 1 suggestion (1 new this session); suggester 0.9 ms: rules 0.9 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: complete; 1 states, 0 edges -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/rolodex-app-isolated-local-390x844-20261231T024918Z
+graph: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/rolodex-app-isolated-local-390x844-20261231T024918Z/graph.json, /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/rolodex-app-isolated-local-390x844-20261231T024918Z/graph.sqlite (complete)
+snapshot rolodex-app-isolated-local-1280x900-20261231T024920Z
+robots http://127.0.0.1:43913: robots.txt answered 404: allow all
+  + state d68ae42fc16a99bc d0 / (14 controls)
+  suggest 4f317e1c64fac0b8 Add contact
+explore d68ae42fc16a99bc d0 / (1 states, 1 queued, 2s, wall 2s, paused 0s)
+  depth cap 0: not expanding
+  sent: 18 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET 127.0.0.1:43913/ 3
+    GET 127.0.0.1:43913/api/contacts 3
+    GET 127.0.0.1:43913/api/contacts/last-touch 3
+    GET 127.0.0.1:43913/api/contacts/needs-follow-up 3
+    GET 127.0.0.1:43913/assets/:id 3
+    GET 127.0.0.1:43913/assets/favicon.svg 3
+  refused: 3 this session (requests, sockets, frames; by why, method, host and path):
+    write: POST 127.0.0.1:43913/api/followups/claim 3
+suggest: 1 suggestion (1 new this session); suggester 0.5 ms: rules 0.5 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: complete; 1 states, 0 edges -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/rolodex-app-isolated-local-1280x900-20261231T024920Z
+graph: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/rolodex-app-isolated-local-1280x900-20261231T024920Z/graph.json, /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/rolodex-app-isolated-local-1280x900-20261231T024920Z/graph.sqlite (complete)
+crawl set rolodex-app-isolated-local-set-20261231T024917Z: complete (390x844 complete, 1280x900 complete) -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/rolodex/docs/ariadne/2026-12-31/pass-1/app/runs/sets/rolodex-app-isolated-local-set-20261231T024917Z/set.json
+set: rolodex-app-isolated-local-set-20261231T024917Z (complete)

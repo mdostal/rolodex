@@ -1,0 +1,11 @@
+[
+ {"repo":"consus","surface":"app","url":"http://127.0.0.1:43912/","themeKey":"consus:theme-preference"},
+ {"repo":"consus","surface":"page","url":"http://127.0.0.1:43902/","themeKey":"consus-theme"},
+ {"repo":"auriga","surface":"app","url":"http://127.0.0.1:43911/","themeKey":"auriga.theme"},
+ {"repo":"auriga","surface":"page","url":"http://127.0.0.1:43901/","themeKey":"auriga.theme"},
+ {"repo":"rolodex","surface":"app","url":"http://127.0.0.1:43913/"},
+ {"repo":"rolodex","surface":"page","url":"http://127.0.0.1:43903/"},
+ {"repo":"gigradar","surface":"app","url":"http://127.0.0.1:43914/"},
+ {"repo":"gigradar","surface":"page","url":"http://127.0.0.1:43904/"},
+ {"repo":"oss-audit","surface":"page","url":"http://127.0.0.1:43905/","themeKey":"oss-audit-theme"}
+]
