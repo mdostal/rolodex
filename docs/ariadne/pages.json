@@ -355,5 +355,13 @@
       "page": "docs/",
       "why": "The same file as site/, which is measured with its own theme switch."
     }
+  ],
+  "reviewed": [
+    {
+      "page": "*",
+      "kind": "contrast-pixels",
+      "on": "md-ellipsis",
+      "why": "A sidebar entry scrolled out of its own list. The page header covers it, so nobody sees it there; the letters compared are the header's."
+    }
   ]
 }
