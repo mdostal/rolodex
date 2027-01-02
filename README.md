@@ -26,21 +26,20 @@ contacts without anyone else holding your token.
 
 ## Download the app
 
-rolodex packages as a real installable desktop app (Electron) for macOS,
-Windows, and Linux — `.dmg` / `.exe` / `.AppImage`+`.deb` respectively,
-published to [GitHub Releases](https://github.com/mdostal/rolodex/releases)
-on a tagged release going forward.
+[v0.5.0](https://github.com/mdostal/rolodex/releases/tag/v0.5.0) includes
+installable Electron desktop builds for macOS, Windows, and Linux:
 
-**No packaged build has been published yet as of this writing.** The
-current latest release predates the Electron-packaging work — check the
-Releases page for whether a newer tag with real desktop binaries has
-landed since. Until then, build from source below.
+| Platform | Download | Testing status |
+| --- | --- | --- |
+| macOS (Apple silicon) | [`.dmg`](https://github.com/mdostal/rolodex/releases/download/v0.5.0/rolodex-0.5.0-arm64.dmg) | macOS is the only platform with a documented end-to-end build and launch test. |
+| Windows | [Setup `.exe`](https://github.com/mdostal/rolodex/releases/download/v0.5.0/rolodex-Setup-0.5.0.exe) | Published; installer and app launch remain untested on real Windows hardware. |
+| Linux | [`.AppImage`](https://github.com/mdostal/rolodex/releases/download/v0.5.0/rolodex-0.5.0.AppImage), [`.deb`](https://github.com/mdostal/rolodex/releases/download/v0.5.0/rolodex_0.5.0_amd64.deb) | Published; both package formats and app launch remain untested on real Linux hardware. |
 
-Of the three platforms, only **macOS** has actually been built and
-launch-tested end to end so far; Windows and Linux are configured
-identically but haven't been verified on real hardware yet (see
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)'s "Remaining gaps" for the
-current status).
+These are the recorded platform testing results, not a fresh verification
+of each v0.5.0 installer. Publishing a package does not establish that it
+installs and runs correctly. See
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)'s "Remaining gaps" for
+outstanding platform verification work.
 
 **Builds are currently unsigned.** That means:
 - **macOS:** Gatekeeper will say the app is from an "unidentified
@@ -232,7 +231,7 @@ Every push to `main` rebuilds and redeploys it to GitHub Pages
 (`.github/workflows/docs.yml`); pull requests get a strict build check.
 
 ## Status
-`v0.4.0` — the standalone app is the primary, working surface: shell +
+`v0.5.0` — the standalone app is the primary, working surface: shell +
 server, setup wizard, contact CRUD, search, interaction logging, a real
 two-way Google Contacts sync, and a "who's gone cold" follow-up view all
 work end to end. The MCP server's tool bodies are wired to that same real
