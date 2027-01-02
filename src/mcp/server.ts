@@ -3,7 +3,7 @@ import { contactText, GuestInput, type GuestFields, publicContact, publicName } 
 import { EventInputSchema, type EventInput } from "../lib/events.js";
 import { IntroInputSchema, type IntroInput } from "../lib/intros.js";
 import { randomUUID } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -155,7 +155,8 @@ export function createRolodexMcpServer(
   const store = localStore(opts.store ?? new Store());
   const google = opts.google ?? createGoogleSync();
 
-  const server = new McpServer({ name: "rolodex", version: "0.1.0" });
+  const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+  const server = new McpServer({ name: "rolodex", version });
 
   const getHandler = withErrorHandling<{ id: string }>(({ id }) => {
     const card = store.get(id);

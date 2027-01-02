@@ -137,6 +137,10 @@ sync, and `rolodex_sync_google`'s `direction: "pull" | "push" | "both"` is
 real two-way sync, not a stub. This remains a secondary integration surface,
 not the primary way to use rolodex — the standalone app is that.
 
+npm distribution is being prepared; see [release preparation and validation](docs/npm-release.md)
+for the owner approval gate and package smoke check. The npm runtime requires
+Node 22.13+ (22.x) or Node 24+.
+
 Run it directly with `npm run dev`, or point any MCP host's config at it:
 
 ```json

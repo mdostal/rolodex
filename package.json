@@ -1,5 +1,5 @@
 {
-  "name": "rolodex",
+  "name": "@mdostal/rolodex",
   "version": "0.5.0",
   "private": false,
   "license": "MIT",
@@ -11,7 +11,7 @@
     "rolodex": "dist/cli/index.js"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "repository": {
     "type": "git",
@@ -53,7 +53,9 @@
     "electron": "npm run shell:build && electron .",
     "electron:package": "npm run shell:build && electron-builder --publish=never",
     "typecheck": "tsc --noEmit",
-    "test": "cross-env NODE_OPTIONS=--experimental-sqlite vitest run"
+    "test": "cross-env NODE_OPTIONS=--experimental-sqlite vitest run",
+    "prepack": "npm run shell:build",
+    "test:package": "node scripts/smoke-package.mjs"
   },
   "build": {
     "appId": "com.mdostal.rolodex",
@@ -111,5 +113,9 @@
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^3.2.4"
+  },
+  "mcpName": "io.github.mdostal/rolodex",
+  "publishConfig": {
+    "access": "public"
   }
 }
