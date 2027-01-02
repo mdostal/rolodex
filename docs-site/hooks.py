@@ -271,11 +271,14 @@ def on_post_build(config):
             repo_path = posixpath.normpath(posixpath.join(BRAND_DIR, rel_dir, target))
             if repo_path.startswith(BRAND_DIR + "/"):
                 return match.group(0)
-            # Outside the brand dir: the site already ships the app icons
-            # under assets/, otherwise fall back to the file on GitHub.
-            name = posixpath.basename(repo_path)
-            if (site_dir / "assets" / name).is_file():
-                new = Path(os.path.relpath(site_dir / "assets" / name, html.parent)).as_posix()
+            # Outside the brand dir: the site already ships docs/ files at
+            # their own path and the app icons under assets/, otherwise fall
+            # back to the file on GitHub.
+            shipped = site_dir / repo_path.removeprefix("docs/")
+            if not shipped.is_file():
+                shipped = site_dir / "assets" / posixpath.basename(repo_path)
+            if shipped.is_file():
+                new = Path(os.path.relpath(shipped, html.parent)).as_posix()
             else:
                 new = GITHUB_BLOB + repo_path + "?raw=true"
             return match.group(1) + new + match.group(3)

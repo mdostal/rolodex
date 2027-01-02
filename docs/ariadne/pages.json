@@ -1,0 +1,367 @@
+{
+  "repo": "rolodex",
+  "sites": [
+    {
+      "name": "site",
+      "static": "docs",
+      "mount": "/rolodex/",
+      "themeKey": "rolodex-theme"
+    },
+    {
+      "name": "docs",
+      "static": "site",
+      "mount": "/rolodex/"
+    },
+    {
+      "name": "app",
+      "url": "http://127.0.0.1:43930/",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "--experimental-sqlite",
+            "--import",
+            "tsx",
+            "docs/ariadne/tools/serve.ts",
+            "full",
+            "43930"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "waitFor": "[data-id='sample-alex']"
+        },
+        {
+          "path": "",
+          "name": "(keyboard shortcuts open; their button is on wide screens only)",
+          "waitFor": "[data-id='sample-alex']",
+          "click": [
+            "?[data-open-shortcuts]"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(sync failed)",
+          "waitFor": "[data-id='sample-alex']",
+          "click": [
+            "#sync-now"
+          ]
+        },
+        {
+          "path": "follow-ups",
+          "waitFor": "#due-followups li"
+        },
+        {
+          "path": "networking",
+          "waitFor": "ol.intro-history"
+        },
+        {
+          "path": "contact/sample-alex",
+          "waitFor": "#log-interaction-form"
+        },
+        {
+          "path": "contact/sample-alex",
+          "name": "contact/sample-alex (older notes shown)",
+          "waitFor": "#log-interaction-form",
+          "click": [
+            "#show-more-interactions"
+          ]
+        },
+        {
+          "path": "contact/sample-new",
+          "waitFor": "#log-interaction-form"
+        },
+        {
+          "path": "contact/no-such-person",
+          "waitFor": ".not-found-banner"
+        },
+        {
+          "path": "contact/sample-alex/edit",
+          "waitFor": "#contact-form"
+        },
+        {
+          "path": "new",
+          "waitFor": "#contact-form"
+        },
+        {
+          "path": "new",
+          "name": "new (all fields open)",
+          "waitFor": "#contact-form",
+          "click": [
+            "#contact-more summary",
+            "#context-more summary"
+          ]
+        },
+        {
+          "path": "new",
+          "name": "new (saved without a name)",
+          "waitFor": "#contact-form",
+          "click": [
+            "#contact-form [type=submit]"
+          ]
+        },
+        {
+          "path": "settings",
+          "waitFor": "#secrets-backend-section"
+        },
+        {
+          "path": "settings",
+          "name": "settings (new database location)",
+          "waitFor": "#secrets-backend-section",
+          "click": [
+            "#db-change-toggle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "app-empty",
+      "url": "http://127.0.0.1:43931/",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "--experimental-sqlite",
+            "--import",
+            "tsx",
+            "docs/ariadne/tools/serve.ts",
+            "empty",
+            "43931"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "waitFor": "#empty-state"
+        },
+        {
+          "path": "follow-ups",
+          "waitFor": "#empty-followup-state"
+        },
+        {
+          "path": "networking",
+          "waitFor": "text=No events yet"
+        },
+        {
+          "path": "settings",
+          "waitFor": "#reconnect-google-btn"
+        }
+      ]
+    },
+    {
+      "name": "app-failing",
+      "url": "http://127.0.0.1:43932/",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "--experimental-sqlite",
+            "--import",
+            "tsx",
+            "docs/ariadne/tools/serve.ts",
+            "failing",
+            "43932"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "waitFor": ".not-found-banner"
+        },
+        {
+          "path": "follow-ups",
+          "waitFor": ".not-found-banner"
+        },
+        {
+          "path": "networking",
+          "waitFor": ".not-found-banner"
+        },
+        {
+          "path": "contact/sample-alex",
+          "waitFor": ".not-found-banner"
+        },
+        {
+          "path": "settings",
+          "waitFor": "text=Couldn't load"
+        }
+      ]
+    },
+    {
+      "name": "setup",
+      "url": "http://127.0.0.1:43933/",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "--experimental-sqlite",
+            "--import",
+            "tsx",
+            "docs/ariadne/tools/serve.ts",
+            "setup",
+            "43933"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "(welcome)",
+          "waitFor": ".welcome"
+        },
+        {
+          "path": "",
+          "name": "(database)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(new database location)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#db-change-toggle"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(secure storage)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(Google)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary",
+            "#wizard-primary"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(Google help open)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary",
+            "#wizard-primary",
+            "#google-instructions summary"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(Google, nothing filled in)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary",
+            "#wizard-primary",
+            "#wizard-primary"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(finish)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary",
+            "#wizard-primary",
+            "text=Skip for now"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "setup-choice",
+      "url": "http://127.0.0.1:43934/",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "--experimental-sqlite",
+            "--import",
+            "tsx",
+            "docs/ariadne/tools/serve.ts",
+            "setup-choice",
+            "43934"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "(choose secure storage)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "setup-blocked",
+      "url": "http://127.0.0.1:43935/",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "--experimental-sqlite",
+            "--import",
+            "tsx",
+            "docs/ariadne/tools/serve.ts",
+            "setup-blocked",
+            "43935"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "(no secure storage)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary"
+          ]
+        },
+        {
+          "path": "",
+          "name": "(no secure storage, help open)",
+          "waitFor": ".welcome",
+          "click": [
+            "#wizard-primary",
+            "#wizard-primary",
+            "#troubleshooting summary"
+          ]
+        }
+      ]
+    }
+  ],
+  "leftOut": [
+    {
+      "page": "docs/",
+      "why": "The same file as site/, which is measured with its own theme switch."
+    }
+  ],
+  "reviewed": [
+    {
+      "page": "*",
+      "kind": "contrast-pixels",
+      "on": "md-ellipsis",
+      "why": "A sidebar entry scrolled out of its own list. The page header covers it, so nobody sees it there; the letters compared are the header's."
+    }
+  ]
+}

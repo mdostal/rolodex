@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rolodex design tokens preview</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Source+Sans+3:wght@400;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="../../docs/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../docs/assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../docs/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../docs/stylesheets/fonts.css">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;padding:48px 32px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#E8EAE3;color:#1C2420;line-height:1.5}
@@ -114,6 +115,7 @@ header.top p{color:#4F5A54;margin:0;max-width:80ch}
 details{background:#F4F5EF;border:1px solid #C7C2AC;border-radius:10px;padding:16px 20px}
 summary{cursor:pointer;font-weight:600}
 details pre{overflow:auto;max-height:520px;background:#1A211D;color:#E9EAE3;padding:16px;border-radius:6px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;line-height:1.5}
+@media (max-width:600px){.scale-row{grid-template-columns:minmax(0,1fr);gap:4px}.tok-table{display:block;overflow-x:auto}}
 @media (max-width:900px){.panels{grid-template-columns:1fr}.swatches{grid-template-columns:1fr}.shadow-pair{grid-template-columns:1fr}}
 </style>
 </head>

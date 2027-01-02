@@ -1,11 +1,6 @@
 /* rolodex brand for mkdocs-material.
    Tokens: .pHive/brand/tokens.json (the same palette as the app and the
-   landing page, docs/index.html). Fonts are the landing page's self-hosted
-   latin subsets, so the docs make no third-party requests either. */
-
-@font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/fonts/fraunces-600.woff2") format("woff2"); }
-@font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-style: normal; font-display: swap; src: url("../assets/fonts/source-sans-3.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; font-display: swap; src: url("../assets/fonts/jetbrains-mono.woff2") format("woff2"); }
+   landing page, docs/index.html). Fonts: stylesheets/fonts.css. */
 
 :root {
   --md-text-font: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -29,8 +24,15 @@
   --md-typeset-a-color: #7E5617;           /* brass-text */
   --md-code-bg-color: #DEE1D6;             /* card-2 */
   --md-code-fg-color: #1C2420;
+  --md-code-hl-number-color: #A32A1F;      /* danger */
+  --md-code-hl-special-color: #A32A1F;
+  --md-code-hl-function-color: #2F5AA8;    /* referral */
+  --md-code-hl-keyword-color: #2F5AA8;
+  --md-code-hl-constant-color: #7E5617;    /* brass-text */
+  --md-code-hl-string-color: #1F6B32;      /* ok */
   --md-footer-bg-color: #3F4E40;
   --md-footer-bg-color--dark: #2F3B30;
+  --md-footer-fg-color--lighter: #C9CEC4;  /* small print on the dark footer */
   --rolodex-card: #F4F5EF;
 }
 
@@ -81,4 +83,10 @@
 
 .md-typeset img {
   border-radius: 12px;
+}
+
+/* The theme slides the repository facts in without asking about motion. */
+@media (prefers-reduced-motion: reduce) {
+  .md-source__facts,
+  .md-source__fact { animation: none; }
 }

@@ -1,0 +1,6 @@
+/* The landing page's self-hosted latin subsets, so the docs and the brand pages
+   make no third-party requests either. The pages preload them; "optional" keeps
+   the fallback for that visit when a font is late, so text never jumps. */
+@font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; font-display: optional; src: url("../assets/fonts/fraunces-600.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-style: normal; font-display: optional; src: url("../assets/fonts/source-sans-3.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; font-display: optional; src: url("../assets/fonts/jetbrains-mono.woff2") format("woff2"); }

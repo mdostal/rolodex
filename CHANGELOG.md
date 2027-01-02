@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Every page and screen is measured (PANT-4780).** `docs/ariadne/pages.json` lists the site, the docs pages and every dashboard and setup screen with its empty, error and not-found states, on made-up sample data. The report in `docs/ariadne/2026-12-31-pages/` holds contrast, page-load and motion figures measured in the browser.
 - **A caller takes back what it created (PANT-3057).** A signed caller may now send `delete` for a contact or pending proposal it created itself in its own write scope: a proposal is withdrawn, an accepted card is deleted with the caller's own logs, links and review rows. A card someone else created answers 403; one the operator or another writer has changed since answers 409. Granted (auto-accept) callers are held to the same rule; before, they could delete any card in their scope. The operator still deletes any card.
 - **Scoped Store (contacts-memory cm-02).** Every card belongs to one scope (`client:<id>` or `user:<id>`); every `Store` method takes a `ScopeSet` `{read, write?}` enforced in SQL, with `ScopeDenied` for writes outside the write scope. Existing databases migrate in place (idempotently) with every row in `user:local`, which is the only scope the standalone shell, MCP server, CLI and Electron app use. Settings and Google sync state are per scope. Dedupe now matches normalized email and phone digits, within the write scope only.
 - **Links between cards (contacts-memory cm-03).** `Store.link()/unlink()/links()/connections()/candidates()` connect cards (or a card and an org) across scopes with `same_as`, `knows`, `introduced`, `works_at`, `reports_to` or `colleague`. A link is visible only when the caller can read the scope it was asserted in and both endpoint cards; otherwise it is omitted entirely. `connections` walks visible links up to depth 2; `candidates` suggests possible `same_as` matches from readable scopes without creating links. Deleting a card deletes every link touching it. Not yet exposed in the standalone UI, MCP or CLI.
@@ -28,6 +29,7 @@
 
 ### Fixed
 
+- **Docs pages stay still while they load and read well (PANT-4780).** Fonts load first and never swap late, so text no longer jumps. Code colours and footer text reach 4.5:1. The repository facts no longer slide in with reduced motion, and the brand and token pages fit a phone.
 - **Setup wizard: navigating while a screen is still loading (PANT-2096).** Each wizard screen waits on a request, and going Back (or editing the hash) before it answered let the abandoned screen act on the one you had moved to: Back on Finish went to Secrets instead of Google, Back on Secrets could go to Welcome, a late secrets check replaced the Finish screen with an error, and a late "Skip for now" or backend-choice save pulled you forward again. Screens now ignore their own late responses once you have left them, and Back is wired as soon as a screen is shown.
 
 ### Changed
